@@ -3,7 +3,7 @@ title: "Sources"
 subtitle: "The data, history and methods behind the maps"
 ---
 
-Everything in this project is built from public data. These are the datasets, history sources and methods used in [The Story](story.qmd), the [Orting Study](index.qmd) and [Methods](methods.qmd).
+Everything in this project is built from public data. These are the datasets, history sources and methods used in [The Story](index.qmd), the [Orting Study](orting.qmd) and [Methods](methods.qmd).
 
 ## Elevation Data
 

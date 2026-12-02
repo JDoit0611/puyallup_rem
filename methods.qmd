@@ -19,7 +19,7 @@ subtitle: "From laser points to a story, one step at a time"
 </style>
 ```
 
-This page explains how the maps in [The Story](story.qmd) and the [Orting Study](index.qmd) were made, in plain language. You don't need a GIS background to follow it. The full code lives in the [GitHub repository](https://github.com/JDoit0611/puyallup_rem), one notebook per step.
+This page explains how the maps in [The Story](index.qmd) and the [Orting Study](orting.qmd) were made, in plain language. You don't need a GIS background to follow it. The full code lives in the [GitHub repository](https://github.com/JDoit0611/puyallup_rem), one notebook per step.
 
 ## The big picture
 

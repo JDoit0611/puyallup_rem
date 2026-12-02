@@ -42,158 +42,158 @@
     "text": "Software\nPython (rasterio, NumPy, GeoPandas, matplotlib), R (lidR), PDAL, Quarto and the Closeread extension. All code is in the GitHub repository."
   },
   {
-    "objectID": "story.html#height-above-the-river",
-    "href": "story.html#height-above-the-river",
-    "title": "The Puyallup River",
-    "section": "Height Above The River",
-    "text": "Height Above The River\nThis is a relative elevation model. Instead of height above sea level, each spot shows how far it sits above the nearest river. The downstream slope is removed, so the shape of the floodplain stands out.\n\n\n\n\nRiver level10 m or more above\n\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#reading-the-rem",
-    "href": "story.html#reading-the-rem",
-    "title": "The Puyallup River",
-    "section": "Reading The REM",
-    "text": "Reading The REM\nPicture a slice across the valley. The dashed line is the river’s level, spread out under the whole valley. A spot’s color is the gap between the ground and that line.\n\n  \n  \n    \n    \n    \n  \n  bluff\n  river\n  \n    river level\n  \n    REM ≈ 1.6 m · floodplain\n  \n    REM ≈ 10 m · terrace\n\nGround close to the line glows bright; ground high above it fades to dark. Below zero means the ground is lower than the river.\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#between-two-rivers",
-    "href": "story.html#between-two-rivers",
-    "title": "The Puyallup River",
-    "section": "Between Two Rivers",
-    "text": "Between Two Rivers\nOrting sits between the Puyallup and the braided Carbon, on ground built by mudflows from Mount Rainier. Nearly half of the Orting study area is within 3 m of the river, and the ground southwest of town sits below the leveed Puyallup next to it.\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#rivers-that-keep-moving",
-    "href": "story.html#rivers-that-keep-moving",
-    "title": "The Puyallup River",
-    "section": "Rivers That Keep Moving",
-    "text": "Rivers That Keep Moving\nComparing LiDAR from 2011 and 2020 shows where the ground changed. Coral is erosion, where banks were cut away. Blue is deposition, where new gravel bars built up.\nIn nine years the rivers reworked about 1.1 million m³ of sediment. The Carbon below Orting moved the most.\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#how-banks-move",
-    "href": "story.html#how-banks-move",
-    "title": "The Puyallup River",
-    "section": "How Banks Move",
-    "text": "How Banks Move\nOne stretch of riverbank, scanned in 2011 and again in 2020.\n\n  \n    \n    \n    \n    \n  \n  bank cut back: erosion\n  new gravel bar: deposition\n  river channel\n  2011 ground\n  2020 ground\n\nLower in 2020 means the bank was cut away: coral on the map. Higher means new gravel built up: blue. Rivers wear away one bank and build on the other, so the channel slowly walks across the valley.\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#how-much-is-1.1-million-m³",
-    "href": "story.html#how-much-is-1.1-million-m³",
-    "title": "The Puyallup River",
-    "section": "How Much Is 1.1 Million m³?",
-    "text": "How Much Is 1.1 Million m³?\nPile the sediment the rivers moved near Orting onto one football field, and watch it grow.\n\n  \n    \n    \n  \n  \n    \n    \n    \n    football field · 110 m\n    \n    \n      \n      \n      \n      \n      \n      \n      \n      \n    \n    Space Needle\n  \n  \n    \n    184 m\n  \n  \n  \n  \n    \n    205 m\n  \n  \n    1.1 million m³ of sediment\n  \n\nIt would stand about 205 m tall, higher than the Space Needle. That’s about 33 dump-truck loads a day for nine years, moved by the rivers alone.\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#scars-of-old-channels",
-    "href": "story.html#scars-of-old-channels",
-    "title": "The Puyallup River",
-    "section": "Scars Of Old Channels",
-    "text": "Scars Of Old Channels\nBelow Orting the valley widens. Pale curves on the valley floor are old meanders the river left behind, still a little lower than the ground around them.\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#seeing-through-the-trees",
-    "href": "story.html#seeing-through-the-trees",
-    "title": "The Puyallup River",
-    "section": "Seeing Through The Trees",
-    "text": "Seeing Through The Trees\nMost of these old channels are hidden under fields, trees and houses. From the road, you’d drive right past them.\n\n  \n    \n    \n    \n    \n    \n    \n    \n  \n  \n    \n    \n    \n  \n  \n  \n  \n    hits leaves and roofs\n    reaches bare ground\n    old channel, about 1 m deep\n    laser pulses\n  \n\nLiDAR fires hundreds of thousands of laser pulses a second. Some bounce off leaves and roofs, but enough slip through the gaps to reach the ground. Keep only those ground hits, and a channel just a meter deep stands out clearly.\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#a-river-that-changed-direction",
-    "href": "story.html#a-river-that-changed-direction",
-    "title": "The Puyallup River",
-    "section": "A River That Changed Direction",
-    "text": "A River That Changed Direction\nUntil 1906, most of the White River turned north at Auburn and flowed into the Green River, on toward Seattle’s Elliott Bay.\nThat November, a flood and a logjam sent it south down the small Stuck River channel instead. A wall later locked it in place, and the Puyallup at Sumner suddenly had to carry a second river’s water and sediment.\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#where-the-white-river-joins",
-    "href": "story.html#where-the-white-river-joins",
-    "title": "The Puyallup River",
-    "section": "Where The White River Joins",
-    "text": "Where The White River Joins\nAt Sumner the White River comes in from the north. It hasn’t always: until a flood in 1906 changed its course, most of the White River flowed north toward Seattle.\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#a-valley-level-with-its-river",
-    "href": "story.html#a-valley-level-with-its-river",
-    "title": "The Puyallup River",
-    "section": "A Valley Level With Its River",
-    "text": "A Valley Level With Its River\n\nAround Pacific the whole valley floor glows. Almost all of it sits within a meter or two of the White River, the brightest ground anywhere on the map.\n\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#a-river-in-a-straight-line",
-    "href": "story.html#a-river-in-a-straight-line",
-    "title": "The Puyallup River",
-    "section": "A River In A Straight Line",
-    "text": "A River In A Straight Line\nDownstream, the Puyallup runs straight between levees. The curving scars across the floor show where it used to wander before it was confined.\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#where-the-sediment-goes",
-    "href": "story.html#where-the-sediment-goes",
-    "title": "The Puyallup River",
-    "section": "Where The Sediment Goes",
-    "text": "Where The Sediment Goes\nAt the mouth, the river’s sediment builds a delta. Much of the old tideflat is now the Port of Tacoma. Offshore, the seafloor shows the delta front dropping into water more than 150 m deep.\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#what-the-data-told-us",
-    "href": "story.html#what-the-data-told-us",
-    "title": "The Puyallup River",
-    "section": "What The Data Told Us",
-    "text": "What The Data Told Us\n\n\nWhat we found\nMost of the valley floor sits within a few meters of its rivers. Nearly half the Orting study area is within 3 m, and around Pacific almost everything is within 1–2 m. The rivers are still moving: about 1.1 million m³ of sediment was reworked near Orting in nine years.\n\n\nWhy it matters\nTowns, farms and the Port are built on the rivers’ own floodplain. Levees keep the water in its channel, but the rivers carry so much sediment from Mount Rainier that their beds slowly rise, and the levees protect a little less each year.\n\n\nWhat stood out\nSouthwest of Orting the ground sits below the leveed river beside it. Old meanders still show through a century of farming and building, and the delta front drops from about 6 m to 130 m deep in roughly 2 km.\n\n\nIs there real danger?\nYes, mostly where the ground is lower than the river: water from a levee breach there would spread out and stay. The same low ground is the path Mount Rainier lahars take. This map shows how close the ground is to the river, not a flood forecast.\n\n\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#wheres-the-danger",
-    "href": "story.html#wheres-the-danger",
-    "title": "The Puyallup River",
-    "section": "Where’s The Danger?",
-    "text": "Where’s The Danger?\n\n\nBelow the river\nThese 4.3 km² sit lower than the river beside them. If a levee is overtopped or breaks, water flows in and can’t drain back out. It pools until the river drops or it’s pumped out. Most is around Pacific and Algona, plus a pocket southwest of Orting.\n\n\nLahar hazard zone\nThe USGS maps this zone as the area large mudflows from Mount Rainier could reach. It covers almost the whole valley floor on this map. Orting being directly between both of these rivers makes it particularly vulnerable to this type of flooding.\n\n\nWhy it’s crucial\nPeople live, work and ship goods on this ground. Levees, dams and sirens lower the risk but don’t remove it, and the riverbeds keep rising. Knowing where the ground is lowest helps decide where to build, where to give the river room, and where people need a way out.\n\n\nWhat this map can’t show\nIt shows how close the ground sits to the river, not when or how often it will flood. It doesn’t model levees or flood depths. For that, see Pierce County’s flood maps and the USGS lahar hazard map.\n\n\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#living-on-the-rivers-ground",
-    "href": "story.html#living-on-the-rivers-ground",
-    "title": "The Puyallup River",
-    "section": "Living On The River’s Ground",
-    "text": "Living On The River’s Ground\nEvery glowing patch on this map was laid down by the Puyallup, Carbon and White Rivers, one flood at a time. Orting, Sumner, Puyallup, Fife and the Port of Tacoma are built on it.\nLevees, dams and sirens made it a place to live, but they didn’t change what the ground is. The rivers still move, their beds still rise, and in places the river already runs higher than the land beside it.\nNone of this is hidden. It’s written in the shape of the land, and now you can read it too.\nThis valley belonged to the river long before it belonged to us. The better we understand that, the better we can share it.\n\nScroll ↓"
-  },
-  {
-    "objectID": "story.html#how-it-was-made",
-    "href": "story.html#how-it-was-made",
-    "title": "The Puyallup River",
-    "section": "How It Was Made",
-    "text": "How It Was Made\n\n\nLand\nUSGS 3DEP 1 m lidar DEMs (Pierce County 2020, King County 2021), resampled to 3 m. Small gaps were filled from the USGS 10 m DEM.\n\n\nSeafloor\nNOAA NCEI CUDEM topobathy, about 3 m, shows the delta front under Commencement Bay.\n\n\nRivers\nUSGS National Hydrography Dataset centerlines for the Puyallup, White and Carbon rivers.\n\n\nRelative Elevation\nThe water surface was sampled every 25 m along each river, interpolated across the valley (IDW), smoothed, and subtracted from the DEM, following Daniel Coe’s method.\n\n\nChange, 2011 To 2020\nPierce County lidar from 2011 and 2020, differenced. A 0.19 m offset measured on stable ground was removed, and change under 0.23 m (the level of detection) was left out.\n\n\nMap And Story\nPython with rasterio, NumPy and matplotlib. Scrollytelling with the Closeread extension for Quarto.\n\n\nDownload the full 4K poster"
-  },
-  {
-    "objectID": "index.html",
-    "href": "index.html",
+    "objectID": "orting.html",
+    "href": "orting.html",
     "title": "Floodplain Height and Channel Erosion of the Puyallup River",
     "section": "",
     "text": "Orting sits between two rivers carrying heavy sediment loads from Mount Rainier. This project uses LiDAR to map how high the valley floor sits above those rivers, and where the channels have changed between 2011 and 2020."
   },
   {
-    "objectID": "index.html#how-close-is-the-floodplain-to-the-river",
-    "href": "index.html#how-close-is-the-floodplain-to-the-river",
+    "objectID": "orting.html#how-close-is-the-floodplain-to-the-river",
+    "href": "orting.html#how-close-is-the-floodplain-to-the-river",
     "title": "Floodplain Height and Channel Erosion of the Puyallup River",
     "section": "How close is the floodplain to the river?",
     "text": "How close is the floodplain to the river?\n\n\n\n\n\n\nRelative elevation model: ground height above the nearby river, 2020\n\n\n\n\n \n\n\n\nAbout 13 km², nearly half the study area, sits within 3 m of the river.\nAbout 5.6 km² sits within 1 m of the river or lower.\nThe land southwest of Orting sits below the nearby Puyallup. A cross-section shows the ground falling about 4 m away from the leveed channel toward the western bluff."
   },
   {
-    "objectID": "index.html#where-did-the-rivers-change",
-    "href": "index.html#where-did-the-rivers-change",
+    "objectID": "orting.html#where-did-the-rivers-change",
+    "href": "orting.html#where-did-the-rivers-change",
     "title": "Floodplain Height and Channel Erosion of the Puyallup River",
     "section": "Where did the rivers change?",
     "text": "Where did the rivers change?\n\n\n\n\n\n\nElevation change, 2011 to 2020. Red is erosion, blue is deposition.\n\n\n\n\n \n\n\n\nBlue = Deposition: places that got higher, like new gravel bars on the inside of bends or sediment settling in the channel.\nRed = Erosion: places that got lower, like banks cut back on the outside of bends.\n\n\n\n\n\nAbout 1.1 million m³ of sediment was reworked on dry ground: 625,000 m³ of bank erosion (ground lowered) and 517,000 m³ of deposition (ground built up by new gravel bars).\nOverall net change was small (about −107,000 m³), so the rivers mostly moved material around rather than gaining or losing it.\nThe Carbon below Orting had the most active bank erosion."
   },
   {
-    "objectID": "index.html#data-and-methods",
-    "href": "index.html#data-and-methods",
+    "objectID": "orting.html#data-and-methods",
+    "href": "orting.html#data-and-methods",
     "title": "Floodplain Height and Channel Erosion of the Puyallup River",
     "section": "Data and methods",
     "text": "Data and methods\n\n2020: Pierce County LiDAR (USGS 3DEP), streamed with PDAL, ground modeled with lidR, plus the USGS 1 m DEM for change detection.\n2011: Pierce County DTM from the WA DNR Lidar Portal.\nREM: river water levels sampled every 25 m, interpolated across the valley (IDW), and subtracted from the DTM.\nChange: a 0.19 m vertical offset between surveys was measured on stable ground and removed. Change smaller than 0.23 m (the level of detection) was ignored."
   },
   {
-    "objectID": "index.html#limitations",
-    "href": "index.html#limitations",
+    "objectID": "orting.html#limitations",
+    "href": "orting.html#limitations",
     "title": "Floodplain Height and Channel Erosion of the Puyallup River",
     "section": "Limitations",
     "text": "Limitations\n\nLiDAR cannot see through water, so change in the wetted channel reflects water level as well as the bed which has been left out of the volume totals.\nREM heights are relative to an interpolated water surface, so they’re approximate, especially far from the channel."
+  },
+  {
+    "objectID": "index.html#height-above-the-river",
+    "href": "index.html#height-above-the-river",
+    "title": "The Puyallup River",
+    "section": "Height Above The River",
+    "text": "Height Above The River\nThis is a relative elevation model. Instead of height above sea level, each spot shows how far it sits above the nearest river. The downstream slope is removed, so the shape of the floodplain stands out.\n\n\n\n\nRiver level10 m or more above\n\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#reading-the-rem",
+    "href": "index.html#reading-the-rem",
+    "title": "The Puyallup River",
+    "section": "Reading The REM",
+    "text": "Reading The REM\nPicture a slice across the valley. The dashed line is the river’s level, spread out under the whole valley. A spot’s color is the gap between the ground and that line.\n\n  \n  \n    \n    \n    \n  \n  bluff\n  river\n  \n    river level\n  \n    REM ≈ 1.6 m · floodplain\n  \n    REM ≈ 10 m · terrace\n\nGround close to the line glows bright; ground high above it fades to dark. Below zero means the ground is lower than the river.\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#between-two-rivers",
+    "href": "index.html#between-two-rivers",
+    "title": "The Puyallup River",
+    "section": "Between Two Rivers",
+    "text": "Between Two Rivers\nOrting sits between the Puyallup and the braided Carbon, on ground built by mudflows from Mount Rainier. Nearly half of the Orting study area is within 3 m of the river, and the ground southwest of town sits below the leveed Puyallup next to it.\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#rivers-that-keep-moving",
+    "href": "index.html#rivers-that-keep-moving",
+    "title": "The Puyallup River",
+    "section": "Rivers That Keep Moving",
+    "text": "Rivers That Keep Moving\nComparing LiDAR from 2011 and 2020 shows where the ground changed. Coral is erosion, where banks were cut away. Blue is deposition, where new gravel bars built up.\nIn nine years the rivers reworked about 1.1 million m³ of sediment. The Carbon below Orting moved the most.\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#how-banks-move",
+    "href": "index.html#how-banks-move",
+    "title": "The Puyallup River",
+    "section": "How Banks Move",
+    "text": "How Banks Move\nOne stretch of riverbank, scanned in 2011 and again in 2020.\n\n  \n    \n    \n    \n    \n  \n  bank cut back: erosion\n  new gravel bar: deposition\n  river channel\n  2011 ground\n  2020 ground\n\nLower in 2020 means the bank was cut away: coral on the map. Higher means new gravel built up: blue. Rivers wear away one bank and build on the other, so the channel slowly walks across the valley.\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#how-much-is-1.1-million-m³",
+    "href": "index.html#how-much-is-1.1-million-m³",
+    "title": "The Puyallup River",
+    "section": "How Much Is 1.1 Million m³?",
+    "text": "How Much Is 1.1 Million m³?\nPile the sediment the rivers moved near Orting onto one football field, and watch it grow.\n\n  \n    \n    \n  \n  \n    \n    \n    \n    football field · 110 m\n    \n    \n      \n      \n      \n      \n      \n      \n      \n      \n    \n    Space Needle\n  \n  \n    \n    184 m\n  \n  \n  \n  \n    \n    205 m\n  \n  \n    1.1 million m³ of sediment\n  \n\nIt would stand about 205 m tall, higher than the Space Needle. That’s about 33 dump-truck loads a day for nine years, moved by the rivers alone.\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#scars-of-old-channels",
+    "href": "index.html#scars-of-old-channels",
+    "title": "The Puyallup River",
+    "section": "Scars Of Old Channels",
+    "text": "Scars Of Old Channels\nBelow Orting the valley widens. Pale curves on the valley floor are old meanders the river left behind, still a little lower than the ground around them.\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#seeing-through-the-trees",
+    "href": "index.html#seeing-through-the-trees",
+    "title": "The Puyallup River",
+    "section": "Seeing Through The Trees",
+    "text": "Seeing Through The Trees\nMost of these old channels are hidden under fields, trees and houses. From the road, you’d drive right past them.\n\n  \n    \n    \n    \n    \n    \n    \n    \n  \n  \n    \n    \n    \n  \n  \n  \n  \n    hits leaves and roofs\n    reaches bare ground\n    old channel, about 1 m deep\n    laser pulses\n  \n\nLiDAR fires hundreds of thousands of laser pulses a second. Some bounce off leaves and roofs, but enough slip through the gaps to reach the ground. Keep only those ground hits, and a channel just a meter deep stands out clearly.\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#a-river-that-changed-direction",
+    "href": "index.html#a-river-that-changed-direction",
+    "title": "The Puyallup River",
+    "section": "A River That Changed Direction",
+    "text": "A River That Changed Direction\nUntil 1906, most of the White River turned north at Auburn and flowed into the Green River, on toward Seattle’s Elliott Bay.\nThat November, a flood and a logjam sent it south down the small Stuck River channel instead. A wall later locked it in place, and the Puyallup at Sumner suddenly had to carry a second river’s water and sediment.\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#where-the-white-river-joins",
+    "href": "index.html#where-the-white-river-joins",
+    "title": "The Puyallup River",
+    "section": "Where The White River Joins",
+    "text": "Where The White River Joins\nAt Sumner the White River comes in from the north. It hasn’t always: until a flood in 1906 changed its course, most of the White River flowed north toward Seattle.\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#a-valley-level-with-its-river",
+    "href": "index.html#a-valley-level-with-its-river",
+    "title": "The Puyallup River",
+    "section": "A Valley Level With Its River",
+    "text": "A Valley Level With Its River\n\nAround Pacific the whole valley floor glows. Almost all of it sits within a meter or two of the White River, the brightest ground anywhere on the map.\n\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#a-river-in-a-straight-line",
+    "href": "index.html#a-river-in-a-straight-line",
+    "title": "The Puyallup River",
+    "section": "A River In A Straight Line",
+    "text": "A River In A Straight Line\nDownstream, the Puyallup runs straight between levees. The curving scars across the floor show where it used to wander before it was confined.\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#where-the-sediment-goes",
+    "href": "index.html#where-the-sediment-goes",
+    "title": "The Puyallup River",
+    "section": "Where The Sediment Goes",
+    "text": "Where The Sediment Goes\nAt the mouth, the river’s sediment builds a delta. Much of the old tideflat is now the Port of Tacoma. Offshore, the seafloor shows the delta front dropping into water more than 150 m deep.\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#what-the-data-told-us",
+    "href": "index.html#what-the-data-told-us",
+    "title": "The Puyallup River",
+    "section": "What The Data Told Us",
+    "text": "What The Data Told Us\n\n\nWhat we found\nMost of the valley floor sits within a few meters of its rivers. Nearly half the Orting study area is within 3 m, and around Pacific almost everything is within 1–2 m. The rivers are still moving: about 1.1 million m³ of sediment was reworked near Orting in nine years.\n\n\nWhy it matters\nTowns, farms and the Port are built on the rivers’ own floodplain. Levees keep the water in its channel, but the rivers carry so much sediment from Mount Rainier that their beds slowly rise, and the levees protect a little less each year.\n\n\nWhat stood out\nSouthwest of Orting the ground sits below the leveed river beside it. Old meanders still show through a century of farming and building, and the delta front drops from about 6 m to 130 m deep in roughly 2 km.\n\n\nIs there real danger?\nYes, mostly where the ground is lower than the river: water from a levee breach there would spread out and stay. The same low ground is the path Mount Rainier lahars take. This map shows how close the ground is to the river, not a flood forecast.\n\n\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#wheres-the-danger",
+    "href": "index.html#wheres-the-danger",
+    "title": "The Puyallup River",
+    "section": "Where’s The Danger?",
+    "text": "Where’s The Danger?\n\n\nBelow the river\nThese 4.3 km² sit lower than the river beside them. If a levee is overtopped or breaks, water flows in and can’t drain back out. It pools until the river drops or it’s pumped out. Most is around Pacific and Algona, plus a pocket southwest of Orting.\n\n\nLahar hazard zone\nThe USGS maps this zone as the area large mudflows from Mount Rainier could reach. It covers almost the whole valley floor on this map. Orting being directly between both of these rivers makes it particularly vulnerable to this type of flooding.\n\n\nWhy it’s crucial\nPeople live, work and ship goods on this ground. Levees, dams and sirens lower the risk but don’t remove it, and the riverbeds keep rising. Knowing where the ground is lowest helps decide where to build, where to give the river room, and where people need a way out.\n\n\nWhat this map can’t show\nIt shows how close the ground sits to the river, not when or how often it will flood. It doesn’t model levees or flood depths. For that, see Pierce County’s flood maps and the USGS lahar hazard map.\n\n\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#living-on-the-rivers-ground",
+    "href": "index.html#living-on-the-rivers-ground",
+    "title": "The Puyallup River",
+    "section": "Living On The River’s Ground",
+    "text": "Living On The River’s Ground\nEvery glowing patch on this map was laid down by the Puyallup, Carbon and White Rivers, one flood at a time. Orting, Sumner, Puyallup, Fife and the Port of Tacoma are built on it.\nLevees, dams and sirens made it a place to live, but they didn’t change what the ground is. The rivers still move, their beds still rise, and in places the river already runs higher than the land beside it.\nNone of this is hidden. It’s written in the shape of the land, and now you can read it too.\nThis valley belonged to the river long before it belonged to us. The better we understand that, the better we can share it.\n\nScroll ↓"
+  },
+  {
+    "objectID": "index.html#how-it-was-made",
+    "href": "index.html#how-it-was-made",
+    "title": "The Puyallup River",
+    "section": "How It Was Made",
+    "text": "How It Was Made\n\n\nLand\nUSGS 3DEP 1 m lidar DEMs (Pierce County 2020, King County 2021), resampled to 3 m. Small gaps were filled from the USGS 10 m DEM.\n\n\nSeafloor\nNOAA NCEI CUDEM topobathy, about 3 m, shows the delta front under Commencement Bay.\n\n\nRivers\nUSGS National Hydrography Dataset centerlines for the Puyallup, White and Carbon rivers.\n\n\nRelative Elevation\nThe water surface was sampled every 25 m along each river, interpolated across the valley (IDW), smoothed, and subtracted from the DEM, following Daniel Coe’s method.\n\n\nChange, 2011 To 2020\nPierce County lidar from 2011 and 2020, differenced. A 0.19 m offset measured on stable ground was removed, and change under 0.23 m (the level of detection) was left out.\n\n\nMap And Story\nPython with rasterio, NumPy and matplotlib. Scrollytelling with the Closeread extension for Quarto.\n\n\nDownload the full 4K poster"
   },
   {
     "objectID": "methods.html",

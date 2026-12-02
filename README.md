@@ -1,6 +1,6 @@
 # The Puyallup River, Told in LiDAR
 
-**[Read the story →](https://jdoit0611.github.io/puyallup_rem/story.html)**  ·  [Orting study](https://jdoit0611.github.io/puyallup_rem/)  ·  [Methods](https://jdoit0611.github.io/puyallup_rem/methods.html)  ·  [Sources](https://jdoit0611.github.io/puyallup_rem/sources.html)
+**[Read the story →](https://jdoit0611.github.io/puyallup_rem/)**  ·  [Orting study](https://jdoit0611.github.io/puyallup_rem/orting.html)  ·  [Methods](https://jdoit0611.github.io/puyallup_rem/methods.html)  ·  [Sources](https://jdoit0611.github.io/puyallup_rem/sources.html)
 
 ![Relative elevation model of the lower Puyallup valley, from Orting to Commencement Bay](figures/valley_rem_web.png)
 
@@ -49,7 +49,8 @@ The work runs as a series of Quarto notebooks, in Python and R:
 | `06_change.qmd` | Compares 2011 and 2020 terrain, removes a 0.19 m survey offset measured on stable ground, ignores change under 0.23 m and totals erosion and deposition |
 | `07_valley_rem.qmd` | Scales the REM up to the whole lower valley (24 × 28 km, 3 m cells), adds Commencement Bay bathymetry and renders the map |
 | `08_orting_maps.qmd` | Builds the story's layers: the change overlay, the delta fan, the Port of Tacoma, Orting and Pacific city limits, the findings layers (ground below the river, delta front, USGS lahar zone) and a 1 m close-up of the oxbow scars |
-| `story.qmd` | The scrolling story itself |
+| `index.qmd` | The scrolling story itself (the site's home page) |
+| `orting.qmd` | The Orting Study page |
 | `methods.qmd`, `sources.qmd` | The Methods and Sources pages |
 
 **Tools:** Python (geopandas, rasterio, PDAL, SciPy, matplotlib, Pillow) · R (lidR, terra, sf, tmap) · Quarto + Closeread

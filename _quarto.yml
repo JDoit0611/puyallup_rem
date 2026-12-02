@@ -3,7 +3,7 @@ project:
   output-dir: docs
   render:
     - index.qmd
-    - story.qmd
+    - orting.qmd
     - methods.qmd
     - sources.qmd
   resources:
@@ -29,9 +29,9 @@ website:
     background: "#081b2c"
     foreground: "#cfe3ea"
     left:
-      - href: story.qmd
-        text: The Story
       - href: index.qmd
+        text: The Story
+      - href: orting.qmd
         text: Orting Study
       - href: methods.qmd
         text: Methods
