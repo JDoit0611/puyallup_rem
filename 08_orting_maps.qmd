@@ -267,7 +267,15 @@ under = skirt.crop(((541000 - 515000) // 10, (5246000 - 5238000) // 10,
 # same fade as the old CSS mask: 0 at the edge, full strength 5% in (sides) and 4% in (top and bottom)
 fx = np.interp(np.minimum(np.arange(W), W - 1 - np.arange(W)) / W, [0, .015, .03, .05], [0, .35, .75, 1])
 fy = np.interp(np.minimum(np.arange(H), H - 1 - np.arange(H)) / H, [0, .012, .025, .04], [0, .35, .75, 1])
-w = (fy[:, None] * fx[None, :])[..., None]
+# the top edge cuts across the bright valley floor at Auburn, and the White River enters across the east edge
+# near the top, so both fade out over a longer distance there (about 2 km) for a softer, natural edge
+yy, xx = np.arange(H) / H, np.arange(W) / W
+top = yy < .5
+fy[top] = np.interp(yy[top], [0, .02, .045, .075], [0, .25, .7, 1])
+east = np.where(xx > .5, np.interp(1 - xx, [0, .03, .065, .11], [0, .25, .7, 1]), 1)
+r = np.clip((.32 - yy) / .12, 0, 1)[:, None]                      # 1 in the top fifth of the map, 0 below a third
+fx2 = fx[None, :] * (1 - r) + np.minimum(fx, east)[None, :] * r
+w = (fy[:, None] * fx2)[..., None]
 out = np.asarray(story, dtype="float32") * w + np.asarray(under, dtype="float32") * (1 - w)
 Image.fromarray(out.round().astype("uint8")).save("figures/valley_story_edge.jpg", quality=88, optimize=True, progressive=True)
 ```
@@ -471,4 +479,198 @@ rgb = (col_line * l[..., None] + col_halo * (h * (1 - l))[..., None]) / np.maxim
 Image.fromarray((np.clip(np.dstack([rgb, alpha]), 0, 1) * 255).round().astype("uint8"), "RGBA").save(
     "figures/pacific_outline.webp", lossless=False, quality=90, method=6)
 print("saved figures/pacific_outline.webp; it sits at left 53.75%, top 0%, width 25%, height 21.4293% of the valley map")
+```
+
+## 10. Findings layers for "What The Data Told Us" (downloads the USGS lahar zone from WA DNR)
+
+```{python}
+# Layers for the "What The Data Told Us" stop: yellow = what stood out, red = real danger
+#   find_delta.webp  (yellow) the steep delta front under Commencement Bay, from the seafloor DEM
+#   find_below.webp  (red)    valley floor that sits below the river beside it (REM below 0), from the valley REM
+#   find_lahar.webp  (red)    the USGS Mount Rainier lahar hazard zone, downloaded once from WA DNR
+# all three cover the whole valley map (541-565 km E, 5210-5238 km N), drawn at 9 m per pixel
+from pathlib import Path
+import requests, numpy as np, geopandas as gpd, rasterio
+from rasterio import features
+from shapely.geometry import box
+from scipy import ndimage
+from PIL import Image
+
+STEP = 3                                    # 3 m grid -> 9 m pixels in the images
+with rasterio.open("data/processed/rem_valley_3m.tif") as s:
+    rem = s.read(1).astype("float32"); tf = s.transform
+with rasterio.open("data/processed/valley_seafloor_3m.tif") as s:
+    sea = s.read(1).astype("float32")
+H, W = rem.shape
+rivers = gpd.read_file("data/reach/valley_rivers.geojson").to_crs(26910)
+burn = lambda geoms: features.rasterize(((g, 1) for g in geoms), out_shape=(H, W), transform=tf).astype(bool)
+
+def save(mask_soft, color, path, edge=None):
+    a = mask_soft[::STEP, ::STEP]
+    rgba = np.zeros(a.shape + (4,), "float32"); rgba[..., :3] = color; rgba[..., 3] = a
+    if edge is not None:                               # a brighter outline on top of the fill
+        e = edge[::STEP, ::STEP]
+        rgba[..., :3] = rgba[..., :3] * (1 - e[..., None]) + np.minimum(np.array(color) + .25, 1) * e[..., None]
+        rgba[..., 3] = np.maximum(rgba[..., 3], e)
+    Image.fromarray((np.clip(rgba, 0, 1) * 255).round().astype("uint8"), "RGBA").save(path, quality=88, method=6)
+
+def outline(m, px=4):
+    return (ndimage.binary_dilation(m, iterations=px // 2) & ~ndimage.binary_erosion(m, iterations=px // 2)).astype("float32")
+
+RED, YELLOW = np.array([1.0, .30, .24]), np.array([1.0, .82, .29])
+rr, cc = np.mgrid[0:H, 0:W]
+
+# ---- red: ground below the river ---------------------------------------------------------------
+# REM below -0.25 m, off the channel itself, on the valley floor within 2 km of a river. Left out: the
+# top edge of the map and the tidal reach near the mouth, where the water surface is approximate
+chan = burn(rivers.geometry.buffer(90)); near = burn(rivers.geometry.buffer(2000))
+below = np.isfinite(rem) & (rem < -0.25) & ~chan & ~np.isfinite(sea) & near
+below &= ~(rr < .03 * H) & ~((rr < .20 * H) & (cc < .30 * W))
+lab, n = ndimage.label(below); size = np.bincount(lab.ravel()); size[0] = 0
+deep = ndimage.minimum(rem, lab, index=np.arange(n + 1))
+keep = [k for k in range(1, n + 1) if size[k] * 9 > 20000 and deep[k] > -10]   # patches over 2 ha, no impossible depths
+below = np.isin(lab, keep)
+print(f"below the river: {below.sum() * 9 / 1e6:.2f} km2 in {len(keep)} patches")
+save(ndimage.gaussian_filter(below.astype("float32"), 1.5) * .78, RED, "figures/find_below.webp", outline(below))
+
+# ---- yellow: the delta front ----------------------------------------------------------------------
+z = np.where(np.isfinite(sea), sea, np.nan)
+gy, gx = np.gradient(np.nan_to_num(z, nan=0), 3.0)
+steep = np.isfinite(z) & (z < -10) & (z > -140) & (np.degrees(np.arctan(np.hypot(gx, gy))) > 5)
+steep &= (cc < .11 * W)                                 # the open bay, not the dredged waterway banks in the port
+steep = ndimage.binary_opening(steep, iterations=2)
+lab, n = ndimage.label(steep); size = np.bincount(lab.ravel()); size[0] = 0
+steep = np.isin(lab, np.where(size * 9 > 50000)[0])
+print(f"delta front: {steep.sum() * 9 / 1e6:.2f} km2")
+save(ndimage.gaussian_filter(steep.astype("float32"), 2) * .72, YELLOW, "figures/find_delta.webp", outline(steep))
+
+# ---- red: the USGS lahar hazard zone ------------------------------------------------------------
+out = Path("data/reach/lahar_zones.geojson")
+if not out.exists():
+    url = "https://gis.dnr.wa.gov/site1/rest/services/Public_Geology/Volcanic_Hazards/MapServer/0/query"
+    r = requests.get(url, params={"where": "HAZARD_TYPE = 'Lahars'", "outFields": "VOLCANO,HAZARD_TYPE",
+                                  "geometry": "-122.55,47.06,-122.20,47.32", "geometryType": "esriGeometryEnvelope",
+                                  "inSR": 4326, "spatialRel": "esriSpatialRelIntersects", "outSR": 4326, "f": "geojson"}, timeout=120)
+    r.raise_for_status(); out.write_text(r.text)
+lahar = gpd.read_file(out).to_crs(26910)
+lahar = lahar.clip(box(541000, 5210000, 565000, 5238000))
+print(f"lahar zone: {len(lahar)} feature(s), {lahar.area.sum() / 1e6:.1f} km2 inside the map")
+lz = burn(lahar.geometry) & ~np.isfinite(sea)
+save(ndimage.gaussian_filter(lz.astype("float32"), 1.5) * .16, RED, "figures/find_lahar.webp", outline(lz, 6) * .9)
+print("saved figures/find_below.webp, find_delta.webp, find_lahar.webp")
+```
+
+## 11. Close-up of the oxbow scars for "Seeing Through The Trees" (1 m, same look as the valley map)
+
+```{python}
+# The valley map is drawn from a 3 m grid, so a very close zoom gets soft. This rebuilds just the
+# oxbow area at 1 m straight from the USGS lidar tiles, colored exactly like the valley map, and saves
+# it as a layer with feathered edges that the story fades in on top of the map.
+import gc
+import numpy as np
+import rasterio
+import geopandas as gpd
+from pathlib import Path
+from rasterio import features
+from rasterio.transform import from_origin
+from rasterio.warp import reproject, transform_bounds, Resampling
+from scipy import ndimage
+from matplotlib.colors import LinearSegmentedColormap, to_rgb
+from PIL import Image, ImageFilter
+
+E0, N1 = 555775, 5222892          # top-left corner (UTM 10N), on the valley map's 3 m grid
+WID, HGT, RES = 4200, 3501, 1.0   # 4.2 x 3.5 km at 1 m
+w, h = int(WID / RES), int(HGT / RES)
+tf1 = from_origin(E0, N1, RES, RES)
+box = (E0, N1 - HGT, E0 + WID, N1)
+
+def to_grid(path, resampling):
+    """Warp one raster onto the 1 m close-up grid (NaN where it has no data)."""
+    out = np.full((h, w), np.nan, "float32")
+    with rasterio.open(path) as src:
+        reproject(rasterio.band(src, 1), out, src_nodata=src.nodata, dst_transform=tf1,
+                  dst_crs="EPSG:26910", dst_nodata=np.nan, resampling=resampling)
+    return out
+
+# 1 m bare-earth heights from the lidar tiles that touch the box
+dem1 = np.full((h, w), np.nan, "float32")
+used = 0
+for f in sorted(Path("data/raw/usgs_dem2020").glob("*.tif")):
+    with rasterio.open(f) as src:
+        l, b, r, t = transform_bounds(src.crs, "EPSG:26910", *src.bounds)
+    if r < box[0] or l > box[2] or t < box[1] or b > box[3]:
+        continue
+    tile = to_grid(f, Resampling.bilinear)
+    dem1 = np.where(np.isnan(dem1), tile, dem1)
+    used += 1
+print(f"{used} lidar tiles used, {np.isnan(dem1).mean() * 100:.2f}% of the box empty")
+
+# the river's water surface is smooth, so the 3 m version is plenty: water = ground - REM
+dem3 = to_grid("data/processed/valley_dem_3m_filled.tif", Resampling.bilinear)
+rem3 = to_grid("data/processed/rem_valley_3m.tif", Resampling.bilinear)
+water_surface = dem3 - rem3
+dem1 = np.where(np.isnan(dem1), dem3, dem1)       # any gaps in the 1 m tiles get the 3 m ground
+rem = dem1 - water_surface
+del dem3, rem3, water_surface
+print(f"REM in the close-up: {np.nanpercentile(rem, 1):.1f} to {np.nanpercentile(rem, 99):.1f} m")
+
+# valley floor = ground under 15 m above the river that connects to a river (same rule as the valley map)
+rivers = gpd.read_file("data/reach/valley_rivers.geojson").to_crs(26910)
+river_px = features.rasterize(((g, 1) for g in rivers.geometry), out_shape=(h, w),
+                              transform=tf1, all_touched=True).astype(bool)
+low = rem < 15
+labels, _ = ndimage.label(low)
+keep = np.unique(labels[river_px & low])
+valley = np.isin(labels, keep[keep > 0])
+del labels, low, river_px
+
+# colors, relief and glow: the valley map's recipe, with blur sizes scaled from 3 m cells to 1 m
+stops = ["#f7fcfd", "#d3ecf2", "#86c1d1", "#2e7594", "#123d5d", "#081b2c"]
+deep = LinearSegmentedColormap.from_list("deep", stops)
+RMAX, K, CELL, VEX = 10.0, 0.8, RES, 4.0
+val = np.where(valley, np.clip(np.nan_to_num(rem, nan=RMAX), 0, RMAX), RMAX).astype("float32")
+t = (np.log1p(val / K) / np.log1p(RMAX / K)).astype("float32")
+del val
+lut = deep(np.linspace(0, 1, 1024))[:, :3].astype("float32")
+rgb = lut[(t * 1023).astype("uint16")]
+
+def hillshade(z, azdeg, altdeg):
+    gy, gx = np.gradient(z * np.float32(VEX), np.float32(-CELL), np.float32(CELL))
+    az, alt = np.radians(90 - azdeg), np.radians(altdeg)
+    lx, ly, lz = np.cos(az) * np.cos(alt), np.sin(az) * np.cos(alt), np.sin(alt)
+    hs = (-gx * lx - gy * ly + lz) / np.sqrt(gx * gx + gy * gy + 1)
+    lo, hi = np.nanpercentile(hs, [0.1, 99.9])
+    return np.clip((hs - lo) / (hi - lo), 0, 1).astype("float32")
+
+relief = ndimage.gaussian_filter(np.nan_to_num(dem1, nan=np.nanmean(dem1)), sigma=0.5)   # just takes the edge off 1 m speckle
+hs = 0.75 * hillshade(relief, 315, 35) + 0.25 * hillshade(relief, 225, 50)
+edge = ndimage.gaussian_filter(valley.astype("float32"), sigma=45)        # 45 m, like 15 cells at 3 m
+strength = 0.70 - 0.30 * edge
+rgb *= (1 - strength * (1 - hs))[..., None]
+sun = np.clip(hs - 0.55, 0, None) * (0.16 * (1 - 0.6 * edge))
+for i, c in enumerate(to_rgb(stops[2])):
+    rgb[..., i] += sun * c
+del hs, edge, strength, sun, relief
+glow = ndimage.gaussian_filter((1 - t) * valley, sigma=60)               # 60 m, like 20 cells at 3 m
+gcol = np.array(to_rgb(stops[1]), dtype="float32")
+for i in range(3):
+    rgb[..., i] = 1 - (1 - rgb[..., i]) * (1 - 0.30 * glow * gcol[i])
+del glow, t
+np.clip(rgb, 0, 1, out=rgb)
+
+# feather the edges (300 m) so the close-up melts into the valley map underneath
+ramp = lambda n: np.clip(np.minimum(np.arange(n), n - 1 - np.arange(n)) / (300 / RES), 0, 1)
+alpha = np.outer(ramp(h), ramp(w))
+alpha = alpha * alpha * (3 - 2 * alpha)                                   # smooth S-curve
+rgba = np.dstack([(rgb * 255).round().astype("uint8"), (alpha * 255).round().astype("uint8")])
+del rgb, alpha
+out = Image.fromarray(rgba, "RGBA")
+rgb_img = out.convert("RGB").filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))   # crisp the fine edges
+out = Image.merge("RGBA", (*rgb_img.split(), out.getchannel("A")))
+# high quality + sharp color conversion, so the webp keeps the 1 m detail instead of smoothing it away
+out.save("figures/oxbow_detail.webp", quality=95, method=6, use_sharp_yuv=True)
+print("saved figures/oxbow_detail.webp", rgba.shape[1], "x", rgba.shape[0],
+      f"{Path('figures/oxbow_detail.webp').stat().st_size / 1e6:.1f} MB")
+del rgba, dem1, rem, valley
+gc.collect()
 ```

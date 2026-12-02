@@ -4,6 +4,8 @@ project:
   render:
     - index.qmd
     - story.qmd
+    - methods.qmd
+    - sources.qmd
   resources:
     - figures/valley_rem_4k.png
     - figures/bg_terrain.jpg
@@ -16,6 +18,10 @@ project:
     - figures/port_overlay.webp
     - figures/orting_overlay.webp
     - figures/pacific_outline.webp
+    - figures/find_below.webp
+    - figures/find_delta.webp
+    - figures/find_lahar.webp
+    - figures/oxbow_detail.webp
 
 website:
   title: "Puyallup River LiDAR"
@@ -27,6 +33,10 @@ website:
         text: The Story
       - href: index.qmd
         text: Orting Study
+      - href: methods.qmd
+        text: Methods
+      - href: sources.qmd
+        text: Sources
 
 format:
   html:

@@ -1,0 +1,179 @@
+---
+title: "How the Maps Were Made"
+subtitle: "From laser points to a story, one step at a time"
+---
+
+```{=html}
+<style>
+  .diagram { margin: 1.4rem 0 .4rem; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .diagram + p.cap { color: #9dbfcc; font-size: .9em; margin-top: .2rem; }
+  .example { border-left: 3px solid #86c1d1; background: rgba(134, 193, 209, .07);
+    padding: .8rem 1.1rem; margin: 1.1rem 0; border-radius: 0 6px 6px 0; }
+  .example b:first-child { color: #86c1d1; letter-spacing: .06em; text-transform: uppercase; font-size: .85em; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 2.4rem; margin-bottom: .55rem; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: .05rem; width: 1.6rem; height: 1.6rem;
+    border-radius: 50%; border: 1px solid #86c1d1; color: #86c1d1; display: grid; place-items: center; font-size: .85em; }
+  .erode { color: #ff6b5b; font-weight: 600; } .deposit { color: #5cc8f0; font-weight: 600; }
+</style>
+```
+
+This page explains how the maps in [The Story](story.qmd) and the [Orting Study](index.qmd) were made, in plain language. You don't need a GIS background to follow it. The full code lives in the [GitHub repository](https://github.com/JDoit0611/puyallup_rem), one notebook per step.
+
+## The big picture
+
+<ol class="steps">
+<li><b>Gather the data:</b> laser scans of the ground, elevation tiles, river lines and the bay floor.</li>
+<li><b>Strip the scan down to bare earth</b> by removing trees and buildings.</li>
+<li><b>Find the river's water surface</b> and spread it across the whole valley.</li>
+<li><b>Subtract</b> the water surface from the ground to get height above the river.</li>
+<li><b>Compare 2011 with 2020</b> to see where the rivers moved sediment.</li>
+<li><b>Scale up to the whole valley</b> and add the seafloor.</li>
+<li><b>Design the map and build the story.</b></li>
+</ol>
+
+## 1. Gather the data
+
+**LiDAR** is a laser scanner flown on a plane. It fires hundreds of thousands of pulses a second and records where each one bounces back. Every bounce becomes a point with a height, so a survey is a "point cloud" of millions of dots covering the ground, trees and rooftops.
+
+Everything here is public data:
+
+| Data | Where it came from | Used for |
+|---|---|---|
+| 2020 LiDAR point cloud | Pierce County, through USGS 3DEP | The detailed Orting terrain |
+| 2020 and 2021 elevation tiles (1 m) | USGS National Map, Pierce and King counties | The whole-valley map |
+| 2011 terrain | WA DNR Lidar Portal | The "before" surface for change |
+| Seafloor | NOAA Continuously Updated DEM | Commencement Bay and the delta |
+| River lines | USGS National Hydrography Dataset | Where to sample the river |
+| City limits, port, lahar zone | Pierce County, WSDOT, WA DNR | Layers in the story |
+
+The 2020 point cloud is huge, so it was streamed from the cloud in 1 km squares with **PDAL**, a Python tool built for point clouds, instead of downloading everything at once.
+
+## 2. Strip it down to bare earth
+
+A point cloud includes treetops, roofs and power lines. The points come already sorted into classes such as ground, vegetation, buildings and water. Keeping only the **ground and water points**, about 130 million of them around Orting, leaves the shape of the land itself.
+
+Those points were then turned into a grid called a **digital terrain model (DTM)**, where each 1 m square holds one ground height. This step ran in R with the **lidR** package.
+
+## 3. Find the river's water surface
+
+A normal elevation map of this valley mostly shows that the land slopes downhill toward the bay. That slope hides the shapes that matter here, like old channels that sit only a meter lower than the ground beside them.
+
+To remove it, the river's water level was sampled **every 25 m** along each river line. Two tricks keep those samples honest:
+
+- **Use the low points.** At each sample, the water level is taken as one of the lowest heights in a small window around the point (the 5th percentile of a 21 m square). That way the sample lands on the water, not on a bank or gravel bar next to it.
+- **Water can't flow uphill.** Going downstream, any sample higher than the one before it is lowered to match, so the river profile only ever steps down.
+
+The samples were then spread across the valley with **inverse distance weighting (IDW)**. Each spot on a 10 m grid takes the 48 nearest river samples, and closer ones count much more (weighted by 1 ÷ distance²). A gentle blur of about 150 m smooths out jumps. The result is a smoothly sloping "sheet" of river level stretched over the whole valley floor.
+
+## 4. Subtract: height above the river
+
+Subtracting that water-level sheet from the ground gives the **relative elevation model (REM)**: how far each spot sits above the river nearest to it. This follows the method used by cartographer Daniel Coe.
+
+```{=html}
+<div class="diagram"><svg viewBox="0 0 900 300" role="img" aria-label="Cross-section of the valley showing the ground, the river channel and the water surface spread across the valley; the gap between them is the height above the river">
+  <rect width="900" height="300" fill="#0b2236" rx="8"/>
+  <path d="M30 110 C 120 115, 170 150, 230 175 L 330 182 C 360 183, 380 192, 400 222 L 430 232 L 460 222 C 480 192, 500 186, 540 186 L 640 190 C 700 192, 760 168, 870 95 L 870 285 L 30 285 Z" fill="#163a55"/>
+  <path d="M30 110 C 120 115, 170 150, 230 175 L 330 182 C 360 183, 380 192, 400 222 L 430 232 L 460 222 C 480 192, 500 186, 540 186 L 640 190 C 700 192, 760 168, 870 95" fill="none" stroke="#d3ecf2" stroke-width="2.5"/>
+  <path d="M403 212 L 457 212 L 460 222 L 430 232 L 400 222 Z" fill="#5cc8f0" opacity=".85"/>
+  <line x1="30" y1="212" x2="870" y2="212" stroke="#5cc8f0" stroke-width="2" stroke-dasharray="7 6"/>
+  <text x="40" y="232" fill="#5cc8f0" font-size="15" font-family="Inter, sans-serif">water surface, spread across the valley</text>
+  <line x1="290" y1="180" x2="290" y2="210" stroke="#ffd24a" stroke-width="2.5" marker-end="url(#ah)" marker-start="url(#ah)"/>
+  <text x="300" y="168" fill="#ffd24a" font-size="15" font-family="Inter, sans-serif">REM ≈ 1.6 m</text>
+  <line x1="820" y1="128" x2="820" y2="210" stroke="#ffd24a" stroke-width="2.5" marker-end="url(#ah)" marker-start="url(#ah)"/>
+  <text x="610" y="140" fill="#ffd24a" font-size="15" font-family="Inter, sans-serif">REM ≈ 10 m (terrace) →</text>
+  <text x="408" y="258" fill="#d3ecf2" font-size="14" font-family="Inter, sans-serif">river</text>
+  <text x="40" y="100" fill="#9dbfcc" font-size="14" font-family="Inter, sans-serif">bluff</text>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffd24a"/></marker></defs>
+</svg></div>
+```
+<p class="cap">A cross-section of the valley (not to scale). The REM is the gap between the ground and the river's water surface at each spot.</p>
+
+::: example
+**Worked example.** Say a field near Orting sits at 54.0 m above sea level, and the river surface spread out beneath it is at 52.4 m. Its REM value is 54.0 − 52.4 = **1.6 m**: the field is a meter and a half above the river. Where the answer comes out *negative*, the ground is lower than the river beside it, which is why the land southwest of Orting stands out.
+:::
+
+On the map, the bright, glowing areas are close to river level and the dark areas sit high above it. Counting the grid squares in each height band gives the Orting results: about **13 km²** within 3 m of the river, and about **5.6 km²** within 1 m or lower.
+
+![The Orting REM. Bright ground is close to river level.](figures/rem_map.png){width=55% fig-align="center"}
+
+## 5. Compare 2011 with 2020
+
+Subtracting the 2011 terrain from the 2020 terrain shows where the ground got higher or lower. Three things had to be handled first:
+
+1. **Units and grids.** The 2011 heights were in US survey feet on a different grid, so they were converted to meters and lined up square for square with 2020.
+2. **A survey offset.** On ground that shouldn't have changed (flat, under 5° slope, and more than 150 m from either river), the two surveys still disagreed by a typical **0.19 m**. That offset comes from the surveys themselves, not the land, so it was removed everywhere.
+3. **Noise.** Even after that, 95% of the stable ground differed by less than **0.23 m**. Change smaller than that, the *level of detection*, can't be told apart from survey error, so it was ignored.
+
+```{=html}
+<div class="diagram"><svg viewBox="0 0 900 240" role="img" aria-label="Two ground profiles from 2011 and 2020: where 2020 is lower the bank eroded, where it is higher a gravel bar was deposited">
+  <rect width="900" height="240" fill="#0b2236" rx="8"/>
+  <path d="M40 90 L 250 92 C 300 94, 330 150, 380 175 L 520 178 C 600 176, 640 150, 700 120 L 860 118" fill="none" stroke="#9dbfcc" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <path d="M40 90 L 200 92 C 240 120, 270 160, 300 178 L 520 178 C 560 150, 600 128, 660 120 L 860 118" fill="none" stroke="#f2f9fb" stroke-width="2.5"/>
+  <path d="M200 92 L 250 92 C 300 94, 330 150, 380 175 L 300 178 C 270 160, 240 120, 200 92 Z" fill="#ff6b5b" opacity=".75"/>
+  <path d="M520 178 C 560 150, 600 128, 660 120 L 700 120 C 640 150, 600 176, 520 178 Z" fill="#5cc8f0" opacity=".75"/>
+  <text x="200" y="70" fill="#ff6b5b" font-size="15" font-family="Inter, sans-serif">bank cut back: erosion</text>
+  <text x="560" y="100" fill="#5cc8f0" font-size="15" font-family="Inter, sans-serif">new gravel bar: deposition</text>
+  <line x1="60" y1="205" x2="95" y2="205" stroke="#9dbfcc" stroke-width="2.5" stroke-dasharray="6 5"/><text x="105" y="210" fill="#9dbfcc" font-size="14" font-family="Inter, sans-serif">2011 ground</text>
+  <line x1="230" y1="205" x2="265" y2="205" stroke="#f2f9fb" stroke-width="2.5"/><text x="275" y="210" fill="#f2f9fb" font-size="14" font-family="Inter, sans-serif">2020 ground</text>
+</svg></div>
+```
+<p class="cap">Where 2020 is lower than 2011 the bank wore away (red). Where it is higher, new gravel built up (blue). Not to scale.</p>
+
+::: example
+**Worked example.** Say that after the offset is removed, a square on a gravel bar is **1.2 m** higher than in 2011. That's well over the 0.23 m threshold, so it counts as deposition. A square only **0.1 m** higher is under the threshold, so it's treated as no change: it could just be survey error.
+:::
+
+Each square is 1 m × 1 m, so its change in meters is also its volume in cubic meters. Adding up every square within 150 m of the rivers gives the totals: about [625,000 m³ of erosion]{.erode} and [517,000 m³ of deposition]{.deposit}. LiDAR can't see through water, so change inside the wet channel was reported separately and left out of those totals.
+
+![Change from 2011 to 2020. Red is erosion, blue is deposition.](figures/change_map.png){width=55% fig-align="center"}
+
+## 6. Scale up to the whole valley
+
+The Story covers about 24 × 28 km, from Orting to Commencement Bay, far bigger than the Orting study area. To keep it manageable:
+
+- **14 USGS elevation tiles** were stitched into one valley-wide surface on a **3 m** grid instead of 1 m.
+- Small gaps in the tiles were filled from a coarser **10 m** USGS elevation model.
+- The REM was rebuilt using all three rivers: the Puyallup, Carbon and White.
+- **NOAA seafloor data** was added for Commencement Bay, which shows the delta front dropping from about 6 m to 130 m deep.
+
+## 7. Design the map
+
+- **Color:** height above the river runs from a pale, glowing teal at river level to deep navy on high ground, so the floodplain lights up.
+- **Relief:** a *hillshade*, the shading you'd see if a low light shone across the terrain, was blended in so terraces and old channels pop out.
+- **Edges:** the map fades into the real surrounding terrain (a 10 m USGS elevation model) so it sits in the landscape instead of ending in a hard box.
+
+## 8. Build the story layers
+
+Most of the colored layers in The Story are calculated, not drawn by hand:
+
+- **Port of Tacoma and Orting** use the county's boundary outlines, with the lidar ground inside them tinted so it stands apart.
+- **Below the river (red)** is every spot where the REM is below zero, minus a few kinds of errors (next box).
+- **Lahar hazard zone (red outline)** comes straight from the USGS hazard map, served by Washington DNR.
+- **Delta front (yellow)** is where the seafloor slopes steeply between about 10 m and 140 m deep.
+
+::: example
+**Worked example: checking the data.** The first "below the river" map flagged a patch at the top edge of the valley as **34 m** below the river, which is impossible on this valley floor. It came from the water surface being stretched past the end of the river data. So the final layer keeps only patches larger than 2 hectares, on the valley floor within 2 km of a river, and drops the map's top edge and the tidal reach near the mouth. That leaves about **4.3 km²**, a conservative number that holds up.
+:::
+
+## 9. Build the story
+
+The Story is a [Quarto](https://quarto.org) web page using the [Closeread](https://closeread.dev) extension. Each card is tied to a camera position on the big valley map. When a card scrolls into view, the map pans and zooms to it. A small script adds the rest: one stop per scroll, the timed pop-ups and their pointer lines, the layers that fade in, the slide scrubber, and the welcome tour.
+
+## Tools
+
+| Step | Language | Main tools |
+|---|---|---|
+| Download and stream data | Python | requests, PDAL, geopandas |
+| Bare-earth terrain | R | lidR, terra |
+| Water surface and REM | Python | rasterio, SciPy |
+| Areas, cross-sections, change | R | terra, sf, tmap |
+| Valley map and story layers | Python | rasterio, matplotlib, Pillow |
+| Website and story | Quarto | Closeread, a little JavaScript |
+
+## Limitations
+
+- **Approximate heights:** REM values are relative to an estimated water surface, so they're less exact far from the river and in the tidal reach near the bay.
+- **Exposure, not flood risk:** the REM shows how close the ground sits to the river. It doesn't model levees, flood depths or how often floods happen.
+- **Display-only boundaries:** city and port limits are for display, not legal use.

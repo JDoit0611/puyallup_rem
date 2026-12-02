@@ -4,6 +4,7 @@
 
 ![Relative elevation model of the lower Puyallup valley, from Orting to Commencement Bay](figures/valley_rem_web.png)
 
+
 From Orting to Tacoma, the Puyallup valley floor is flat, farmed, built on and almost completely level with its rivers. This project uses airborne LiDAR to show just how level: every glowing pixel on the map above is ground that sits within a few meters of the nearest river channel.
 
 The map is a **relative elevation model (REM)**. Instead of showing height above sea level, it shows height above the river. Hills and mountains disappear, and the shape of the floodplain jumps out, including old meander scars, abandoned channels, levees and the places where the river could go if it got the chance.
@@ -64,6 +65,7 @@ The raw and processed rasters total several gigabytes, so they aren't stored in 
 - REM heights are measured against an interpolated water surface, so they're approximate, especially far from the channel.
 - City and port boundaries are for display, not legal use.
 
+
 ## Rebuilding the site
 
 ```bash
@@ -74,7 +76,7 @@ This builds the site into `docs/`, which GitHub Pages serves. To rebuild the fig
 
 ## Project documents
 
-- [Final project proposal (PDF)](Project%20Proposal/Machtolff_Jordan_Final_Project_Proposal.pdf)
+- [Final project proposal](Project%20Proposal/Machtolff_Jordan_Final_Project_Proposal.docx) (Word; download to view)
 
 ---
 
