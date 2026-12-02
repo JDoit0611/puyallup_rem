@@ -72,6 +72,10 @@ quarto render
 
 This builds the site into `docs/`, which GitHub Pages serves. To rebuild the figures, run notebooks 1–8 in order first.
 
+## Project documents
+
+- [Final project proposal (PDF)](Project%20Proposal/Machtolff_Jordan_Final_Project_Proposal.pdf)
+
 ---
 
-Made by Jordan, for GIS 510 (Python & R).
+Made by Jordan Machtolff, for GIS 510 (Python & R).
