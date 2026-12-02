@@ -1,6 +1,6 @@
 # The Puyallup River, Told in LiDAR
 
-**[Read the story →](https://jdoit0611.github.io/puyallup_rem/story.html)**  ·  [Orting study](https://jdoit0611.github.io/puyallup_rem/)
+**[Read the story →](https://jdoit0611.github.io/puyallup_rem/story.html)**  ·  [Orting study](https://jdoit0611.github.io/puyallup_rem/)  ·  [Methods](https://jdoit0611.github.io/puyallup_rem/methods.html)  ·  [Sources](https://jdoit0611.github.io/puyallup_rem/sources.html)
 
 ![Relative elevation model of the lower Puyallup valley, from Orting to Commencement Bay](figures/valley_rem_web.png)
 
@@ -11,17 +11,23 @@ The map is a **relative elevation model (REM)**. Instead of showing height above
 
 ## What's in the story
 
-The site is an interactive and scrollable story map built with [Quarto](https://quarto.org) and [Closeread](https://closeread.dev). The camera flies down the valley one stop at a time:
+The site is an interactive and scrollable story map built with [Quarto](https://quarto.org) and [Closeread](https://closeread.dev). It opens with a short welcome and guided tour, and the camera flies down the valley one stop at a time, with timed labels, map layers and animated diagrams along the way. A scrubber on the left jumps to any stop.
 
 | Stop | What you see |
 |---|---|
+| **Reading the REM** | An animated cross-section showing what "height above the river" means |
 | **Orting** | A town between the Puyallup and the braided Carbon, on ground laid down by a 500-year-old Mount Rainier mudflow |
-| **Rivers that keep moving** | 2011 vs. 2020 LiDAR. About **1.1 million m³** of sediment was moved around in nine years |
-| **The middle valley** | Oxbow scars left behind as the river cut off its own bends |
-| **Sumner** | The White River confluence. Until a 1906 flood, the White River flowed north toward Seattle |
+| **Rivers that keep moving** | 2011 vs. 2020 LiDAR, with a diagram of how banks erode and gravel bars build |
+| **How much is 1.1 million m³?** | The sediment the rivers moved in nine years, piled on a football field: taller than the Space Needle |
+| **The middle valley** | Oxbow scars left behind as the river cut off its own bends, then a 1 m close-up and a diagram of how LiDAR sees through trees |
+| **A river that changed direction** | An animation of the White River's old route north to Seattle and its 1906 switch south into the Puyallup |
+| **Sumner** | The White River confluence |
 | **Pacific** | The flattest, brightest ground on the map, almost all within 1–2 m of the river |
 | **Fife** | The river ruler-straight between levees built from 1914 to 1924, with its old paths still visible beside it |
 | **Commencement Bay** | The delta, the Port of Tacoma built on the old tideflats, and the delta front dropping from 6 m to 130 m deep |
+| **What the data told us** | The key findings, and where the real danger is: ground below the river and the USGS lahar hazard zone |
+
+The site also has a **Methods** page that walks through how the maps were made in plain language, with diagrams and worked examples, and a **Sources** page listing every dataset and history source.
 
 ## Key findings (Orting study area)
 
@@ -42,8 +48,9 @@ The work runs as a series of Quarto notebooks, in Python and R:
 | `05_floodplain.qmd` | Measures how much land sits within 0–3 m of the river, and draws cross-sections |
 | `06_change.qmd` | Compares 2011 and 2020 terrain, removes a 0.19 m survey offset measured on stable ground, ignores change under 0.23 m and totals erosion and deposition |
 | `07_valley_rem.qmd` | Scales the REM up to the whole lower valley (24 × 28 km, 3 m cells), adds Commencement Bay bathymetry and renders the map |
-| `08_orting_maps.qmd` | Builds the story's layers: the change overlay, the delta fan, and the Port of Tacoma, Orting and Pacific city limits |
+| `08_orting_maps.qmd` | Builds the story's layers: the change overlay, the delta fan, the Port of Tacoma, Orting and Pacific city limits, the findings layers (ground below the river, delta front, USGS lahar zone) and a 1 m close-up of the oxbow scars |
 | `story.qmd` | The scrolling story itself |
+| `methods.qmd`, `sources.qmd` | The Methods and Sources pages |
 
 **Tools:** Python (geopandas, rasterio, PDAL, SciPy, matplotlib, Pillow) · R (lidR, terra, sf, tmap) · Quarto + Closeread
 
@@ -56,6 +63,9 @@ The work runs as a series of Quarto notebooks, in Python and R:
 - **Regional terrain:** USGS 1/3 arc-second NED
 - **Rivers:** USGS National Hydrography Dataset
 - **Boundaries:** Pierce County Open GeoData (Port of Tacoma, city limits) and WSDOT city limits (Pacific)
+- **Lahar hazard zone:** WA DNR Volcanic Hazards (Mount Rainier lahars, from USGS mapping)
+
+The full list, with links and history sources, is on the [Sources page](https://jdoit0611.github.io/puyallup_rem/sources.html).
 
 The raw and processed rasters total several gigabytes, so they aren't stored in this repo. Every notebook downloads what it needs, so the full project can be rebuilt from the sources above.
 
@@ -76,7 +86,7 @@ This builds the site into `docs/`, which GitHub Pages serves. To rebuild the fig
 
 ## Project documents
 
-- [Final project proposal](Project%20Proposal/Machtolff_Jordan_Final_Project_Proposal.docx) (Word; download to view)
+- [Final project proposal (PDF)](Project%20Proposal/Machtolff_Jordan_Final_Project_Proposal.pdf)
 
 ---
 
