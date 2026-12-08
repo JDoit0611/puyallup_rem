@@ -23,12 +23,13 @@ project:
     - figures/find_delta.webp
     - figures/find_lahar.webp
     - figures/oxbow_detail.webp
-    - figures/orting_bend_2011.jpg
-    - figures/orting_bend_2020.jpg
+    - figures/bank_tiles/**
+    - figures/orting_bend_locator.png
     - figures/flyby/*
     - figures/phone/*
     - nav-beacon.js
     - files/*.pdf
+    - files/bank/river_change_viewer.html
 
 website:
   title: "Puyallup River LiDAR"

@@ -12,6 +12,11 @@ subtitle: "Puyallup and Carbon Rivers, 2011–2020 LiDAR"
   }
 }
 main .quarto-figure img { max-height: 88vh; width: auto; max-width: 100%; }
+/* Phones held sideways: drop the side contents list so the viewer and slider get the full width */
+@media (pointer: coarse) and (max-width: 991px) {
+  #quarto-margin-sidebar { display: none !important; }
+  #quarto-content main.content { grid-column: page-start / page-end !important; }
+}
 </style>
 ```
 
@@ -21,21 +26,7 @@ Orting sits between two rivers carrying heavy sediment loads from Mount Rainier.
 
 Orting is built on old lahar deposits, mudflows that came down these same valleys from Mount Rainier. Five warning sirens are tested every month, and local schools have practiced evacuating since the 1990s, because a large lahar could reach town in under an hour. The everyday risk comes from the rivers themselves: floods, and banks that keep moving.
 
-## How Close Is The Floodplain To The River?
-
-:::: {layout="[62,-4,34]" layout-valign="center"}
-![Relative elevation model: ground height above the nearby river, 2020](figures/rem_map.png)
-
-::: {style="font-size: 1.2em;"}
-- About **13km²**, nearly half the study area, sits within **3m** of the river.
-
-- About **5.6km²** sits within **1m** of the river or lower.
-
-- The land southwest of Orting sits **below the nearby Puyallup River**. A cross-section shows the ground falling about **4m** away from the leveed channel toward the western bluff.
-:::
-::::
-
-### Below The River
+## Below The River
 
 Picture walking from A, at the foot of the western bluff, east to B, crossing the Puyallup River on the way. The graph shows how high the ground is at every step of that walk, and the map shows where the walk is.
 
@@ -67,7 +58,7 @@ Picture walking from A, at the foot of the western bluff, east to B, crossing th
 ```
 
 :::: {layout="[66,-3,31]" layout-valign="top"}
-![The white line is the ground along the walk. [The blue line is the height of the river's water surface, stretched sideways across the valley so the ground can be compared to it.]{style="color: #5cc8f0;"} [Wherever the ground drops below the blue line (shaded red), the land is lower than the river beside it. Near the bluff it sits almost 4m lower, so the levees are what keep the river in its channel.]{style="color: #ff8a7d;"}](figures/orting_xsection.png)
+![The white line is the ground terrain along the slice. [The blue line is the height of the river's water surface, stretched sideways across the valley so the ground can be compared to it.]{style="color: #5cc8f0;"} [Wherever the ground drops below the blue line (shaded red), the land is lower than the river beside it. Near the bluff it sits almost 4m lower, so the levees are what keep the river in its channel.]{style="color: #ff8a7d;"}](figures/orting_xsection.png)
 
 ![Where the graph's line runs, from A at the western bluff to B just past the Puyallup River, southwest of Orting.](figures/orting_xsection_locator.png)
 ::::
@@ -118,7 +109,7 @@ Picture walking from A, at the foot of the western bluff, east to B, crossing th
 </figure>
 ```
 
-#### How To Read The Graph And Map
+### How To Read The Graph And Map
 
 ```{=html}
 <ul class="key-list">
@@ -135,22 +126,21 @@ Picture walking from A, at the foot of the western bluff, east to B, crossing th
 
 ## Where Did The Rivers Change?
 
-:::: {layout="[62,-4,34]" layout-valign="center"}
-![Elevation change, 2011 to 2020. Red is erosion, blue is deposition.](figures/change_map.png)
+Use the dots or arrows to move between four views of the same LiDAR. Scroll or use the + and − buttons to zoom, and drag to move around. Hover to read the numbers.
 
-::: {style="font-size: 1.2em;"}
-- [**Blue**]{style="color: #5cc8f0;"} = **Deposition:** places that got higher, like new gravel bars on the inside of bends or sediment settling in the channel.
-- [**Red**]{style="color: #ff6b5b;"} = **Erosion:** places that got lower, like banks cut back on the outside of bends.
-
-<div style="height: 4em;"></div>
-
-- About **1.1 million m³** of sediment was reworked on dry ground: **625,000m³** of bank erosion (ground lowered) and **517,000m³** of deposition (ground built up by new gravel bars).
-
-- The net change was small, a loss of **about 107,000m³**, so the rivers mostly moved material around rather than gaining or losing it.
-
-- The Carbon River below Orting had the most active bank erosion.
-:::
-::::
+```{=html}
+<style>
+#river-viewer { display: block; width: 100%; height: 1200px; border: 0; background: transparent; margin: 0.2em 0 1.4em; }
+</style>
+<iframe id="river-viewer" src="files/bank/river_change_viewer.html?embed=1" title="River change viewer: floodplain height, elevation change, bank change map and streamgraph near Orting, 2011 to 2020"></iframe>
+<script>
+// the viewer reports its height so the page fits it exactly
+window.addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (d.bankFrame && d.height) document.getElementById('river-viewer').style.height = d.height + 'px';
+});
+</script>
+```
 
 ### By River
 
@@ -166,34 +156,204 @@ Both rivers eroded about the same amount, but the Carbon River did it along a sh
 ### See A Bank Move
 
 ```{=html}
-<div class="ba-slider" style="--pos: 50%;">
-  <img src="figures/orting_bend_2020.jpg" alt="Carbon River bend in 2020">
-  <img class="ba-top" src="figures/orting_bend_2011.jpg" alt="Carbon River bend in 2011">
+<div class="ba-row">
+<figure class="ba-loc">
+  <div class="ba-locmap" id="baLoc">
+    <img src="figures/orting_bend_locator.png" alt="Locator map of the Orting study area. The gold box shows where the slider is looking; drag it to move the slider." draggable="false">
+    <div class="ba-box" id="baBox" title="Drag to move the slider view"></div>
+  </div>
+  <figcaption>Where This Is<br><span class="ba-drag">Drag the gold box to move the slider</span>
+    <span class="ba-coord" id="baCoord"></span></figcaption>
+</figure>
+<div class="ba-main">
+<div class="ba-slider" id="ba" style="--pos: 50%;">
+  <canvas class="ba-cv" id="baCv20" aria-label="LiDAR ground surface in 2020"></canvas>
+  <div class="ba-topwrap"><canvas class="ba-cv" id="baCv11" aria-label="LiDAR ground surface in 2011"></canvas></div>
   <div class="ba-line"></div>
   <span class="ba-tag ba-l">2011</span><span class="ba-tag ba-r">2020</span>
-  <input type="range" min="0" max="100" value="50" aria-label="Compare 2011 and 2020"
-         oninput="this.parentNode.style.setProperty('--pos', this.value + '%')">
+  <div class="ba-zoom"><button data-z="in" title="Zoom in">+</button><button data-z="out" title="Zoom out">−</button><button data-z="all" class="w" title="Back to the Carbon River bend">Reset</button></div>
+  <div class="ba-hint">Drag the handle to compare · drag the map or the gold box to move · scroll to zoom</div>
 </div>
 <div class="ba-scale">
-  <span>Lowest ground in view</span>
+  <span>River level</span>
   <div class="ba-ramp"></div>
-  <span>8m or more higher</span>
+  <span>8m or more above the river</span>
+</div>
+</div>
 </div>
 <style>
-.ba-scale { display: flex; align-items: center; gap: .8rem; max-width: min(1100px, 105vh); margin: 0 auto 0.8rem; color: #9dbfcc; font-size: .9rem; }
+.ba-row { display: flex; gap: 1.4rem; align-items: flex-start; justify-content: center; }
+.ba-main { flex: 1; min-width: 0; max-width: min(1100px, 105vh); }
+.ba-loc { flex: none; width: clamp(170px, 16vw, 290px); margin: 0; }
+.ba-locmap { position: relative; border: 1px solid #1d3d55; border-radius: 6px; overflow: hidden; touch-action: none; cursor: crosshair; user-select: none; }
+.ba-locmap img { width: 100%; display: block; margin: 0; pointer-events: none; }
+.ba-box { position: absolute; border: 2px solid #ffd24a; box-shadow: 0 0 0 1px #081b2c, 0 0 8px rgba(0,0,0,.6); background: rgba(255,210,74,.14); cursor: grab; min-width: 8px; min-height: 6px; }
+.ba-box::before { content: ""; position: absolute; inset: -10px; }
+.ba-locmap.dragging .ba-box { cursor: grabbing; background: rgba(255,107,91,.25); }
+.ba-loc figcaption { color: #e8f3f6; font-size: .95rem; margin-top: .4rem; line-height: 1.3; }
+.ba-loc figcaption span { color: #9dbfcc; font-size: .82rem; }
+.ba-loc figcaption span.ba-drag { color: #ffd24a; font-weight: 700; }
+.ba-loc .ba-coord { display: block; margin-top: .45rem; color: #c9dde5; font-variant-numeric: tabular-nums; font-size: .8rem; line-height: 1.45; }
+.ba-scale { display: flex; align-items: center; gap: .8rem; margin: 0 0 0.8rem; color: #9dbfcc; font-size: .9rem; }
 .ba-ramp { flex: 1; height: 14px; border-radius: 3px; border: 1px solid #1d3d55; background: linear-gradient(90deg, #e8f6fb, #0b2236); }
-.ba-slider { position: relative; max-width: min(1100px, 105vh); margin: 0 auto 0.6rem; aspect-ratio: 10 / 7; border: 1px solid #1d3d55; border-radius: 6px; overflow: hidden; user-select: none; }
-.ba-slider img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0; }
-.ba-slider .ba-top { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.ba-slider { position: relative; margin: 0 0 0.6rem; aspect-ratio: 10 / 7; border: 1px solid #1d3d55; border-radius: 6px; overflow: hidden; user-select: none; touch-action: none; cursor: grab; background: #081b2c; }
+.ba-slider.panning { cursor: grabbing; } .ba-slider.online { cursor: ew-resize; }
+.ba-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ba-topwrap { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
 .ba-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #ffd24a; box-shadow: 0 0 6px #081b2c; pointer-events: none; }
 .ba-line::after { content: "\2194"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 50%; background: #ffd24a; color: #081b2c; font-size: 22px; line-height: 38px; text-align: center; }
 .ba-tag { position: absolute; top: 12px; padding: 2px 10px; border-radius: 4px; background: rgba(8, 27, 44, .8); color: #e8f3f6; font-size: .95rem; pointer-events: none; }
 .ba-l { left: 12px; } .ba-r { right: 12px; }
-.ba-slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.ba-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; }
+.ba-zoom button { min-width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(134,193,209,.45); background: rgba(8,27,44,.85); color: #f2f9fb; font: 600 18px Inter, sans-serif; cursor: pointer; padding: 0 8px; }
+.ba-zoom button.w { font-size: 13px; font-weight: 500; }
+.ba-zoom button:hover { background: rgba(134,193,209,.25); }
+.ba-hint { position: absolute; left: 12px; bottom: 14px; padding: 3px 10px; border-radius: 999px; background: rgba(8,27,44,.8); color: #c9dde5; font-size: .8rem; pointer-events: none; }
+@media (max-width: 800px) { .ba-row { flex-direction: column-reverse; align-items: stretch; } figure.ba-loc { width: 100%; display: flex; gap: .8rem; align-items: flex-start; } .ba-loc .ba-locmap { width: 46%; max-width: 220px; flex: none; } .ba-loc figcaption { margin-top: 0; } .ba-hint { display: none; } .ba-scale { font-size: .8rem; gap: .5rem; } .ba-scale span { white-space: nowrap; } .ba-ramp { min-width: 70px; } }
+@media (pointer: coarse) { .ba-zoom button { min-width: 40px; min-height: 40px; } .ba-hint { display: none; } }
 </style>
+<script>
+// Before/after slider over the whole study area. Year pictures are 1024px tiles (1m per pixel,
+// plus a 4m level for zoomed-out views) in figures/bank_tiles/<year>/<level>/<row>_<col>.webp.
+// Drag near the yellow line to compare years; drag elsewhere, or drag the gold box on the small map, to move.
+(function () {
+  var el = document.getElementById('ba'); if (!el) return;
+  var cv = { '2020': document.getElementById('baCv20'), '2011': document.getElementById('baCv11') };
+  var loc = document.getElementById('baLoc'), box = document.getElementById('baBox'), coord = document.getElementById('baCoord');
+  var GW = 7026, GH = 10273, L0 = 366758, T0 = 202217, TS = 1024, BASE = 'figures/bank_tiles/';
+  var HOME = [370250 - L0, T0 - 198600];          // the Carbon River bend
+  var cx = HOME[0], cy = HOME[1], ppm = 1, pos = 50, have = null, cache = {};
+  fetch(BASE + 'tiles.json').then(function (r) { return r.json(); }).then(function (j) {
+    have = {}; Object.keys(j).forEach(function (k) { have[k] = new Set(j[k]); }); draw();
+  });
+  function W() { return el.clientWidth; } function H() { return el.clientHeight; }
+  function homePPM() { return W() / 1000; }
+  function clampView() {
+    var mn = W() / 4000, mx = homePPM() * 4; ppm = Math.max(mn, Math.min(mx, ppm));
+    cx = Math.max(0, Math.min(GW, cx)); cy = Math.max(0, Math.min(GH, cy));
+  }
+  // The box centre must stay on the study area (50m cells where both years have data).
+  var MC = 50, MW = 141, MH = 206, MB = atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAP4AAAAAAAAAAAAAAAAAAAAAD/wAAAAAAAAAAAAAAAAAAAAA//AAAAAAAAAAAAAAAAAAAAAH/+AAAAAAAAAAAAAAAAAAAAB//8AAAAAAAAAAAAAAAAAAAAf//4AAAAAAAAAAAAAAAAAAAD///gAAAAAAAAAAAAAAAAAAA////AAAAAAAAAAAAAAAAAAAP///+AAAAAAAAAAAAAAAAAAB////4AAAAAAAAAAAAAAAAAAP////wAAOAAAAAAAAAAAAAAD////////wAAAAAAAAAAAAAAf///////+AAAAAAAAAAAAAAD////////wAAAAAAAAAAAAAA////////+AAAAAAAAAAAAAAH////////gAAAAAAAAAAAAAA////////8AAAAAAAAAAAAAAH////////gAAAAAAAAAAAAAA////////8AAAAAAAAAAAAAAH////////gAAAAAAAAAAAAAA////////+AAAAAAAAAAAAAAH////////wAAAAAAAAAAAAAA/////////AAAAAAAAAAAAAAH////////8AAAAAAAAAAAAAA/////////wAAAAAAAAAAAAAH/////////AAAAAAAAAAAAAB/////////8AAAAAAAAAAAAAP/////////gAAAAAAAAAAAAD/////////+AAAAAAAAAAAAAf/////////4AAAAAAAAAAAAD//////////AAAAAAAAAAAAAf/////////8AAAAAAAAAAAAH//////////gAAAAAAAAAAAA//////////+AAAAAAAAAAAAH//////////wAAAAAAAAAAAA///////////AAAAAAAAAAAAH//////////4AAAAAAAAAAAA///////////gAAAAAAAAAAAH//////////8AAAAAAAAAAAA///////////wAAAAAAAAAAAH//////////+AAAAAAAAAAAA///////////4AAAAAAAAAAAD///////////AAAAAAAAAAAAf//////////8AAAAAAAAAAAD///////////gAAAAAAAAAAAf//////////+AAAAAAAAAAAD///////////wAAAAAAAAAAAf//////////+AAAAAAAAAAAD///////////4AAAAAAAAAAAf///////////AAAAAAAAAAAD///////////8AAAAAAAAAAAf///////////wAAAAAAAAAAD////////////AAAAAAAAAAAf///////////8AAAAAAAAAAD////////////4AAAAAAAAAAf////////////gAAAAAAAAAD////////////+AAAAAAAAAAf////////////4AAAAAAAAAD/////////////wAAAAAAAAAf/////////////AAAAAAAAAB/////////////+AAAAAAAAAP/////////////8AAAAAAAAB//////////////4AAAAAAAAH//////////////gAAAAAAAA//////////////+AAAAAAAAD//////////////4AAAAAAAAf//////////////AAAAAAAAB//////////////8AAAAAAAAH//////////////wAAAAAAAAf//////////////AAAAAAAAB//////////////8AAAAAAAAH//////////////wAAAAAAAAf//////////////gAAAAAAAB//////////////8AAAAAAAAD//////////////AAAAAAAAAP/////////////wAAAAAAAAAf////////////8AAAAAAAAAA/////////////AAAAAAAAAAA////////////wAAAAAAAAAAD////////////gAAAAAAAAAAH///////////+AAAAAAAAAAAf///////////8AAAAAAAAAAA////////////wAAAAAAAAAAB////////////gAAAAAAAAAAD////////////AAAAAAAAAAAP///////////8AAAAAAAAAAA////////////4AAAAAAAAAAH////////////gAAAAAAAAAA/////////////AAAAAAAAAAD////////////+AAAAAAAAAAf////////////4AAAwAAAAAD/////////////wAADAAAAAAf/////////////gAAIAAAAAD/////////////+AABgAAAAAf/////////////8AAOAAAAAB//////////////wABwAAAAAP//////////////gAOAAAAAB///////////////ABwAAAAAH//////////////8AOAAAAAA///////////////4B4AAAAAH///////////////gOAAAAAAf///////////////BwAAAAAB///////////////+eAAAAAAP///////////////7wAAAAAA////////////////8AAAAAAD////////////////gAAAAAAf///////////////4AAAAAAB///////////////+AAAAAAAH///////////////gAAAAAAAf//////////////4AAAAAAAD//////////////+AAAAAAAAP//////////////AAAAAAAAB//////////////wAAAAAAAAH/////////////8AAAAAAAAAf/////////////AAAAAAAAAD/////////////wAAAAAAAAAP////////////4AAAAAAAAAA////////////8AAAAAAAAAAD///////////8AAAAAAAAAAAP//////////+AAAAAAAAAAAA//////////+AAAAAAAAAAAAB////////8AAAAAAAAAAAAAAH////////AAAAAAAAAAAAAAAf///////wAAAAAAAAAAAAAAB///////+AAAAAAAAAAAAAAAH///////gAAAAAAAAAAAAAAAf//////8AAAAAAAAAAAAAAAD///////gAAAAAAAAAAAAAAAH//////8AAAAAAAAAAAAAAAAf//////gAAAAAAAAAAAAAAAD//////8AAAAAAAAAAAAAAAAP//////gAAAAAAAAAAAAAAAB//////8AAAAAAAAAAAAAAAAH//////wAAAAAAAAAAAAAAAA//////+AAAAAAAAAAAAAAAAH//////4AAAAAAAAAAAAAAAA///////AAAAAAAAAAAAAAAAH//////4AAAAAAAAAAAAAAAA///////gAAAAAAAAAAAAAAAH//////8AAAAAAAAAAAAAAAA///////wAAAAAAAAAAAAAAAH//////+AAAAAAAAAAAAAAAA///////wAAAAAAAAAAAAAAAD//////+AAAAAAAAAAAAAAAAf//////wAAAAAAAAAAAAAAAD///////AAAAAAAAAAAAAAAAf//////4AAAAAAAAAAAAAAAB///////AAAAAAAAAAAAAAAAP//////8AAAAAAAAAAAAAAAA///////gAAAAAAAAAAAAAAAH//////8AAAAAAAAAAAAAAAAf//////wAAAAAAAAAAAAAAAD//////+AAAAAAAAAAAAAAAAf//////wAAAAAAAAAAAAAAAB//////+AAAAAAAAAAAAAAAAP//////wAAAAAAAAAAAAAAAB///////AAAAAAAAAAAAAAAAP//////4AAAAAAAAAAAAAAAA///////AAAAAAAAAAAAAAAAH//////8AAAAAAAAAAAAAAAA///////gAAAAAAAAAAAAAAAD//////8AAAAAAAAAAAAAAAAf//////gAAAAAAAAAAAAAAAD//////8AAAAAAAAAAAAAAAAf//////gAAAAAAAAAAAAAAAB//////8AAAAAAAAAAAAAAAAf//////gAAAAAAAAAAAAAAAB//////8AAAAAAAAAAAAAAAAD//////gAAAAAAAAAAAAAAAAH/////8AAAAAAAAAAAAAAAAAP/////gAAAAAAAAAAAAAAAAAf////8AAAAAAAAAAAAAAAAAA/////gAAAAAAAAAAAAAAAAAD////8AAAAAAAAAAAAAAAAAAH////gAAAAAAAAAAAAAAAAAAP///4AAAAAAAAAAAAAAAAAAAf///AAAAAAAAAAAAAAAAAAAA///4AAAAAAAAAAAAAAAAAAAB//+AAAAAAAAAAAAAAAAAAAAD//wAAAAAAAAAAAAAAAAAAAAH/8AAAAAAAAAAAAAAAAAAAAAP/gAAAAAAAAAAAAAAAAAAAAA/4AAAAAAAAAAAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==');
+  function ok(x, y) {
+    var i = Math.floor(y / MC), j = Math.floor(x / MC); if (i < 0 || j < 0 || i >= MH || j >= MW) return false;
+    var k = i * MW + j; return (MB.charCodeAt(k >> 3) >> (7 - (k & 7))) & 1;
+  }
+  function goTo(nx, ny) {             // move toward (nx, ny), sliding along the edge instead of crossing it
+    if (ok(nx, ny)) { cx = nx; cy = ny; return; }
+    if (ok(nx, cy)) { cx = nx; return; } if (ok(cx, ny)) { cy = ny; return; }
+    var a = 0, b = 1; for (var i = 0; i < 12; i++) { var m = (a + b) / 2; if (ok(cx + (nx - cx) * m, cy + (ny - cy) * m)) a = m; else b = m; }
+    cx += (nx - cx) * a; cy += (ny - cy) * a;
+  }
+  function nearest(x, y) {            // closest study-area cell centre to (x, y)
+    var bi = 0, bj = 0, bd = 1e18;
+    for (var i = 0; i < MH; i++) for (var j = 0; j < MW; j++) {
+      var k = i * MW + j; if (!((MB.charCodeAt(k >> 3) >> (7 - (k & 7))) & 1)) continue;
+      var d = Math.pow((j + .5) * MC - x, 2) + Math.pow((i + .5) * MC - y, 2); if (d < bd) { bd = d; bi = i; bj = j; }
+    }
+    return [(bj + .5) * MC, (bi + .5) * MC];
+  }
+  function tile(y, lev, r, c) {
+    var k = y + '/' + lev + '/' + r + '_' + c; if (cache[k]) return cache[k];
+    if (!have || !have[y + '_' + lev].has(r + '_' + c)) return null;
+    var im = new Image(); im.onload = function () { im.ok = true; draw(); }; im.src = BASE + k + '.webp'; cache[k] = im; return im;
+  }
+  var raf = 0; function draw() { if (!raf) raf = requestAnimationFrame(paint); }
+  function paint() {
+    raf = 0; clampView(); var w = W(), h = H(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var lev = ppm < 0.45 ? 1 : 0, mpt = TS * (lev ? 4 : 1);          // metres per tile
+    var x0 = cx - w / 2 / ppm, y0 = cy - h / 2 / ppm, x1 = cx + w / 2 / ppm, y1 = cy + h / 2 / ppm;
+    ['2020', '2011'].forEach(function (y) {
+      var c = cv[y]; if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+      var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#081b2c'; g.fillRect(0, 0, w, h);
+      g.imageSmoothingQuality = 'high';
+      for (var r = Math.max(0, Math.floor(y0 / mpt)); r <= Math.floor(y1 / mpt); r++)
+        for (var q = Math.max(0, Math.floor(x0 / mpt)); q <= Math.floor(x1 / mpt); q++) {
+          var px = (q * mpt - x0) * ppm, py = (r * mpt - y0) * ppm, s = mpt * ppm;
+          var im = tile(y, lev, r, q);
+          if (im && im.ok) g.drawImage(im, px, py, s + 0.5, s + 0.5);
+          else if (lev === 0) {                                   // show the coarse tile until the sharp one arrives
+            var R = Math.floor(r / 4), Q = Math.floor(q / 4), lo = tile(y, 1, R, Q);
+            if (lo && lo.ok) { var sx = (q % 4) * 256, sy = (r % 4) * 256; g.drawImage(lo, sx, sy, 256, 256, px, py, s + 0.5, s + 0.5); }
+          }
+        }
+    });
+    el.style.setProperty('--pos', pos + '%');
+    // gold box on the small map + coordinates of its centre
+    box.style.left = (x0 / GW * 100) + '%'; box.style.top = (y0 / GH * 100) + '%';
+    box.style.width = ((x1 - x0) / GW * 100) + '%'; box.style.height = ((y1 - y0) / GH * 100) + '%';
+    var E = L0 + cx, N = T0 - cy, ll = spToLL(E, N);
+    coord.innerHTML = ll[0].toFixed(5) + '°N, ' + Math.abs(ll[1]).toFixed(5) + '°W<br>' +
+      Math.round(E).toLocaleString() + 'm E, ' + Math.round(N).toLocaleString() + 'm N<br><span style="font-size:.72rem">WA State Plane South (EPSG:2856)</span>';
+  }
+  function spToLL(E, N) { // EPSG:2856 NAD83(2011) / Washington South (Lambert conformal conic), inverse
+    var a = 6378137, f = 1 / 298.257222101, e2 = 2 * f - f * f, e = Math.sqrt(e2), d = Math.PI / 180;
+    var p1 = (47 + 20 / 60) * d, p2 = (45 + 50 / 60) * d, p0 = (45 + 20 / 60) * d, l0 = -120.5 * d;
+    var m = function (p) { return Math.cos(p) / Math.sqrt(1 - e2 * Math.pow(Math.sin(p), 2)); };
+    var t = function (p) { return Math.tan(Math.PI / 4 - p / 2) / Math.pow((1 - e * Math.sin(p)) / (1 + e * Math.sin(p)), e / 2); };
+    var n = (Math.log(m(p1)) - Math.log(m(p2))) / (Math.log(t(p1)) - Math.log(t(p2))), F = m(p1) / (n * Math.pow(t(p1), n)), r0 = a * F * Math.pow(t(p0), n);
+    var x = E - 500000, y = r0 - N, r = Math.sign(n) * Math.hypot(x, y), tt = Math.pow(r / (a * F), 1 / n), th = Math.atan2(x, y);
+    var p = Math.PI / 2 - 2 * Math.atan(tt);
+    for (var i = 0; i < 8; i++) p = Math.PI / 2 - 2 * Math.atan(tt * Math.pow((1 - e * Math.sin(p)) / (1 + e * Math.sin(p)), e / 2));
+    return [p / d, (th / n + l0) / d];
+  }
+  function zoomAt(f, sx, sy) {        // keep the ground under (sx, sy) still
+    var mx = cx + (sx - W() / 2) / ppm, my = cy + (sy - H() / 2) / ppm; ppm *= f; clampView();
+    goTo(mx - (sx - W() / 2) / ppm, my - (sy - H() / 2) / ppm); draw();
+  }
+  function local(e) { var r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  var mode = null, s0 = null, pts = {}, pz = null, GRAB = matchMedia('(pointer: coarse)').matches ? 40 : 30;
+  function two() { var k = Object.keys(pts); return k.length === 2 ? [pts[k[0]], pts[k[1]]] : null; }
+  el.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.ba-zoom')) return;
+    var p = local(e), lineX = W() * pos / 100; pts[e.pointerId] = p;
+    var t = two(); if (t) {                      // second finger: pinch to zoom
+      mode = 'pinch'; pz = [Math.hypot(t[0][0] - t[1][0], t[0][1] - t[1][1]), ppm]; el.setPointerCapture(e.pointerId); return;
+    }
+    mode = Math.abs(p[0] - lineX) < GRAB ? 'line' : 'pan'; s0 = [p[0], p[1], cx, cy]; el.setPointerCapture(e.pointerId);
+    el.classList.add(mode === 'pan' ? 'panning' : 'online');
+  });
+  el.addEventListener('pointermove', function (e) {
+    var p = local(e); if (pts[e.pointerId]) pts[e.pointerId] = p;
+    if (!mode) { el.classList.toggle('online', Math.abs(p[0] - W() * pos / 100) < GRAB); return; }
+    if (mode === 'pinch') {
+      var t = two(); if (!t) return;
+      var d = Math.hypot(t[0][0] - t[1][0], t[0][1] - t[1][1]); zoomAt(pz[1] * d / pz[0] / ppm, (t[0][0] + t[1][0]) / 2, (t[0][1] + t[1][1]) / 2); return;
+    }
+    if (mode === 'done') return;
+    if (mode === 'line') pos = Math.max(0, Math.min(100, p[0] / W() * 100));
+    else goTo(s0[2] - (p[0] - s0[0]) / ppm, s0[3] - (p[1] - s0[1]) / ppm);
+    draw();
+  });
+  function end(e) { delete pts[e.pointerId]; if (mode === 'pinch' && Object.keys(pts).length) { mode = 'done'; return; } mode = null; el.classList.remove('panning'); }
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('wheel', function (e) { e.preventDefault(); var p = local(e); zoomAt(Math.exp(-e.deltaY * 0.002), p[0], p[1]); }, { passive: false });
+  el.querySelectorAll('.ba-zoom button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.z === 'in') zoomAt(1.6, W() / 2, H() / 2);
+      else if (b.dataset.z === 'out') zoomAt(1 / 1.6, W() / 2, H() / 2);
+      else { cx = HOME[0]; cy = HOME[1]; ppm = homePPM(); draw(); }
+    });
+  });
+  // small map: drag the gold box, or tap anywhere to jump there
+  var ld = null;
+  loc.addEventListener('pointerdown', function (e) {
+    var r = loc.getBoundingClientRect(), k = GW / r.width;
+    if (e.target !== box) { var nx = (e.clientX - r.left) * k, ny = (e.clientY - r.top) * k, q = ok(nx, ny) ? [nx, ny] : nearest(nx, ny); cx = q[0]; cy = q[1]; draw(); }
+    ld = [e.clientX, e.clientY, cx, cy, k]; loc.setPointerCapture(e.pointerId); loc.classList.add('dragging'); e.preventDefault();
+  });
+  loc.addEventListener('pointermove', function (e) {
+    if (!ld) return; goTo(ld[2] + (e.clientX - ld[0]) * ld[4], ld[3] + (e.clientY - ld[1]) * ld[4]); draw();
+  });
+  function lend() { ld = null; loc.classList.remove('dragging'); }
+  loc.addEventListener('pointerup', lend); loc.addEventListener('pointercancel', lend);
+  var lastW = 0;
+  function fit() { var w = W(); if (lastW) ppm *= w / lastW; else ppm = homePPM(); lastW = w; draw(); }
+  window.addEventListener('resize', fit); fit();
+})();
+</script>
 ```
 
-[Drag the slider to compare 2011 and 2020 on a bend of the Carbon River, about 1km across. Darker is higher ground. The river cut into the high bank on the outside of the bend and reshaped the gravel bars inside it.]{.figure-caption}
+[Drag the yellow handle to compare 2011 and 2020. Drag the gold box on the small map, or the picture itself, to look anywhere in the study area. It starts on a bend of the Carbon River, about 1km across, where the river cut into the high bank on the outside of the bend and reshaped the gravel bars inside it. Darker is higher ground. Light blue marks the river channel.]{.figure-caption}
 
 ## Data And Methods
 

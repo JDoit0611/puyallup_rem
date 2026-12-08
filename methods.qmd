@@ -32,7 +32,9 @@ This page explains how the maps in [The Story](index.qmd) and the [Orting Study]
 ## Reference Documents
 
 - [Technical Definitions (PDF)](files/technical_definitions.pdf){target="_blank"}: every technical term used in this project, what it means and how it was used, with a clickable index.
-- [Technical Reference Sheet (PDF)](files/reference_sheet.pdf){target="_blank"}: every step from raw laser points to the live site, plus a Technical Deep Dive.
+- [Technical Reference Sheet (PDF)](files/reference_sheet.pdf){target="_blank"}: every step from raw laser points to the live site, plus a Technical Deep Dive. Section T16 covers the Orting Study river change viewer, and T17 explains how each map on the site was made, step by step.
+
+The two PDFs link to each other. Click any Step or T number in the definitions to open that section of the reference sheet, and use the ↩ Back links to return.
 
 ## The Big Picture
 
@@ -44,7 +46,7 @@ This page explains how the maps in [The Story](index.qmd) and the [Orting Study]
 <li><b>Compare 2011 with 2020</b> to see where the rivers moved sediment.</li>
 <li><b>Scale up to the whole valley</b> and add the seafloor.</li>
 <li><b>Design the map and build the story.</b></li>
-<li><b>Add the extras:</b> the Orting Study graph, river table and slider, and the river flow numbers.</li>
+<li><b>Add the extras:</b> the Orting Study graph, the river change viewer, the river table and slider, and the river flow numbers.</li>
 </ol>
 
 ## 1. Gather The Data
@@ -200,6 +202,19 @@ Phones open their own copy of the story automatically. It's built from the same 
 - **The wet channel** is where the 2020 laser points were labeled as water.
 - **The drawing** under the graph is a simplified sketch, not to scale.
 
+### The River Change Viewer
+
+The four tools under Where Did The Rivers Change all read the same LiDAR at 3m, so they line up exactly.
+
+- **How Close Is The Floodplain** uses the same REM and colors as step 4. Hovering reads the height from a hidden copy of the map that stores each height as a number (to about 0.07m), plus the town or community from Census places and the coordinates.
+- **Elevation Change** uses the change map from step 5, with the same 0.23m level of detection. The colors are worked out in the browser, which is why the Erosion / Both / Deposition buttons and the Filter By Change slider update right away.
+- **The Ebb And Flow Of The Riverbanks** is a streamgraph. Each area of change was matched to the nearest point on a river line traced through the 2020 water, which gives its river and how far it is from where the rivers meet. Touching areas of change were grouped into patches, and the 83 patches of 2,500m³ or more each get their own shape. A shape's height is how much ground moved per 100m of river.
+- **Where The Banks Moved** paints the same patches on the map in the same colors, so hovering one lights it up in both places.
+
+::: example
+**Worked example.** A patch 300m long that moved 12,000m³ averages 12,000 ÷ 3 = **4,000m³** per 100m of river, so that is the average height of its shape.
+:::
+
 ### The By River Table
 
 - Every 1m square of change was given to whichever river it sits closest to, using simplified river lines.
@@ -209,8 +224,9 @@ Phones open their own copy of the story automatically. It's built from the same 
 
 ### The Bank Move Slider
 
-- It shows a 1km × 700m area on the Carbon River bend with some of the most bank erosion in the study area.
-- Both years come from the 1m bare-earth models and use the same shading and the same color scale: white for the lowest ground in view, navy for 8m or more higher. That way any difference between the two pictures is real change in the ground.
+- It covers the whole study area. It opens on the Carbon River bend with some of the most bank erosion, and the gold box on the small map (or dragging the picture) moves it anywhere else. The box can't leave the study area, and the coordinates of its center show under the map.
+- Both years come from the 1m bare-earth models and use the same shading and the same color scale: height above the 2020 river surface, from pale blue at river level to navy for 8m or more above it. That way any difference between the two pictures is real change in the ground.
+- The pictures are cut into small tiles, a sharp 1m set and a lighter 4m set, and only the tiles in view are loaded, so the page stays quick.
 
 ## 11. River Flow Numbers
 
@@ -233,6 +249,7 @@ Stop 12 of The Story compares the rivers' flow to an Olympic pool.
 | Areas, cross-sections, change | R | terra, sf, tmap |
 | Valley map and story layers | Python | rasterio, matplotlib, Pillow |
 | Fly-by video | Python | Pillow, ffmpeg |
+| Orting Study river change viewer | Python, JavaScript | NumPy, SciPy, Pillow; canvas and SVG |
 | Website and story | Quarto | Closeread, a little JavaScript |
 
 ## Limitations

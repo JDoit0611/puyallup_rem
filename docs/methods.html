@@ -147,6 +147,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#the-orting-study-extras" id="toc-the-orting-study-extras" class="nav-link" data-scroll-target="#the-orting-study-extras">10. The Orting Study Extras</a>
   <ul class="collapse">
   <li><a href="#the-below-the-river-graph" id="toc-the-below-the-river-graph" class="nav-link" data-scroll-target="#the-below-the-river-graph">The Below The River Graph</a></li>
+  <li><a href="#the-river-change-viewer" id="toc-the-river-change-viewer" class="nav-link" data-scroll-target="#the-river-change-viewer">The River Change Viewer</a></li>
   <li><a href="#the-by-river-table" id="toc-the-by-river-table" class="nav-link" data-scroll-target="#the-by-river-table">The By River Table</a></li>
   <li><a href="#the-bank-move-slider" id="toc-the-bank-move-slider" class="nav-link" data-scroll-target="#the-bank-move-slider">The Bank Move Slider</a></li>
   </ul></li>
@@ -205,8 +206,9 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="reference-documents">Reference Documents</h2>
 <ul>
 <li><a href="files/technical_definitions.pdf" target="_blank">Technical Definitions (PDF)</a>: every technical term used in this project, what it means and how it was used, with a clickable index.</li>
-<li><a href="files/reference_sheet.pdf" target="_blank">Technical Reference Sheet (PDF)</a>: every step from raw laser points to the live site, plus a Technical Deep Dive.</li>
+<li><a href="files/reference_sheet.pdf" target="_blank">Technical Reference Sheet (PDF)</a>: every step from raw laser points to the live site, plus a Technical Deep Dive. Section T16 covers the Orting Study river change viewer, and T17 explains how each map on the site was made, step by step.</li>
 </ul>
+<p>The two PDFs link to each other. Click any Step or T number in the definitions to open that section of the reference sheet, and use the ↩︎ Back links to return.</p>
 </section>
 <section id="the-big-picture" class="level2">
 <h2 class="anchored" data-anchor-id="the-big-picture">The Big Picture</h2>
@@ -233,7 +235,7 @@ ul.task-list li input[type="checkbox"] {
 <b>Design the map and build the story.</b>
 </li>
 <li>
-<b>Add the extras:</b> the Orting Study graph, river table and slider, and the river flow numbers.
+<b>Add the extras:</b> the Orting Study graph, the river change viewer, the river table and slider, and the river flow numbers.
 </li>
 </ol>
 </section>
@@ -435,6 +437,19 @@ Where 2020 is lower than 2011 the bank wore away (red). Where it is higher, new 
 <li><strong>The drawing</strong> under the graph is a simplified sketch, not to scale.</li>
 </ul>
 </section>
+<section id="the-river-change-viewer" class="level3">
+<h3 class="anchored" data-anchor-id="the-river-change-viewer">The River Change Viewer</h3>
+<p>The four tools under Where Did The Rivers Change all read the same LiDAR at 3m, so they line up exactly.</p>
+<ul>
+<li><strong>How Close Is The Floodplain</strong> uses the same REM and colors as step 4. Hovering reads the height from a hidden copy of the map that stores each height as a number (to about 0.07m), plus the town or community from Census places and the coordinates.</li>
+<li><strong>Elevation Change</strong> uses the change map from step 5, with the same 0.23m level of detection. The colors are worked out in the browser, which is why the Erosion / Both / Deposition buttons and the Filter By Change slider update right away.</li>
+<li><strong>The Ebb And Flow Of The Riverbanks</strong> is a streamgraph. Each area of change was matched to the nearest point on a river line traced through the 2020 water, which gives its river and how far it is from where the rivers meet. Touching areas of change were grouped into patches, and the 83 patches of 2,500m³ or more each get their own shape. A shape’s height is how much ground moved per 100m of river.</li>
+<li><strong>Where The Banks Moved</strong> paints the same patches on the map in the same colors, so hovering one lights it up in both places.</li>
+</ul>
+<div class="example">
+<p><strong>Worked example.</strong> A patch 300m long that moved 12,000m³ averages 12,000 ÷ 3 = <strong>4,000m³</strong> per 100m of river, so that is the average height of its shape.</p>
+</div>
+</section>
 <section id="the-by-river-table" class="level3">
 <h3 class="anchored" data-anchor-id="the-by-river-table">The By River Table</h3>
 <ul>
@@ -447,8 +462,9 @@ Where 2020 is lower than 2011 the bank wore away (red). Where it is higher, new 
 <section id="the-bank-move-slider" class="level3">
 <h3 class="anchored" data-anchor-id="the-bank-move-slider">The Bank Move Slider</h3>
 <ul>
-<li>It shows a 1km × 700m area on the Carbon River bend with some of the most bank erosion in the study area.</li>
-<li>Both years come from the 1m bare-earth models and use the same shading and the same color scale: white for the lowest ground in view, navy for 8m or more higher. That way any difference between the two pictures is real change in the ground.</li>
+<li>It covers the whole study area. It opens on the Carbon River bend with some of the most bank erosion, and the gold box on the small map (or dragging the picture) moves it anywhere else. The box can’t leave the study area, and the coordinates of its center show under the map.</li>
+<li>Both years come from the 1m bare-earth models and use the same shading and the same color scale: height above the 2020 river surface, from pale blue at river level to navy for 8m or more above it. That way any difference between the two pictures is real change in the ground.</li>
+<li>The pictures are cut into small tiles, a sharp 1m set and a lighter 4m set, and only the tiles in view are loaded, so the page stays quick.</li>
 </ul>
 </section>
 </section>
@@ -466,6 +482,11 @@ Where 2020 is lower than 2011 the bank wore away (red). Where it is higher, new 
 <section id="tools" class="level2">
 <h2 class="anchored" data-anchor-id="tools">Tools</h2>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Step</th>
@@ -505,6 +526,11 @@ Where 2020 is lower than 2011 the bank wore away (red). Where it is higher, new 
 <td>Pillow, ffmpeg</td>
 </tr>
 <tr class="odd">
+<td>Orting Study river change viewer</td>
+<td>Python, JavaScript</td>
+<td>NumPy, SciPy, Pillow; canvas and SVG</td>
+</tr>
+<tr class="even">
 <td>Website and story</td>
 <td>Quarto</td>
 <td>Closeread, a little JavaScript</td>
