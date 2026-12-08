@@ -468,6 +468,23 @@ format:
   .narrative .float { margin-top: .6rem; }
   .narrative .float p:last-child { margin-bottom: 0; }
 
+  /* a quiet swipe gesture at the bottom of a card that has more to read */
+  .narrative .scroll-cue { position: sticky; bottom: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+  .narrative.can-scroll .scroll-cue { opacity: 1; }
+  .trigger.is-active .narrative.can-scroll .scroll-cue { transition: opacity .6s ease 1.6s; }
+  .scroll-cue::before { content: ""; position: absolute; left: -1.2rem; right: -1.2rem; bottom: -1px; height: 2.6rem;
+    background: linear-gradient(to bottom, rgba(8, 27, 44, 0), rgba(8, 27, 44, .92)); }
+  .scroll-cue svg { position: absolute; right: -.5rem; bottom: .35rem; width: 26px; height: 40px; overflow: visible; }
+  .scroll-cue .trail { fill: none; stroke: #86c1d1; stroke-width: 2.4; stroke-linecap: round; opacity: 0;
+    stroke-dasharray: 28; stroke-dashoffset: 28; animation: cueTrail 2.2s ease-in-out infinite; }
+  .scroll-cue .tip { fill: rgba(134, 193, 209, .25); stroke: #cfe3ea; stroke-width: 1.8;
+    animation: cueTip 2.2s ease-in-out infinite; }
+  @keyframes cueTip { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 60% { transform: translateY(-24px); opacity: 1; }
+    80%, 100% { transform: translateY(-24px); opacity: 0; } }
+  @keyframes cueTrail { 0%, 15% { stroke-dashoffset: 28; opacity: 0; } 20% { opacity: .7; } 60% { stroke-dashoffset: 0; opacity: .55; }
+    80%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .scroll-cue .tip, .scroll-cue .trail { animation: none; opacity: .8; } }
+
   /* pop-ups: a little smaller, and the wide boxes use most of the screen width */
   .callout-label { font-size: .9rem; }
   .callout-label.note { font-size: .72rem; letter-spacing: .08em; white-space: normal; width: max-content; max-width: 62vw; text-align: center; }
@@ -768,6 +785,18 @@ format:
       if (!n.classList || !n.matches(".callout-label.why, .callout-label.stats")) return;
       pops.querySelectorAll(".callout-label.why, .callout-label.stats").forEach(o => { if (o !== n) { o.classList.remove("on"); setTimeout(() => o.remove(), 700); } });
     }))).observe(pops, { childList: true });
+    // cards with more to read get a small swipe gesture at the bottom, until they are scrolled to the end
+    const CUE = '<svg viewBox="0 0 28 44"><path class="trail" d="M14 36 V8"/><circle class="tip" cx="14" cy="34" r="6"/></svg>';
+    const cards = [...document.querySelectorAll(".cr-section .new-trigger .narrative")];
+    const checkCue = n => n.classList.toggle("can-scroll",
+      n.scrollHeight > n.clientHeight + 4 && n.scrollTop + n.clientHeight < n.scrollHeight - 14);
+    cards.forEach(n => {
+      const d = document.createElement("div"); d.className = "scroll-cue"; d.setAttribute("aria-hidden", "true"); d.innerHTML = CUE;
+      n.appendChild(d); n.addEventListener("scroll", () => checkCue(n), { passive: true });
+    });
+    const checkAll = () => cards.forEach(checkCue);
+    checkAll(); window.addEventListener("resize", checkAll); window.addEventListener("load", checkAll);
+    if (document.fonts) document.fonts.ready.then(checkAll);
     // on the findings stops, the card scrolls to the box that lights up
     document.querySelectorAll(".find-item").forEach(b => new MutationObserver(() => {
       if (!/lit-/.test(b.className)) return;

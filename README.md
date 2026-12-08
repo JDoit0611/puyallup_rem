@@ -27,6 +27,16 @@ The site is an interactive and scrollable story map built with [Quarto](https://
 | **Commencement Bay** | The delta, the Port of Tacoma built on the old tideflats, and the delta front dropping from 6 m to 130 m deep |
 | **What the data told us** | The key findings, and where the real danger is: ground below the river and the USGS lahar hazard zone |
 
+### On a phone
+
+Phones open their own version of the story automatically. It tells the same story with the same map, built for a small screen:
+
+- **Landscape first.** Turned sideways, the card sits on the left and the map fills the right. Held upright, a short prompt suggests turning the phone, with a Skip button for anyone who prefers portrait (it only asks once). Portrait works too, with the card along the bottom.
+- **Swipe** up or down to move between stops, or tap a dot in the stop strip to jump.
+- Each stop has its own map view and label placement for the phone, and cards with more to read show a small animated swipe gesture.
+- The same welcome card and guided tour open on a first visit.
+- A **Full version** link on the welcome card and the last card opens the desktop story instead. Tablets and computers always get the full version.
+
 The site also has a **Methods** page that walks through how the maps were made in plain language, with diagrams and worked examples, and a **Sources** page listing every dataset and history source.
 
 ## Key findings (Orting study area)
@@ -50,6 +60,7 @@ The work runs as a series of Quarto notebooks, in Python and R:
 | `07_valley_rem.qmd` | Scales the REM up to the whole lower valley (24 × 28 km, 3 m cells), adds Commencement Bay bathymetry and renders the map |
 | `08_orting_maps.qmd` | Builds the story's layers: the change overlay, the delta fan, the Port of Tacoma, Orting and Pacific city limits, the findings layers (ground below the river, delta front, USGS lahar zone) and a 1 m close-up of the oxbow scars |
 | `index.qmd` | The scrolling story itself (the site's home page) |
+| `phone.qmd` | The phone version of the story: the same stops, laid out for a phone screen |
 | `orting.qmd` | The Orting Study page |
 | `methods.qmd`, `sources.qmd` | The Methods and Sources pages |
 
@@ -84,6 +95,8 @@ quarto render
 ```
 
 This builds the site into `docs/`, which GitHub Pages serves. To rebuild the figures, run notebooks 1–8 in order first.
+
+`phone.qmd` is generated from `index.qmd`, so any change to the story's text or stops needs to be copied into the phone version too.
 
 ## Project documents
 
