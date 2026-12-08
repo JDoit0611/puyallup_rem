@@ -135,14 +135,14 @@ ul.task-list li input[type="checkbox"] {
       <!-- user-provided yaml closeread style options -->
       <style>
         :root {
-          --cr-narrative-outer-margin: 5vw;
---cr-section-background-color: transparent;
+          --cr-section-background-color: transparent;
 --cr-narrative-text-color-overlay: #d6e6ec;
 --cr-narrative-background-color-overlay: rgba(8, 27, 44, 0.25);
+--cr-narrative-overlay-max-width: min(34vw, 860px);
 --cr-narrative-border-radius: 6px;
 --cr-narrative-font-family: Inter, “Segoe UI”, system-ui, sans-serif;
 --cr-narrative-font-size: 1rem;
---cr-narrative-overlay-max-width: min(34vw, 860px);
+--cr-narrative-outer-margin: 5vw;
         }
       </style>
     
@@ -580,7 +580,7 @@ ul.task-list li input[type="checkbox"] {
   .cr-section .narrative-col .trigger .narrative {
     left: 8px !important; width: calc(100vw - 16px) !important; top: auto !important;
     bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-    max-height: var(--ph-max, 44dvh); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    max-height: var(--ph-max, 44dvh); overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; -webkit-overflow-scrolling: touch;
     transform: translateY(18px) !important; transform-origin: 50% 100%;
     padding: 1rem 1.1rem .9rem !important; line-height: 1.5; font-size: 1rem;
     background: rgba(8, 27, 44, .72) !important; scrollbar-width: thin; }
@@ -614,12 +614,14 @@ ul.task-list li input[type="checkbox"] {
   .narrative .float p:last-child { margin-bottom: 0; }
 
   /* a quiet swipe gesture at the bottom of a card that has more to read */
-  .narrative .scroll-cue { position: sticky; bottom: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+  .narrative .scroll-cue { position: sticky; height: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease; z-index: 2; }
+  .narrative .scroll-cue.top { top: 0; }
+  .narrative .scroll-cue.fade { bottom: 0; }
   .narrative.can-scroll .scroll-cue { opacity: 1; }
   .trigger.is-active .narrative.can-scroll .scroll-cue { transition: opacity .6s ease 1.6s; }
-  .scroll-cue::before { content: ""; position: absolute; left: -1.2rem; right: -1.2rem; bottom: -1px; height: 2.6rem;
+  .scroll-cue.fade::before { content: ""; position: absolute; left: -1.2rem; right: -1.2rem; bottom: -1px; height: 2.6rem;
     background: linear-gradient(to bottom, rgba(8, 27, 44, 0), rgba(8, 27, 44, .92)); }
-  .scroll-cue svg { position: absolute; right: -.5rem; bottom: .35rem; width: 26px; height: 40px; overflow: visible; }
+  .scroll-cue.top svg { position: absolute; right: -.75rem; top: -.55rem; width: 22px; height: 36px; overflow: visible; }
   .scroll-cue .trail { fill: none; stroke: #86c1d1; stroke-width: 2.4; stroke-linecap: round; opacity: 0;
     stroke-dasharray: 28; stroke-dashoffset: 28; animation: cueTrail 2.2s ease-in-out infinite; }
   .scroll-cue .tip { fill: rgba(134, 193, 209, .25); stroke: #cfe3ea; stroke-width: 1.8;
@@ -636,6 +638,9 @@ ul.task-list li input[type="checkbox"] {
   .callout-label.why { max-width: 84vw; font-size: .78rem; padding: .55em .8em; }
   .callout-label.stats { width: min(17em, 78vw); font-size: .8rem; padding: .8em 1em; }
   #callouts .ring { display: none; }
+  /* In The End: the Where This Is box sits inside the card, below the text */
+  .narrative .callout-label.stats.in-card { position: static; transform: none; opacity: 1; width: auto; max-width: 26rem;
+    margin: 1.1rem 0 .3rem; backdrop-filter: none; -webkit-backdrop-filter: none; font-size: .85rem; }
 
   /* the stop dots: one slim strip under the menu bar */
   #scrubber { display: flex !important; flex-direction: row; align-items: center; left: 0; right: 0; width: max-content; margin: 0 auto; top: 66px; transform: none;
@@ -699,6 +704,19 @@ ul.task-list li input[type="checkbox"] {
     .scroll-tip.nav-arrow { display: none; }   /* no room under the menu button; the button glows instead */
   }
 
+  /* the beacon on the last stop: soft rings pulse out from the menu button, then from the Orting Study tab */
+  #beacon { position: fixed; z-index: 1200; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+  #beacon.on { opacity: 1; }
+  #beacon i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%;
+    border: 2px solid #86c1d1; box-shadow: 0 0 14px rgba(134, 193, 209, .55); animation: beaconPing 2s ease-out infinite; }
+  #beacon i:nth-child(2) { animation-delay: 1s; }
+  #beacon b { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(242, 249, 251, .85), 0 0 18px rgba(134, 193, 209, .7); animation: beaconGlow 2s ease-in-out infinite; }
+  #beacon.wide i, #beacon.wide b { left: -70px; width: 140px; border-radius: 999px; }
+  @keyframes beaconPing { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+  @keyframes beaconGlow { 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { #beacon i { animation: none; opacity: 0; } }
+
   /* ---- turn-sideways screen: only on a phone held upright, until Skip is pressed ---- */
   #rotate { display: none; position: fixed; inset: 0; z-index: 5000; background: #081b2c; color: #d6e6ec;
     align-items: center; justify-content: center; text-align: center; padding: 1.5rem;
@@ -720,6 +738,23 @@ ul.task-list li input[type="checkbox"] {
     html.ask-turn #rotate { display: flex; }
     html.ask-turn body { overflow: hidden; } }
   @media (prefers-reduced-motion: reduce) { #rotate svg .ph, #rotate svg.skip-arrow { animation: none; } }
+
+/* ---- dot strip magnifier (hold and slide, like the Mac dock) ---- */
+#scrubber { touch-action: none; -webkit-user-select: none; user-select: none; padding-top: 8px; padding-bottom: 8px; }
+#scrubber .tick { transform: scale(var(--mag, 1)); transform-origin: 50% 50%;
+  transition: transform .18s cubic-bezier(.2, .8, .3, 1); }
+#scrubber.mag .tick { transition-duration: .07s; }
+#scrubber.mag::before { opacity: .5; }
+#scrubber button.pick .tick::after { background: #f2f9fb; border-color: #86c1d1; box-shadow: 0 0 10px rgba(134, 193, 209, .8); }
+#scrub-bubble { position: fixed; z-index: 1200; pointer-events: none; white-space: nowrap; max-width: 80vw;
+  overflow: hidden; text-overflow: ellipsis; padding: .35rem .7rem; border-radius: 999px; background: rgba(8, 27, 44, .94);
+  border: 1px solid rgba(134, 193, 209, .55); color: #f2f9fb; font-size: .85rem; box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  opacity: 0; transform: scale(.85); transition: opacity .15s, transform .15s; }
+#scrub-bubble.on { opacity: 1; transform: none; }
+#scrub-bubble b { color: #86c1d1; margin-right: .45em; }
+@media (orientation: landscape) {
+  #scrubber .tick { transform-origin: 50% 50%; }
+}
 </style>
 
 <div id="rotate" role="dialog" aria-label="Turn your phone sideways"><div>
@@ -828,8 +863,19 @@ ul.task-list li input[type="checkbox"] {
     12: [.65, .11, 2.4],         // A Valley Level With Its River
     13: [.46, .31, 1.6],         // A River In A Straight Line
     14: [.13, .10, 1.9],        // Where The Sediment Goes
-    15: "fit", 16: "fit", 17: "fit", 18: "fit",
+    15: "fit", 16: "fit",
+    17: "drone", 18: "drone",   // In The End, How It Was Made: a slow drone flight down the river (DRONE below)
   };
+  // the closing drone flight: zoomed in, the camera drifts down the Puyallup River from Orting to the bay and back
+  const DRONE = {
+    zoom: 4.2,                   // map height in screen-heights (upright); close enough that the map fills the open side
+    secs: 140,                   // one way, Orting to the bay
+    path: [[.79, .80], [.775, .68], [.745, .55], [.725, .45], [.69, .39], [.62, .365], [.54, .355],
+           [.46, .31], [.38, .255], [.29, .19], [.2, .13], [.12, .085]],
+  };
+  // In The End: the "Where This Is" box moves into the card itself, below the text
+  const WHERE_HTML = CALLOUTS[17] && CALLOUTS[17][0] && CALLOUTS[17][0].html;
+  if (WHERE_HTML) CALLOUTS[17] = [];
   // where pop-up labels sit on a phone: stop: { pop-up number: [x, y] }. x = across the screen (0 left, 1 right);
   // y = down the open map (0 = just under the dot strip, 1 = just above the card). Pop-ups are numbered from 0 within each stop.
   const PHONE_POS = {
@@ -855,7 +901,9 @@ ul.task-list li input[type="checkbox"] {
     const c = CALLOUTS[i] && CALLOUTS[i][n]; if (c) c.phoneLand = xy;
   }));
   // How It Was Made: the menu is folded into the ☰ button on a phone, so the arrow points there
-  if (CALLOUTS[18]) CALLOUTS[18][0] = { el: ".navbar-toggler", arrow: "More Pages", t: 2.5 };
+  // How It Was Made: no word arrow on a phone; a beacon leads to the menu button, then to the Orting Study tab (see BEACON)
+  if (CALLOUTS[18]) CALLOUTS[18] = CALLOUTS[18].filter(c => !c.arrow);
+  const BEACON = { stop: 18, delay: 3.5, tab: "Orting Study" };
 
   // the open map: held upright, it runs from under the dot strip down to the top of the card;
   // held sideways, from the card's right edge to the screen's edge, and from the menu bar down to the dot strip
@@ -884,45 +932,160 @@ ul.task-list li input[type="checkbox"] {
         try { localStorage.setItem("puyallup-landscape-skip", "1"); } catch (e) {}
       });
     }
+    // the welcome and guide open on every visit, as soon as the turn-sideways screen is out of the way
+    // (Skip pressed, phone turned, or the screen was skipped on an earlier visit)
+    let welcomed = new URLSearchParams(location.search).get("intro") === "0";
+    const welcomeWhenReady = () => {
+      if (welcomed || promptOpen()) return;
+      welcomed = true;
+      const go = () => window.phoneOpenTour ? window.phoneOpenTour() : setTimeout(go, 100);
+      setTimeout(go, 700);
+    };
+    if (rot) rot.querySelector("#rotate-skip").addEventListener("click", welcomeWhenReady);
+    window.addEventListener("resize", welcomeWhenReady);
+    window.addEventListener("orientationchange", () => setTimeout(welcomeWhenReady, 300));
+    welcomeWhenReady();
     // the menu bar's height, for the side card when the phone is held sideways
     const setNavH = () => document.documentElement.style.setProperty("--nav-h", navB() + "px");
     setNavH(); window.addEventListener("resize", setNavH);
     const sticky = document.querySelector("#cr-map") && document.querySelector("#cr-map").closest(".sticky");
     const triggers = [...document.querySelectorAll(".cr-section .new-trigger")];
     if (!sticky || !triggers.length) return;
-    const setCams = () => {
-      // the map's size and place before any camera move
-      const tf = sticky.style.transform;
+    // the map's size and place before any camera move
+    let geo = null;
+    const measure = () => {
+      const tf = sticky.style.transform, tr = sticky.style.getPropertyValue("transition"), pr = sticky.style.getPropertyPriority("transition");
       sticky.style.setProperty("transition", "none", "important"); sticky.style.transform = "none";
       const r = sticky.getBoundingClientRect(), base = sticky.querySelector("img.base");
       const m = base ? base.getBoundingClientRect() : r;        // the map image itself (the box around it can be wider)
-      sticky.style.transform = tf; sticky.getBoundingClientRect(); sticky.style.removeProperty("transition");
+      sticky.style.transform = tf; sticky.getBoundingClientRect();
+      if (tr) sticky.style.setProperty("transition", tr, pr); else sticky.style.removeProperty("transition");
       // once the story starts, the map is pinned at the top of the screen (its CSS top), not where it sits now
       const stack = sticky.closest(".sticky-col-stack") || sticky;
       const rTop = (parseFloat(getComputedStyle(stack).top) || 0) + r.top - stack.getBoundingClientRect().top;
-      const mTop = rTop + (m.top - r.top);
-      const cx = r.left + r.width / 2, cy = rTop + r.height / 2, land = isLand();
+      geo = { r, m, mTop: rTop + (m.top - r.top), cx: r.left + r.width / 2, cy: rTop + r.height / 2 };
+    };
+    // where the open map's middle is, and the zoom, for a card
+    const view = n => {
+      const bd = band(n), top = bd.t + 6, bottom = bd.b - 6;
+      return { X: (bd.l + bd.r) / 2, Y: (top + bottom) / 2, bw: bd.r - bd.l, bh: bottom - top };
+    };
+    const zoomK = (z, vw) => isLand() ? z * 844 * Math.min(vw.bw / 390, vw.bh / 380) / geo.m.height : z * innerHeight / geo.m.height;
+    // the camera that puts map spot (u, v) at screen point (X, Y) with scale k
+    const camAt = (u, v, k, X, Y) => {
+      const { r, m, mTop, cx, cy } = geo;
+      const px = m.left + u * m.width, py = mTop + v * m.height;
+      const tx = (X - cx - k * (px - cx)) / r.width * 100, ty = (Y - cy - k * (py - cy)) / r.height * 100;
+      return { pan: tx.toFixed(2) + "%," + ty.toFixed(2) + "%", scale: k.toFixed(4) };
+    };
+    // keep the drone's view inside the map image (plus a margin past its soft edges), so only the LiDAR map shows
+    const inside = (u, v, k, vw) => {
+      const hu = vw.bw / 2 / (k * geo.m.width) + .03, hv = vw.bh / 2 / (k * geo.m.height) + .03;
+      return [Math.min(Math.max(u, hu), 1 - hu), Math.min(Math.max(v, hv), 1 - hv)];
+    };
+    const setCams = () => {
+      measure();
       let active = null;
       triggers.forEach((t, i) => {
         const cam = PHONE_CAM[i]; if (!cam) return;
-        const bd = band(t.querySelector(".narrative")), top = bd.t + 6, bottom = bd.b - 6;
-        const bw = bd.r - bd.l, bh = bottom - top;
-        const X = (bd.l + bd.r) / 2, Y = (top + bottom) / 2;
-        let u, v, k;
-        if (cam === "fit") { u = .5; v = .5; k = Math.min((bw - 8) / m.width, bh / m.height); }
-        else {
-          [u, v, k] = cam;
-          // upright: zoom = screen-heights; sideways: show the same stretch of map that an upright phone shows
-          k = land ? k * 844 * Math.min(bw / 390, bh / 380) / m.height : k * innerHeight / m.height;
-        }
-        const px = m.left + u * m.width, py = mTop + v * m.height;
-        const tx = (X - cx - k * (px - cx)) / r.width * 100, ty = (Y - cy - k * (py - cy)) / r.height * 100;
-        t.setAttribute("data-pan-to", tx.toFixed(2) + "%," + ty.toFixed(2) + "%");
-        t.setAttribute("data-scale-by", k.toFixed(3));
+        const vw = view(t.querySelector(".narrative"));
+        let c;
+        if (cam === "fit") c = camAt(.5, .5, Math.min((vw.bw - 8) / geo.m.width, vw.bh / geo.m.height), vw.X, vw.Y);
+        else if (cam === "drone") { const k = zoomK(DRONE.zoom, vw), [u, v] = inside(...droneAt(droneP), k, vw); c = camAt(u, v, k, vw.X, vw.Y); }
+        else c = camAt(cam[0], cam[1], zoomK(cam[2], vw), vw.X, vw.Y);
+        t.setAttribute("data-pan-to", c.pan);
+        t.setAttribute("data-scale-by", c.scale);
         if (t.classList.contains("is-active")) active = t;
       });
-      if (active) sticky.style.transform = `translate(${active.dataset.panTo}) scale(${active.dataset.scaleBy})`;
+      if (active && !droneOn) sticky.style.transform = `translate(${active.dataset.panTo}) scale(${active.dataset.scaleBy})`;
     };
+
+    // ---- the drone flight -------------------------------------------------------------------------
+    // a smooth curve through DRONE.path; p runs 0 (Orting) to 1 (the bay)
+    const droneAt = p => {
+      const P = DRONE.path, n = P.length - 1, s = Math.min(Math.max(p, 0), 1) * n, i = Math.min(Math.floor(s), n - 1), t = s - i;
+      const a = P[Math.max(i - 1, 0)], b = P[i], c = P[i + 1], d = P[Math.min(i + 2, n)];
+      const cr = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t);
+      return [cr(0), cr(1)];
+    };
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let droneOn = false, droneP = 0, droneRaf = 0, droneWait = 0, last = 0, curX = null, curY = null;
+    const droneFrame = now => {
+      const dt = last ? Math.min(now - last, 100) / 1000 : 0; last = now;
+      droneP += dt / DRONE.secs * (droneDir);
+      if (droneP >= 1) { droneP = 1; droneDir = -1; } else if (droneP <= 0) { droneP = 0; droneDir = 1; }
+      const n = document.querySelector(".cr-section .trigger.is-active .narrative"), vw = view(n);
+      // the open map's middle moves when the card changes; glide to it instead of jumping
+      curX = curX == null ? vw.X : curX + (vw.X - curX) * .04; curY = curY == null ? vw.Y : curY + (vw.Y - curY) * .04;
+      const k = zoomK(DRONE.zoom, vw), [u, v] = inside(...droneAt(droneP), k, vw), c = camAt(u, v, k, curX, curY);
+      sticky.style.transform = `translate(${c.pan}) scale(${c.scale})`;
+      triggers.forEach((t, i) => { if (PHONE_CAM[i] === "drone") { t.setAttribute("data-pan-to", c.pan); t.setAttribute("data-scale-by", c.scale); } });
+      droneRaf = requestAnimationFrame(droneFrame);
+    };
+    let droneDir = 1;
+    const droneStart = () => {
+      if (droneOn || droneWait || still) return;
+      droneWait = setTimeout(() => {                       // let the camera fly in first
+        droneWait = 0; droneOn = true; last = 0; curX = curY = null;
+        sticky.style.setProperty("transition", "opacity .8s linear", "important");
+        droneRaf = requestAnimationFrame(droneFrame);
+      }, 1800);
+    };
+    const droneStop = () => {
+      clearTimeout(droneWait); droneWait = 0;
+      if (!droneOn) return;
+      droneOn = false; cancelAnimationFrame(droneRaf);
+      sticky.style.removeProperty("transition");
+      droneP = 0; droneDir = 1; setCams();                // next time, start from Orting again
+      const t = triggers.find(t => t.classList.contains("is-active"));
+      if (t) sticky.style.transform = `translate(${t.dataset.panTo}) scale(${t.dataset.scaleBy})`;
+    };
+    const watchDrone = () => {
+      const i = triggers.findIndex(t => t.classList.contains("is-active"));
+      if (PHONE_CAM[i] === "drone") droneStart(); else droneStop();
+    };
+    // ---- the beacon on the last stop: pulsing rings on the menu button, then on the Orting Study tab once the menu is open
+    const beacon = document.createElement("div"); beacon.id = "beacon"; beacon.setAttribute("aria-hidden", "true");
+    beacon.innerHTML = "<i></i><i></i><b></b>"; document.body.appendChild(beacon);
+    let beaconTimer = 0, beaconRaf = 0, beaconOn = false;
+    const beaconTarget = () => {
+      const menu = document.getElementById("navbarCollapse");
+      if (menu && menu.classList.contains("show")) {
+        const tab = [...menu.querySelectorAll(".nav-link")].find(a => a.textContent.trim() === BEACON.tab);
+        if (tab) return tab.querySelector(".menu-text") || tab;
+      }
+      return document.querySelector(".navbar-toggler");
+    };
+    const beaconFollow = () => {
+      const t = beaconTarget(), r = t && t.getBoundingClientRect();
+      if (r && r.width) { beacon.style.left = (r.left + r.width / 2) + "px"; beacon.style.top = (r.top + r.height / 2) + "px";
+        beacon.classList.toggle("wide", t.classList.contains("menu-text")); }
+      beaconRaf = requestAnimationFrame(beaconFollow);
+    };
+    // opening the menu must not move the story (on a short sideways screen it could skip a stop)
+    const menuEl = document.getElementById("navbarCollapse");
+    let menuY = null;
+    if (menuEl) {
+      menuEl.addEventListener("show.bs.collapse", () => { menuY = scrollY; });
+      menuEl.addEventListener("hidden.bs.collapse", () => { if (menuY != null) scrollTo(0, menuY); menuY = null; });
+      window.addEventListener("scroll", () => { if (menuY != null && Math.abs(scrollY - menuY) > 1) scrollTo(0, menuY); });
+    }
+    const beaconShow = () => { beaconOn = true; beaconFollow(); beacon.classList.add("on"); };
+    const beaconHide = () => { clearTimeout(beaconTimer); beaconTimer = 0; beaconOn = false; cancelAnimationFrame(beaconRaf); beacon.classList.remove("on"); };
+    const watchBeacon = i => {
+      if (i === BEACON.stop) { if (!beaconOn && !beaconTimer) beaconTimer = setTimeout(() => { beaconTimer = 0; beaconShow(); }, BEACON.delay * 1000); }
+      else if (beaconOn || beaconTimer) beaconHide();
+    };
+    new MutationObserver(() => watchBeacon(triggers.findIndex(t => t.classList.contains("is-active"))))
+      .observe(document.querySelector(".cr-section"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(watchDrone).observe(document.querySelector(".cr-section"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+
+    // In The End: put the "Where This Is" box at the bottom of the card, above its swipe prompt
+    if (WHERE_HTML && triggers[17]) {
+      const n = triggers[17].querySelector(".narrative"), box = document.createElement("div");
+      box.className = "callout-label stats in-card"; box.innerHTML = WHERE_HTML;
+      const hint = n.querySelector(".scroll-hint"); hint ? hint.parentNode.insertBefore(box, hint) : n.appendChild(box);
+    }
     setCams();
     // a new definition or info box takes the place of the one before it (there's only room for one)
     const pops = document.getElementById("callouts");
@@ -936,8 +1099,10 @@ ul.task-list li input[type="checkbox"] {
     const checkCue = n => n.classList.toggle("can-scroll",
       n.scrollHeight > n.clientHeight + 4 && n.scrollTop + n.clientHeight < n.scrollHeight - 14);
     cards.forEach(n => {
-      const d = document.createElement("div"); d.className = "scroll-cue"; d.setAttribute("aria-hidden", "true"); d.innerHTML = CUE;
-      n.appendChild(d); n.addEventListener("scroll", () => checkCue(n), { passive: true });
+      const t = document.createElement("div"); t.className = "scroll-cue top"; t.setAttribute("aria-hidden", "true"); t.innerHTML = CUE;
+      const d = document.createElement("div"); d.className = "scroll-cue fade"; d.setAttribute("aria-hidden", "true");
+      n.prepend(t); n.appendChild(d);                      // gesture in the top-right corner, soft fade along the bottom
+      n.addEventListener("scroll", () => checkCue(n), { passive: true });
     });
     const checkAll = () => cards.forEach(checkCue);
     checkAll(); window.addEventListener("resize", checkAll); window.addEventListener("load", checkAll);
@@ -947,6 +1112,54 @@ ul.task-list li input[type="checkbox"] {
       if (!/lit-/.test(b.className)) return;
       const n = b.closest(".narrative"); if (n) n.scrollTo({ top: b.offsetTop - 10, behavior: "smooth" });
     }).observe(b, { attributes: true, attributeFilter: ["class"] }));
+    // ---- dot strip magnifier: hold a finger on the strip and slide; dots near the finger swell
+    // like the Mac dock, a bubble names the stop, and letting go jumps there ----
+    const strip = document.getElementById("scrubber");
+    if (strip) {
+      const bub = document.createElement("div"); bub.id = "scrub-bubble"; document.body.append(bub);
+      let sdots = [];
+      let pick = -1, centres = [];
+      const nameOf = i => (sdots[i].getAttribute("aria-label") || "").replace(/^Stop \d+: /, "");
+      const spread = x => {
+        let best = 0, bd = 1e9;
+        sdots.forEach((d, i) => {
+          const dist = Math.abs(x - centres[i]);
+          const g = Math.exp(-((dist / 34) ** 2));           // 1 under the finger, fading out over ~2 dots
+          d.style.setProperty("--mag", (1 + 2.3 * g).toFixed(3));
+          if (dist < bd) { bd = dist; best = i; }
+        });
+        if (best !== pick) {
+          pick = best;
+          sdots.forEach((d, i) => d.classList.toggle("pick", i === best));
+          bub.innerHTML = `<b>${best + 1}</b>${nameOf(best)}`;
+          if (navigator.vibrate) try { navigator.vibrate(6); } catch (e) {}
+        }
+        const r = strip.getBoundingClientRect(), bw = bub.offsetWidth;
+        bub.style.left = Math.max(8, Math.min(innerWidth - bw - 8, centres[best] - bw / 2)) + "px";
+        bub.style.top = (isLand() ? r.top - bub.offsetHeight - 30 : r.bottom + 30) + "px";
+      };
+      const start = e => {
+        if (promptOpen() || e.touches.length > 1) return;
+        e.preventDefault(); e.stopPropagation();
+        sdots = [...strip.querySelectorAll("button")]; if (!sdots.length) return;
+        centres = sdots.map(d => { const b = d.getBoundingClientRect(); return b.left + b.width / 2; });
+        pick = -1; strip.classList.add("mag"); bub.classList.add("on");
+        spread(e.touches[0].clientX);
+      };
+      const move = e => { if (!strip.classList.contains("mag")) return; e.preventDefault(); e.stopPropagation(); spread(e.touches[0].clientX); };
+      const end = e => {
+        if (!strip.classList.contains("mag")) return;
+        e.preventDefault(); e.stopPropagation();
+        strip.classList.remove("mag"); bub.classList.remove("on");
+        sdots.forEach(d => { d.style.removeProperty("--mag"); d.classList.remove("pick"); });
+        if (e.type === "touchend" && pick >= 0 && window.phoneJump) window.phoneJump(pick);
+        pick = -1;
+      };
+      strip.addEventListener("touchstart", start, { passive: false });
+      strip.addEventListener("touchmove", move, { passive: false });
+      strip.addEventListener("touchend", end, { passive: false });
+      strip.addEventListener("touchcancel", end, { passive: false });
+    }
     window.addEventListener("load", setCams);
     window.addEventListener("resize", setCams);
     if (document.fonts) document.fonts.ready.then(setCams);
@@ -1254,6 +1467,7 @@ ul.task-list li input[type="checkbox"] {
       busy = true; setTimeout(() => { busy = false; }, LOCK);
       window.scrollTo({ top: centreY(cards[j]), behavior: "instant" });
     };
+    window.phoneJump = jumpTo;
     markDot(Math.max(activeIndex, 0));
     new MutationObserver(() => markDot(cards.findIndex(c => c.classList.contains("is-active"))))
       .observe(section, { subtree: true, attributes: true, attributeFilter: ["class"] });
@@ -1264,7 +1478,7 @@ ul.task-list li input[type="checkbox"] {
     const tcard = tour.querySelector(".card"), spot = tour.querySelector(".spot"), arrow = tour.querySelector("path.arrow");
     const rectOf = el => { const r = el && el.getBoundingClientRect(); return r && r.width && r.height ? r : null; };
     const STEPS = [
-      { title: "Jump to any stop", text: "Each dot in this strip is one stop in the story. Tap a dot to fly straight there.",
+      { title: "Jump to any stop", text: "Each dot in this strip is one stop in the story. Tap a dot to fly straight there, or hold your finger on the strip and slide it. The dots grow as you pass and show each stop's name. Let go to jump there.",
         target: () => rectOf(scrub) },
       { title: "Swipe to move", text: "Swipe up for the next stop and down to go back. The map flies to the next place and a new card slides in. If a card has more to read, scroll it first.",
         target: () => rectOf(cards[current()].querySelector(".narrative")) },
@@ -1370,12 +1584,12 @@ ul.task-list li input[type="checkbox"] {
     help.addEventListener("click", openTour);
     let seen = false;
     try { seen = localStorage.getItem("puyallup-intro-seen-phone") === "1"; } catch (e) {}
-    if (!seen && new URLSearchParams(location.search).get("intro") !== "0") setTimeout(openTour, 600);
+    window.phoneOpenTour = openTour;
   });
 </script>
 <div class="cr-section cr-column-screen overlay-left">
 <div class="narrative-col">
-<div class="trigger new-trigger" data-pan-to="-30%,0%" data-scale-by="1.3" style="--x: 0.078; --cy: 0.613; --w: 0.34" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.078; --cy: 0.613; --w: 0.34" data-pan-to="-30%,0%" data-scale-by="1.3" data-focus-on="cr-map">
 <div class="hero narrative">
 <div class="kicker">
 <p>A LiDAR story</p>
@@ -1392,7 +1606,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-55%,-30.8%" data-scale-by="2.2" style="--x: 0.162; --cy: 0.536; --w: 0.34" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.162; --cy: 0.536; --w: 0.34" data-pan-to="-55%,-30.8%" data-scale-by="2.2" data-focus-on="cr-map">
 <div class="narrative">
 <div class="kicker">
 <p>How to read the map</p>
@@ -1412,7 +1626,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-27.6%,-37.4%" data-scale-by="2.37" style="--x: 0.101; --cy: 0.5; --w: 0.56; --maxw: 4000px" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.101; --cy: 0.5; --w: 0.56; --maxw: 4000px" data-pan-to="-27.6%,-37.4%" data-scale-by="2.37" data-focus-on="cr-map">
 <div class="diagram-card wide-dg narrative">
 <div class="kicker">
 <p>How to read the map</p>
@@ -1443,7 +1657,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-108%,-86.4%" data-scale-by="3.6" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-pan-to="-108%,-86.4%" data-scale-by="3.6" data-focus-on="cr-map">
 <div class="big narrative">
 <div class="kicker">
 <p>Upstream · Orting</p>
@@ -1457,7 +1671,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-108%,-86.4%" data-layer="change" data-scale-by="3.6" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-pan-to="-108%,-86.4%" data-scale-by="3.6" data-layer="change" data-focus-on="cr-map" style="--x: 0.0485; --cy: 0.483; --w: 0.37">
 <div class="big narrative">
 <div class="kicker">
 <p>Upstream · Orting · 2011 to 2020</p>
@@ -1472,7 +1686,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-92%,-86.4%" data-layer="change" data-scale-by="3.6" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-pan-to="-92%,-86.4%" data-scale-by="3.6" data-layer="change" data-focus-on="cr-map" style="--x: 0.04; --cy: 0.5; --w: 0.42">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Upstream · Orting · reading the change</p>
@@ -1500,7 +1714,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-92%,-86.4%" data-layer="change" data-scale-by="3.6" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-pan-to="-92%,-86.4%" data-scale-by="3.6" data-layer="change" data-focus-on="cr-map" style="--x: 0.04; --cy: 0.5; --w: 0.42">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Upstream · Orting · for scale</p>
@@ -1552,7 +1766,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-96%,-12%" data-scale-by="4.0" style="--x: 0.189; --cy: 0.553; --w: 0.34" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.189; --cy: 0.553; --w: 0.34" data-pan-to="-96%,-12%" data-scale-by="4.0" data-focus-on="cr-map">
 <div class="narrative">
 <div class="kicker">
 <p>The middle valley</p>
@@ -1566,7 +1780,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-173.8%,-91.9%" data-scale-by="9" style="--x: 0.042; --cy: 0.5; --w: 0.593; --maxw: 4000px" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.042; --cy: 0.5; --w: 0.593; --maxw: 4000px" data-pan-to="-173.8%,-91.9%" data-scale-by="9" data-focus-on="cr-map">
 <div class="diagram-card wide-dg narrative">
 <div class="kicker">
 <p>The middle valley · up close</p>
@@ -1605,7 +1819,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-69%,74%" data-scale-by="2.3" style="--x: 0.031; --cy: 0.6; --w: 0.34" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.031; --cy: 0.6; --w: 0.34" data-pan-to="-69%,74%" data-scale-by="2.3" data-focus-on="cr-map">
 <div class="narrative">
 <div class="kicker">
 <p>Sumner · 1906</p>
@@ -1620,7 +1834,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-44.8%,22.4%" data-scale-by="2.8" style="--x: 0.031; --cy: 0.728; --w: 0.34" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.031; --cy: 0.728; --w: 0.34" data-pan-to="-44.8%,22.4%" data-scale-by="2.8" data-focus-on="cr-map">
 <div class="narrative">
 <div class="kicker">
 <p>Sumner</p>
@@ -1634,7 +1848,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-44.8%,22.4%" data-scale-by="2.8" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-pan-to="-44.8%,22.4%" data-scale-by="2.8" data-focus-on="cr-map">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Sumner · for scale</p>
@@ -1681,7 +1895,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-47.6%,115.6%" data-scale-by="3.4" style="--x: 0.237; --cy: 0.147; --w: 0.34" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.237; --cy: 0.147; --w: 0.34" data-pan-to="-47.6%,115.6%" data-scale-by="3.4" data-focus-on="cr-map">
 <div class="narrative">
 <div class="kicker">
 <p>Pacific</p>
@@ -1697,7 +1911,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="32.4%,64.8%" data-scale-by="3.24" style="--x: 0.089; --cy: 0.615; --w: 0.34" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.089; --cy: 0.615; --w: 0.34" data-pan-to="32.4%,64.8%" data-scale-by="3.24" data-focus-on="cr-map">
 <div class="narrative">
 <div class="kicker">
 <p>Puyallup and Fife</p>
@@ -1711,7 +1925,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="151.5%,174.4%" data-scale-by="4.59" style="--x: 0.053; --cy: 0.643; --w: 0.34" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.053; --cy: 0.643; --w: 0.34" data-pan-to="151.5%,174.4%" data-scale-by="4.59" data-focus-on="cr-map">
 <div class="narrative">
 <div class="kicker">
 <p>Commencement Bay</p>
@@ -1725,7 +1939,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="18%,0%" data-scale-by="1" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="18%,0%" data-scale-by="1" data-focus-on="cr-map">
 <div class="made narrative">
 <div class="kicker">
 <p>The takeaway</p>
@@ -1756,7 +1970,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="18%,0%" data-scale-by="1" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="18%,0%" data-scale-by="1" data-focus-on="cr-map">
 <div class="made narrative">
 <div class="kicker">
 <p>The crucial takeaway</p>
@@ -1787,7 +2001,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="14.5%,0%" data-scale-by="1.18" style="--x: 0.06; --cy: 0.5; --w: 0.5" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: 0.06; --cy: 0.5; --w: 0.5" data-pan-to="14.5%,0%" data-scale-by="1.18" data-focus-on="cr-map">
 <div class="closing narrative">
 <div class="kicker">
 <p>In the end</p>
@@ -1804,7 +2018,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="14.5%,0%" data-scale-by="1.18" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-focus-on="cr-map">
+<div class="trigger new-trigger" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="14.5%,0%" data-scale-by="1.18" data-focus-on="cr-map">
 <div class="made narrative">
 <div class="kicker">
 <p>Behind the map</p>

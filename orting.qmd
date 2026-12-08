@@ -217,7 +217,8 @@ Both rivers eroded about the same amount, but the Carbon River did it along a sh
 - [Calistoga Levee Setback in Orting](https://innovationstories.psp.wa.gov/2017/08/calistoga-levee-setback/) (Puget Sound Partnership)
 - [Completed flood projects](https://www.piercecountywa.gov/1850/Completed-Projects) (Pierce County)
 
-<div id="explore-end"></div>
+<div id="explore-end" data-next="Methods"></div>
+<script src="nav-beacon.js"></script>
 
 ```{=html}
 <style>

@@ -32,9 +32,10 @@ The site is an interactive and scrollable story map built with [Quarto](https://
 Phones open their own version of the story automatically. It tells the same story with the same map, built for a small screen:
 
 - **Landscape first.** Turned sideways, the card sits on the left and the map fills the right. Held upright, a short prompt suggests turning the phone, with a Skip button for anyone who prefers portrait (it only asks once). Portrait works too, with the card along the bottom.
-- **Swipe** up or down to move between stops, or tap a dot in the stop strip to jump.
+- **Swipe** up or down to move between stops, or tap a dot in the stop strip to jump. Holding a finger on the strip and sliding magnifies the dots under it and names each stop, and letting go jumps there.
 - Each stop has its own map view and label placement for the phone, and cards with more to read show a small animated swipe gesture.
-- The same welcome card and guided tour open on a first visit.
+- The welcome card and guided tour open on every visit, right after the turn-sideways prompt.
+- The last stop ends with a slow drone-style flight over the LiDAR map. A pulsing beacon then points to the menu button and the Orting Study tab, and the ends of the Orting Study and Methods pages point on to the next page the same way (nav-beacon.js).
 - A **Full version** link on the welcome card and the last card opens the desktop story instead. Tablets and computers always get the full version.
 
 The site also has a **Methods** page that walks through how the maps were made in plain language, with diagrams and worked examples, and a **Sources** page listing every dataset and history source.

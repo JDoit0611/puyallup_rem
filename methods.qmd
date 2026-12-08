@@ -221,3 +221,6 @@ Stop 12 of The Story compares the rivers' flow to an Olympic pool.
 - **One snapshot of change:** the change map covers only the Orting reach and only 2011 to 2020. It doesn't show change before or since.
 - **Simplified river lines:** the lines used to split change between rivers are simplified, so the By River numbers are approximate, especially near where the Carbon River joins the Puyallup River.
 - **Mixed survey dates:** the valley map joins 2020 Pierce County and 2021 King County lidar, so it isn't one single moment in time.
+
+<div id="explore-end" data-next="Sources"></div>
+<script src="nav-beacon.js"></script>
