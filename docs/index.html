@@ -142,14 +142,14 @@ ul.task-list li input[type="checkbox"] {
       <!-- user-provided yaml closeread style options -->
       <style>
         :root {
-          --cr-narrative-font-family: Inter, “Segoe UI”, system-ui, sans-serif;
---cr-narrative-font-size: clamp(1.15rem, 0.5rem + 0.95vw, 2rem);
+          --cr-narrative-font-size: clamp(1.15rem, 0.5rem + 0.95vw, 2rem);
 --cr-section-background-color: transparent;
---cr-narrative-outer-margin: 5vw;
---cr-narrative-text-color-overlay: #d6e6ec;
 --cr-narrative-border-radius: 6px;
 --cr-narrative-background-color-overlay: rgba(8, 27, 44, 0.25);
+--cr-narrative-outer-margin: 5vw;
+--cr-narrative-font-family: Inter, “Segoe UI”, system-ui, sans-serif;
 --cr-narrative-overlay-max-width: min(34vw, 860px);
+--cr-narrative-text-color-overlay: #d6e6ec;
         }
       </style>
     
@@ -286,7 +286,27 @@ ul.task-list li input[type="checkbox"] {
   #cr-map img.base { height: 100dvh; width: auto; max-width: none; display: block; will-change: transform; }
   #cr-map img.skirt { position: absolute; z-index: -1; max-width: none; will-change: transform;
     top: -28.571%; left: -108.333%; width: 250%; height: 142.857%; }
-  #cr-map .layer { will-change: transform, opacity; }
+  /* a layer only gets its own GPU layer while it is showing (or fading); hidden ones are skipped entirely,
+     so the browser isn't holding a dozen full-size images in memory while the camera moves */
+  #cr-map .layer { will-change: auto; }
+  #cr-map .layer.live { will-change: transform, opacity; }
+  #cr-map .layer.asleep { visibility: hidden; }
+  /* the fly-by's sharp tiles and their labels (same places and sizes as the labels baked into the map) */
+  #cr-map .hires, #cr-map .hires-labels { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none;
+    opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s linear 1.2s; }
+  #cr-map .hires.on, #cr-map .hires-labels.on { opacity: 1; visibility: visible; transition: opacity 1.2s ease, visibility 0s linear 0s; }
+  #cr-map .hires img { position: absolute; display: block; max-width: none; opacity: 0; transition: opacity .7s ease; }
+  #cr-map .hires img.ready { opacity: 1; }
+  /* the fly-by video: fills the screen behind the cards, fades in over the map once it is playing */
+  video.flyvid { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+    opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s linear 1.2s; background: transparent; }
+  video.flyvid.on { opacity: 1; visibility: visible; transition: opacity 1.2s ease, visibility 0s linear 0s; }
+  #cr-map .hires-labels text { fill: #e8f3f6; text-anchor: middle; dominant-baseline: central; paint-order: stroke;
+    stroke: rgba(8, 27, 44, .6); stroke-width: 83px; stroke-linejoin: round; }
+  #cr-map .hires-labels .tw { font: 400 278px Inter, "Segoe UI", sans-serif; }
+  #cr-map .hires-labels .rv, #cr-map .hires-labels .bay { font-family: Lora, Georgia, serif; font-style: italic; }
+  #cr-map .hires-labels .rv { font-size: 306px; }
+  #cr-map .hires-labels .bay { font-size: 333px; }
   @media (max-width: 800px) { #cr-map { margin: auto !important; } }
   .sticky-col-stack, .cr-section { background: transparent !important; }
   /* soft top and bottom edges on the pinned map, so it fades into the page as the story ends */
@@ -302,10 +322,11 @@ ul.task-list li input[type="checkbox"] {
     width: min(calc(var(--w) * 100vw), var(--maxw, 1000px));
     overflow: visible;
     transform: translateY(calc(-50% + 18px + var(--nudge, 0px))) scale(var(--fit, 1)); transform-origin: 0 50%; opacity: 0; pointer-events: none;
-    transition: opacity .45s ease, transform .45s ease; }
+    visibility: hidden;                              /* once faded out, a card is skipped entirely (its glass blur is costly) */
+    transition: opacity .45s ease, transform .45s ease, visibility 0s linear .5s; }
   .cr-section .narrative-col .trigger.is-active .narrative {
-    opacity: 1; transform: translateY(calc(-50% + var(--nudge, 0px))) scale(var(--fit, 1)); pointer-events: auto;
-    transition: opacity .9s ease .7s, transform 1.1s cubic-bezier(.22,.61,.36,1) .7s; }
+    opacity: 1; transform: translateY(calc(-50% + var(--nudge, 0px))) scale(var(--fit, 1)); pointer-events: auto; visibility: visible;
+    transition: opacity .9s ease .7s, transform 1.1s cubic-bezier(.22,.61,.36,1) .7s, visibility 0s linear 0s; }
   .narrative.big { font-size: 1.08em; }
   .narrative.closing h2 { font-size: clamp(1.9rem, .9rem + 1.9vw, 3.4rem); }
   @media (max-height: 820px) {                     /* short laptop screens: keep the closing and last cards from clipping */
@@ -431,10 +452,21 @@ ul.task-list li input[type="checkbox"] {
   .callout-label.why strong { font-weight: 700; color: #fff; }
   .callout-label.on { opacity: 1; transform: translate(-50%, -50%); }
   /* the panel in the empty upland on the last two stops */
-  /* the last two cards (only these) scroll inside: Where This Is and Credits sit at the bottom */
-  .cr-section .narrative-col .trigger .narrative.scrolly { overflow-y: auto !important; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(134, 193, 209, .45) transparent; }
-  .narrative.scrolly::-webkit-scrollbar { width: 6px; }
-  .narrative.scrolly::-webkit-scrollbar-thumb { background: rgba(134, 193, 209, .45); border-radius: 3px; }
+  /* the last two cards (only these) are two pages: the story text, then Where This Is / Credits.
+     One scroll glides to page two; the next moves the story on */
+  .cr-section .narrative-col .trigger .narrative.paged { overflow: hidden !important; }
+  .narrative.paged .page-clip { overflow: hidden; }
+  .narrative.paged .pages { position: relative; transition: transform .75s cubic-bezier(.65, 0, .25, 1); will-change: transform; }
+  .narrative.paged .card-extra { margin-top: 0; align-content: start; }
+  .page-dots { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: grid; gap: 9px; pointer-events: none; }
+  .page-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(134, 193, 209, .3); transition: background .4s, transform .4s; }
+  .page-dots i.on { background: #ffd24a; transform: scale(1.25); box-shadow: 0 0 8px rgba(255, 210, 74, .6); }
+  .page-cue { position: absolute; left: 50%; bottom: 10px; width: 22px; height: 12px; margin-left: -11px; pointer-events: none;
+    transition: opacity .5s ease; }
+  .page-cue path { animation: cuebob 1.8s ease-in-out infinite; fill: none; stroke: #ffd24a; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .narrative.paged.p2 .page-cue { opacity: 0; }
+  @keyframes cuebob { 0%, 100% { transform: translateY(0); opacity: .35; } 50% { transform: translateY(4px); opacity: .85; } }
+  @media (prefers-reduced-motion: reduce) { .page-cue { animation: none; } .narrative.paged .pages { transition: none; } }
   .card-extra { margin-top: 2.6vh; padding-top: 1.8vh; border-top: 1px solid rgba(134, 193, 209, .25); line-height: 1.45; }
   .card-extra h3 { font-family: Lora, Georgia, serif; color: #f2f9fb; border: none; margin: 0 0 1vh; font-size: clamp(1.15rem, 2.5vh, 2.1rem); }
   .card-extra.where svg.wa { display: block; width: min(100%, 26em); height: auto; margin: .3em 0 .6em; }
@@ -447,16 +479,6 @@ ul.task-list li input[type="checkbox"] {
   .card-extra.credits .st { color: #c9dde5; font-size: clamp(.88rem, 1.75vh, 1.45rem); }
   .card-extra.credits .st b { display: block; color: #f2f9fb; font-weight: 600; }
   .card-extra a { word-break: break-all; }
-  /* the "there's more" prompt: rides the bottom edge of the card until the reader gets there */
-  .more-hint { position: sticky; bottom: calc(-1 * clamp(1.3rem, .5rem + 1.6vw, 2.6rem)); margin: 1.5vh calc(-1 * clamp(1.3rem, .5rem + 1.6vw, 2.6rem)) calc(-1 * clamp(1.3rem, .5rem + 1.6vw, 2.6rem));
-    padding: 2.6em 0 1em; text-align: center; pointer-events: none; transition: opacity .4s ease;
-    background: linear-gradient(to bottom, rgba(10, 30, 46, 0), rgba(10, 30, 46, .96) 55%); }
-  .more-hint span { display: inline-flex; align-items: center; gap: .5em; padding: .4em 1em; border-radius: 999px; border: 1px solid rgba(134, 193, 209, .55);
-    background: rgba(8, 27, 44, .9); color: #e8f3f6; font: 600 .78em Inter, "Segoe UI", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
-  .more-hint i { display: inline-block; font-style: normal; animation: morebob 1.4s ease-in-out infinite; }
-  @keyframes morebob { 50% { transform: translateY(4px); } }
-  .more-hint.done { opacity: 0; }
-  @media (prefers-reduced-motion: reduce) { .more-hint i { animation: none; } }
   .callout-label.stats { font-family: Inter, "Segoe UI", system-ui, sans-serif; white-space: normal; width: min(20em, 20vw);
     border-radius: 14px; padding: 1em 1.2em; line-height: 1.4; font-size: clamp(.8rem, .45rem + .5vw, 1.15rem);
     background: rgba(8, 27, 44, .78); }
@@ -782,9 +804,17 @@ ul.task-list li input[type="checkbox"] {
         const avail = bottom0 - top0;
         // never scroll: a card taller than the room it has is scaled down, whole, until it fits.
         // Full-height diagram cards are measured at their natural height first, then stretched to the room (never squeezed)
-        if (n.classList.contains("scrolly")) {          // the last two cards scroll inside instead of shrinking
-          n.style.maxHeight = avail + "px";
-          const h = n.offsetHeight, t = parseFloat(getComputedStyle(n).top) - h / 2;
+        if (n.classList.contains("paged")) {            // two-page cards: as tall as the taller page, each page shown whole
+          const pg = n.querySelector(".pages"), ex = pg.querySelector(".card-extra");
+          n.style.height = ""; ex.style.minHeight = ""; ex.style.marginTop = "";
+          const cs = getComputedStyle(n), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+          const p1 = ex.offsetTop, p2 = pg.scrollHeight - p1, H = Math.max(p1, p2);      // .pages is the offset parent
+          ex.style.minHeight = (H - (p2 - ex.offsetHeight)) + "px"; ex.style.marginTop = (H - p1) + "px";    // page two starts exactly one page down
+          n.querySelector(".page-clip").style.height = H + "px";                    // clip to the text area, not the padding
+          n.style.height = (H + pad) + "px";
+          n._p2 = H; pg.style.transform = n.classList.contains("p2") ? `translateY(${-H}px)` : "";
+          const fit = Math.min(1, avail / (H + pad)); n.style.setProperty("--fit", fit);
+          const h = (H + pad) * fit, t = parseFloat(cs.top) - h / 2;
           let nudge = 0; if (t + h > bottom0) nudge = bottom0 - (t + h); if (t + nudge < top0) nudge = top0 - t;
           n.style.setProperty("--nudge", nudge + "px"); return;
         }
@@ -800,13 +830,34 @@ ul.task-list li input[type="checkbox"] {
         n.style.setProperty("--nudge", nudge + "px");
       });
     };
-    // a small "Scroll for more" prompt at the bottom of each scrolling card; it fades once the reader reaches the end
-    cards.forEach(c => { const n = c.querySelector(".narrative.scrolly"); if (!n) return;
-      const h = document.createElement("div"); h.className = "more-hint"; h.setAttribute("aria-hidden", "true");
-      h.innerHTML = "<span>Scroll This Box For More <i>&#8595;</i></span>"; n.appendChild(h);
-      const upd = () => h.classList.toggle("done", n.scrollHeight - n.clientHeight - n.scrollTop < 24);
-      n.addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd); setTimeout(upd, 500);
-      new MutationObserver(upd).observe(c, { attributes: true, attributeFilter: ["class"] }); });
+    // the last two cards become two pages (desktop): wrap their content, add the page dots and a small wordless cue
+    const setPage = (n, k) => { n.classList.toggle("p2", k === 1);
+      const pg = n.querySelector(".pages"), ex = pg.querySelector(".card-extra");
+      pg.style.transform = k ? `translateY(${-ex.offsetTop}px)` : "";
+      n.querySelectorAll(".page-dots i").forEach((d, m) => d.classList.toggle("on", m === k)); };
+    if (!/phone/.test(location.pathname)) cards.forEach(c => { const n = c.querySelector(".narrative.scrolly"); if (!n || !n.querySelector(".card-extra")) return;
+      const pg = document.createElement("div"), clip = document.createElement("div"); pg.className = "pages"; clip.className = "page-clip";
+      pg.append(...n.childNodes); clip.append(pg); n.append(clip); n.classList.add("paged");
+      n.insertAdjacentHTML("beforeend", '<div class="page-dots" aria-hidden="true"><i class="on"></i><i></i></div>' +
+        '<svg class="page-cue" viewBox="0 0 22 12" aria-hidden="true"><path d="M2 2 L11 10 L20 2"/></svg>');
+      new MutationObserver(() => { if (!c.classList.contains("is-active")) setPage(n, 0); }).observe(c, { attributes: true, attributeFilter: ["class"] }); });
+    // ---- smoother map: hidden layers sleep (not drawn); each wakes a moment before it fades in and goes back to
+    // sleep after it fades out. After the page loads, the layer pictures are decoded one by one in idle time,
+    // so the first fade-in of each doesn't stall the camera ----
+    if (!/phone/.test(location.pathname)) {           // the phone copy loads its layers its own way
+      const layers = [...document.querySelectorAll("#cr-map .layer")], naps = new Map();
+      const isOn = el => el.classList.contains("shown") || (!!document.body.dataset.layer && el.classList.contains("layer-" + document.body.dataset.layer));
+      const tend = el => { const on = isOn(el); if (on === el._on) return; el._on = on; clearTimeout(naps.get(el));
+        if (on) { el.classList.remove("asleep"); el.classList.add("live"); }
+        else naps.set(el, setTimeout(() => { if (!isOn(el)) { el.classList.remove("live"); el.classList.add("asleep"); } }, 2200)); };
+      layers.forEach(el => { el._on = isOn(el); if (!el._on) el.classList.add("asleep"); else el.classList.add("live");
+        new MutationObserver(() => tend(el)).observe(el, { attributes: true, attributeFilter: ["class"] }); });
+      new MutationObserver(() => layers.forEach(tend)).observe(document.body, { attributes: true, attributeFilter: ["data-layer"] });
+      const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+      const imgs = layers.filter(e => e.tagName === "IMG"); let k = 0;
+      const next = () => { const im = imgs[k++]; if (!im) return; (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => idle(next)); };
+      addEventListener("load", () => idle(next));
+    }
     fitCards(); window.addEventListener("resize", fitCards); window.addEventListener("load", fitCards);
     if (document.fonts) document.fonts.ready.then(fitCards);
 
@@ -825,6 +876,28 @@ ul.task-list li input[type="checkbox"] {
       document.querySelectorAll(".find-item").forEach(b => b.classList.remove("lit-yellow", "lit-red"));
       document.querySelectorAll(".nav-glow").forEach(e => e.classList.remove("nav-glow"));
       document.querySelectorAll(".scroll-hint.late").forEach(e => e.classList.remove("on"));
+    };
+    // keep a new pop-up off the card and off the pop-ups already showing: if it would overlap, try just below,
+    // above, right or left of whatever it hits, and take the nearest spot that is free and on screen
+    const clearOf = (lab, lx, ly, w, h) => {
+      const G = 10, top0 = navBottom() + 14, R = innerWidth - Math.max(10, edgeR());
+      const obs = [...layer.querySelectorAll(".callout-label")].filter(e => e !== lab && !e.classList.contains("river") && e.isConnected).map(e => {
+        const x = parseFloat(e.style.left), y = parseFloat(e.style.top), hw = e.offsetWidth / 2, hh = e.offsetHeight / 2;
+        return { l: x - hw, r: x + hw, t: y - hh, b: y + hh }; });
+      const n = cards[activeIndex] && cards[activeIndex].querySelector(".narrative");
+      svg.querySelectorAll("line.line").forEach(l => {       // and off the pointer lines already drawn
+        const q = l.getBoundingClientRect(); obs.push({ l: q.left - 3, r: q.right + 3, t: q.top - 3, b: q.bottom + 3 }); });
+      [n, document.getElementById("pop-toggle"), document.getElementById("help-btn"), hud].forEach(e => {     // the card and the corner buttons too
+        const q = e && e.getBoundingClientRect(); if (q && q.width) obs.push({ l: q.left, r: q.right, t: q.top, b: q.bottom }); });
+      const hits = (x, y) => obs.filter(o => x - w < o.r + G && x + w > o.l - G && y - h < o.b + G && y + h > o.t - G);
+      const onScreen = (x, y) => x - w >= 10 && x + w <= R && y - h >= top0 && y + h <= innerHeight - 14;
+      if (!hits(lx, ly).length) return [lx, ly];
+      const tries = [], xs = [lx];
+      hits(lx, ly).forEach(o => { tries.push([lx, o.b + h + G], [lx, o.t - h - G]); xs.push(o.r + w + G, o.l - w - G); });
+      xs.forEach(x => { for (let y = top0 + h; y <= innerHeight - 14 - h; y += 12) tries.push([x, y]); });   // then slide up or down beside it
+      const ok = tries.filter(([x, y]) => onScreen(x, y) && !hits(x, y).length)
+        .sort((p, q) => Math.hypot(p[0] - lx, p[1] - ly) - Math.hypot(q[0] - lx, q[1] - ly));
+      return ok.length ? ok[0] : [lx, ly];
     };
     const showCallout = c => {
       if (c.box) document.querySelectorAll(".find-item").forEach(b => b.classList.toggle("lit-" + c.tone, b.classList.contains(c.box)));
@@ -882,6 +955,7 @@ ul.task-list li input[type="checkbox"] {
       const w = c.from ? 0 : lab.offsetWidth / 2 + 6, h = c.from ? 0 : lab.offsetHeight / 2 + 6;
       if (!c.from) lx = Math.min(Math.max(lx, w + 10), innerWidth - w - Math.max(10, edgeR()));   // keep the whole label on screen on smaller windows
       if (!c.from && c.sy == null) ly = Math.min(Math.max(ly, navBottom() + h + 14), innerHeight - h - 14);   // and clear of the menu bar and bottom edge
+      if (!c.from && c.kind !== "river") [lx, ly] = clearOf(lab, lx, ly, w, h);   // never on top of the card or another pop-up
       lab.style.left = lx + "px"; lab.style.top = ly + "px";
       const g = document.createElementNS(NS, "g");
       if (c.tone) g.setAttribute("class", "tone-" + c.tone);
@@ -1048,17 +1122,16 @@ ul.task-list li input[type="checkbox"] {
     const tourOpen = () => document.body.classList.contains("tour-open");
     // the last two cards scroll inside: the wheel, keys and swipes scroll the card first, then move on at its end
     let boxAt = 0;
-    const roomIn = dir => { const n = document.querySelector(".cr-section .trigger.is-active .narrative.scrolly");
-      if (!n || n.scrollHeight <= n.clientHeight + 2) return null;
-      return (dir > 0 ? n.scrollHeight - n.clientHeight - n.scrollTop > 2 : n.scrollTop > 2) ? n : null; };
+    const roomIn = dir => { const n = document.querySelector(".cr-section .trigger.is-active .narrative.paged");   // a page left to turn to?
+      return n && (dir > 0 ? !n.classList.contains("p2") : n.classList.contains("p2")) ? n : null; };
     window.addEventListener("wheel", e => {
       if (tourOpen()) { e.preventDefault(); return; }   // the map stays put while the welcome card or tour is open
       if (Math.abs(e.deltaY) < 2) return;
       const now = performance.now(), quiet = now - lastInput > 250;
       lastInput = now;
       const box = roomIn(e.deltaY > 0 ? 1 : -1);
-      if (box) { e.preventDefault(); boxAt = now; if (!busy) box.scrollTop += e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY; return; }
-      if (now - boxAt < 600) { e.preventDefault(); return; }   // a short pause at the end of the box before the story moves on
+      if (box) { e.preventDefault(); if (!busy && quiet && now - boxAt > 800) { boxAt = now; setPage(box, e.deltaY > 0 ? 1 : 0); } return; }
+      if (now - boxAt < 900) { e.preventDefault(); return; }   // let the page turn finish before the story moves on
       const dir = e.deltaY > 0 ? 1 : -1;
       if (!handles(dir)) return;
       e.preventDefault();
@@ -1075,7 +1148,7 @@ ul.task-list li input[type="checkbox"] {
       if (!dir || !handles(dir)) return;
       e.preventDefault();
       const box = roomIn(dir);
-      if (box) { box.scrollBy({ top: dir * box.clientHeight * .6, behavior: "smooth" }); return; }
+      if (box) { setPage(box, dir > 0 ? 1 : 0); return; }
       if (!busy) go(dir);
     });
 
@@ -1083,13 +1156,12 @@ ul.task-list li input[type="checkbox"] {
     window.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
     window.addEventListener("touchmove", e => {
       if (tourOpen()) { e.preventDefault(); return; }
-      if (y0 !== null && e.target.closest && e.target.closest(".narrative.scrolly") && roomIn((y0 - e.touches[0].clientY) > 0 ? 1 : -1)) return;
       if (y0 !== null && handles((y0 - e.touches[0].clientY) > 0 ? 1 : -1)) e.preventDefault();
     }, { passive: false });
     window.addEventListener("touchend", e => {
       if (y0 === null) return;
       const dy = y0 - e.changedTouches[0].clientY; y0 = null;
-      if (e.target.closest && e.target.closest(".narrative.scrolly") && roomIn(dy > 0 ? 1 : -1)) return;
+      if (Math.abs(dy) > 30 && roomIn(dy > 0 ? 1 : -1)) { setPage(roomIn(dy > 0 ? 1 : -1), dy > 0 ? 1 : 0); return; }
       if (Math.abs(dy) > 30 && !busy && handles(dy > 0 ? 1 : -1)) go(dy > 0 ? 1 : -1);
     });
     // ---- slide scrubber: a dot per stop on the left; click to fly there --------------------------
@@ -1164,6 +1236,35 @@ ul.task-list li input[type="checkbox"] {
       };
       const clampUV = (u, v, k) => { const hu = innerWidth / 2 / (k * geo.m.width), hv = innerHeight / 2 / (k * geo.m.height);
         return [Math.min(Math.max(u, hu * .5), 1 - hu * .5), Math.min(Math.max(v, hv), 1 - hv)]; };
+      // ---- sharp tiles: an 8 x 8 grid over the map. Every few frames, load the tiles under the camera, plus the
+      // stretch it will reach in about 10 seconds; tiles left behind are let go after a while ----
+      const NX = 8, NY = 8, hires = sticky.querySelector(".hires"), hlab = sticky.querySelector(".hires-labels"), tiles = [];
+      if (hires) for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+        const x0 = Math.round(i * 8000 / NX) / 8000, x1 = Math.round((i + 1) * 8000 / NX) / 8000;
+        const y0 = Math.round(j * 9333 / NY) / 9333, y1 = Math.round((j + 1) * 9333 / NY) / 9333;
+        const im = document.createElement("img"); im.alt = ""; im.decoding = "async";
+        Object.assign(im.style, { left: x0 * 100 + "%", top: y0 * 100 + "%", width: (x1 - x0) * 100 + "%", height: (y1 - y0) * 100 + "%" });
+        im.onload = () => im.classList.add("ready");
+        hires.append(im); tiles.push({ im, x0, x1, y0, y1, src: `figures/flyby/t_${j}_${i}.webp`, seen: 0 });
+      }
+      const viewUV = (u, v, k, X, Y, pad) => {                // the stretch of map (u, v) on screen, padded
+        const mw = k * geo.m.width, mh = k * geo.m.height;
+        return [u - (X + pad * innerWidth) / mw, u + (innerWidth - X + pad * innerWidth) / mw,
+                v - (Y + pad * innerHeight) / mh, v + (innerHeight - Y + pad * innerHeight) / mh];
+      };
+      let tileT = 0;
+      const feedTiles = (now, u, v, k, X, Y) => {
+        if (!tiles.length || now - tileT < 250) return; tileT = now;
+        const rects = [viewUV(u, v, k, X, Y, .12)];
+        [3000].forEach(a => { const q = clampUV(...at(d + 900 + a), k); rects.push(viewUV(q[0], q[1], k, X, Y, .1)); });
+        tiles.forEach(t => {
+          const want = rects.some(r => t.x1 > r[0] && t.x0 < r[1] && t.y1 > r[2] && t.y0 < r[3]);
+          if (want) { t.seen = now; if (!t.im.getAttribute("src")) t.im.src = t.src; }
+          else if (t.im.getAttribute("src") && now - t.seen > 6000) { t.im.classList.remove("ready"); t.im.removeAttribute("src"); }
+        });
+      };
+      const dropTiles = () => tiles.forEach(t => { t.im.classList.remove("ready"); t.im.removeAttribute("src"); t.seen = 0; });
+      let dropT = 0;
       let on = false, wait = 0, raf = 0, d = 0, last = 0, cam = null, X = null;
       const frame = now => {
         const dt = last ? Math.min(now - last, 100) / 1000 : 0; last = now;
@@ -1174,34 +1275,73 @@ ul.task-list li input[type="checkbox"] {
         cam = cam ? [cam[0] + (goal[0] - cam[0]) * e, cam[1] + (goal[1] - cam[1]) * e] : goal;
         X = X == null ? vw.X : X + (vw.X - X) * (1 - Math.exp(-dt / .8));
         const c = camAt(cam[0], cam[1], k, X, vw.Y);
+        feedTiles(now, cam[0], cam[1], k, X, vw.Y);
         sticky.style.transform = `translate(${c.pan}) scale(${c.scale})`;
         DRONE.stops.forEach(i => { if (cards[i]) { cards[i].setAttribute("data-pan-to", c.pan); cards[i].setAttribute("data-scale-by", c.scale); } });
         raf = requestAnimationFrame(frame);
       };
+      // ---- the fly-by itself is a pre-rendered video (figures/flyby): same route, sharp 3m map, perfectly smooth.
+      // It starts downloading a few stops early, and the live camera flight above is only a backup ----
+      const vid = document.createElement("video");
+      vid.className = "flyvid"; vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.playsInline = true;
+      vid.setAttribute("muted", ""); vid.setAttribute("playsinline", ""); vid.setAttribute("aria-hidden", "true");
+      vid.preload = "none"; vid.poster = "figures/flyby/flyby_poster.jpg";
+      // full HD as WebM (VP9, half the size) where the browser plays it, otherwise the 720p MP4
+      const big = innerHeight > 800 || innerWidth > 1500, webm = vid.canPlayType('video/webm; codecs="vp9"');
+      const vsrc = () => big && webm ? "figures/flyby/flyby_1080.webm" : "figures/flyby/flyby_720.mp4";
+      (sticky.parentElement || document.body).append(vid);
+      let vidReady = false, vidBad = false;
+      vid.addEventListener("error", () => { vidBad = true; }, true);
+      const warmVideo = () => { if (vid.getAttribute("src") || vidBad) return; vid.src = vsrc(); vid.preload = "auto"; vid.load(); };
+      const VZ = DRONE.zoom, VPX = .72;                         // the video's framing: map height = 4.8 frames, route point 72% across
+      const vidBox = () => { const h = Math.max(innerHeight, innerWidth * 9 / 16), w = h * 16 / 9; return { w, h, l: (innerWidth - w) / 2 }; };
       const start = () => {
         if (on || wait) return;
+        warmVideo();
         wait = setTimeout(() => {                                // let the camera fly in first
           wait = 0; on = true; last = 0; d = 0; X = null; measure();
-          const k = DRONE.zoom * innerHeight / geo.m.height;
-          cam = clampUV(...at(900), k);
-          const c = camAt(...cam, k, view().X, view().Y);
+          const useVid = !vidBad, b = vidBox();
+          const k = useVid ? VZ * b.h / geo.m.height : DRONE.zoom * innerHeight / geo.m.height;
+          if (useVid) {                                          // land exactly on the video's first frame
+            let u = 0, v = 0; for (let w = -1250; w <= 1250; w += 62.5) { const q = at(w); u += q[0] / 41; v += q[1] / 41; }
+            cam = [u, v];
+          } else cam = clampUV(...at(900), k);
+          const tx = useVid ? b.l + VPX * b.w : view().X, ty = useVid ? innerHeight / 2 : view().Y;
+          const c = camAt(...cam, k, tx, ty);
+          if (!useVid) { clearTimeout(dropT); tileT = 0; feedTiles(performance.now(), cam[0], cam[1], k, tx, ty);   // start loading where it lands
+            if (hires) { hires.classList.add("on"); hlab.classList.add("on"); } }
           sticky.style.willChange = "transform";
           sticky.style.setProperty("transition", "transform 2.8s cubic-bezier(.45, 0, .2, 1)", "important");
           sticky.style.transform = `translate(${c.pan}) scale(${c.scale})`;    // glide down below Orting, then start flying
-          setTimeout(() => { if (!on) return; sticky.style.setProperty("transition", "opacity .8s linear", "important"); raf = requestAnimationFrame(frame);
-            placeHud(activeIndex); }, 2800);                     // the scale bar re-measures at the new zoom
+          setTimeout(() => {
+            if (!on) return;
+            sticky.style.setProperty("transition", "opacity .8s linear", "important"); placeHud(activeIndex);   // the scale bar re-measures at the new zoom
+            const backup = () => { if (!on || vid.classList.contains("on")) return; X = null;
+              if (hires) { hires.classList.add("on"); hlab.classList.add("on"); } raf = requestAnimationFrame(frame); };
+            if (!useVid) return backup();
+            try { vid.currentTime = 0; } catch (e) {}
+            const p = vid.play();
+            const show = () => { if (on) vid.classList.add("on"); };
+            if (p && p.then) p.then(() => { if (vid.readyState >= 2) show(); else vid.addEventListener("playing", show, { once: true }); }).catch(backup);
+            else show();
+            setTimeout(() => { if (on && !vid.classList.contains("on")) { vid.pause(); backup(); } }, 9000);   // too slow to start: fly live instead
+          }, 2800);
         }, 2600);
       };
       const stop = () => {
         clearTimeout(wait); wait = 0;
         if (!on) return;
         on = false; cancelAnimationFrame(raf); sticky.style.willChange = "";
+        if (vid.classList.contains("on")) { vid.classList.remove("on"); setTimeout(() => { if (!on) vid.pause(); }, 1300); } else vid.pause();
+        if (hires) { hires.classList.remove("on"); hlab.classList.remove("on"); dropT = setTimeout(dropTiles, 1500); }   // let go of the tiles once faded
         DRONE.stops.forEach((i, n) => { if (cards[i] && orig[n]) { cards[i].setAttribute("data-pan-to", orig[n][0]); cards[i].setAttribute("data-scale-by", orig[n][1]); } });
         sticky.style.removeProperty("transition");
         const t = cards.find(t => t.classList.contains("is-active"));
         if (t) sticky.style.transform = `translate(${t.dataset.panTo}) scale(${t.dataset.scaleBy})`;
       };
-      const watch = () => DRONE.stops.includes(cards.findIndex(c => c.classList.contains("is-active"))) ? start() : stop();
+      const watch = () => { const i = cards.findIndex(c => c.classList.contains("is-active"));
+        if (i >= DRONE.stops[0] - 3) warmVideo();               // start fetching the video a few stops early
+        DRONE.stops.includes(i) ? start() : stop(); };
       new MutationObserver(watch).observe(section, { subtree: true, attributes: true, attributeFilter: ["class"] });
       addEventListener("resize", () => { if (on) measure(); });
     })();
@@ -1548,7 +1688,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 <div class="cr-section cr-column-screen overlay-left">
 <div class="narrative-col">
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="1.3" style="--x: 0.078; --cy: 0.613; --w: 0.34" data-pan-to="-30%,0%">
+<div class="trigger new-trigger" data-pan-to="-30%,0%" data-scale-by="1.3" data-focus-on="cr-map" style="--x: 0.078; --cy: 0.613; --w: 0.34">
 <div class="hero narrative">
 <div class="kicker">
 <p>A LiDAR story</p>
@@ -1565,7 +1705,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="2.2" style="--x: 0.162; --cy: 0.536; --w: 0.34" data-pan-to="-55%,-30.8%">
+<div class="trigger new-trigger" data-pan-to="-55%,-30.8%" data-scale-by="2.2" data-focus-on="cr-map" style="--x: 0.162; --cy: 0.536; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>How to read the map</p>
@@ -1585,7 +1725,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="2.37" style="--x: 0.101; --cy: 0.5; --w: 0.56; --maxw: 4000px" data-pan-to="-27.6%,-37.4%">
+<div class="trigger new-trigger" data-pan-to="-27.6%,-37.4%" data-scale-by="2.37" data-focus-on="cr-map" style="--x: 0.101; --cy: 0.5; --w: 0.56; --maxw: 4000px">
 <div class="diagram-card wide-dg narrative">
 <div class="kicker">
 <p>How to read the map</p>
@@ -1616,7 +1756,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="3.6" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-pan-to="-108%,-86.4%">
+<div class="trigger new-trigger" data-pan-to="-108%,-86.4%" data-scale-by="3.6" data-focus-on="cr-map" style="--x: 0.0485; --cy: 0.483; --w: 0.37">
 <div class="big narrative">
 <div class="kicker">
 <p>Upstream · Orting</p>
@@ -1630,7 +1770,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="3.6" data-layer="change" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-pan-to="-108%,-86.4%">
+<div class="trigger new-trigger" data-scale-by="3.6" data-layer="change" data-pan-to="-108%,-86.4%" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-focus-on="cr-map">
 <div class="big narrative">
 <div class="kicker">
 <p>Upstream · Orting · 2011 to 2020</p>
@@ -1645,7 +1785,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="3.6" data-layer="change" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-pan-to="-92%,-86.4%">
+<div class="trigger new-trigger" data-scale-by="3.6" data-layer="change" data-pan-to="-92%,-86.4%" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-focus-on="cr-map">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Upstream · Orting · reading the change</p>
@@ -1673,7 +1813,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="3.6" data-layer="change" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-pan-to="-92%,-86.4%">
+<div class="trigger new-trigger" data-scale-by="3.6" data-layer="change" data-pan-to="-92%,-86.4%" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-focus-on="cr-map">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Upstream · Orting · for scale</p>
@@ -1725,7 +1865,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="4.0" style="--x: 0.189; --cy: 0.553; --w: 0.34" data-pan-to="-96%,-12%">
+<div class="trigger new-trigger" data-pan-to="-96%,-12%" data-scale-by="4.0" data-focus-on="cr-map" style="--x: 0.189; --cy: 0.553; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>The middle valley</p>
@@ -1739,7 +1879,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="9" style="--x: 0.042; --cy: 0.5; --w: 0.593; --maxw: 4000px" data-pan-to="-173.8%,-91.9%">
+<div class="trigger new-trigger" data-pan-to="-173.8%,-91.9%" data-scale-by="9" data-focus-on="cr-map" style="--x: 0.042; --cy: 0.5; --w: 0.593; --maxw: 4000px">
 <div class="diagram-card wide-dg narrative">
 <div class="kicker">
 <p>The middle valley · up close</p>
@@ -1778,7 +1918,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="2.72" style="--x: 0.031; --cy: 0.6; --w: 0.34" data-pan-to="-80%,86%">
+<div class="trigger new-trigger" data-pan-to="-80%,86%" data-scale-by="2.72" data-focus-on="cr-map" style="--x: 0.031; --cy: 0.6; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>Sumner · 1906</p>
@@ -1793,7 +1933,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="2.8" style="--x: 0.031; --cy: 0.728; --w: 0.34" data-pan-to="-44.8%,22.4%">
+<div class="trigger new-trigger" data-pan-to="-44.8%,22.4%" data-scale-by="2.8" data-focus-on="cr-map" style="--x: 0.031; --cy: 0.728; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>Sumner</p>
@@ -1807,7 +1947,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="2.8" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-pan-to="-44.8%,22.4%">
+<div class="trigger new-trigger" data-pan-to="-44.8%,22.4%" data-scale-by="2.8" data-focus-on="cr-map" style="--x: 0.04; --cy: 0.5; --w: 0.42">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Sumner · for scale</p>
@@ -1854,7 +1994,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="3.4" style="--x: 0.237; --cy: 0.147; --w: 0.34" data-pan-to="-47.6%,115.6%">
+<div class="trigger new-trigger" data-pan-to="-47.6%,115.6%" data-scale-by="3.4" data-focus-on="cr-map" style="--x: 0.237; --cy: 0.147; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>Pacific</p>
@@ -1870,7 +2010,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="3.24" style="--x: 0.089; --cy: 0.615; --w: 0.34" data-pan-to="32.4%,64.8%">
+<div class="trigger new-trigger" data-pan-to="32.4%,64.8%" data-scale-by="3.24" data-focus-on="cr-map" style="--x: 0.089; --cy: 0.615; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>Puyallup and Fife</p>
@@ -1884,7 +2024,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="4.59" style="--x: 0.053; --cy: 0.643; --w: 0.34" data-pan-to="151.5%,174.4%">
+<div class="trigger new-trigger" data-pan-to="151.5%,174.4%" data-scale-by="4.59" data-focus-on="cr-map" style="--x: 0.053; --cy: 0.643; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>Commencement Bay</p>
@@ -1898,7 +2038,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="1" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="18%,0%">
+<div class="trigger new-trigger" data-pan-to="18%,0%" data-scale-by="1" data-focus-on="cr-map" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px">
 <div class="made narrative">
 <div class="kicker">
 <p>The takeaway</p>
@@ -1929,7 +2069,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="1" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="18%,0%">
+<div class="trigger new-trigger" data-pan-to="18%,0%" data-scale-by="1" data-focus-on="cr-map" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px">
 <div class="made narrative">
 <div class="kicker">
 <p>The crucial takeaway</p>
@@ -1960,7 +2100,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="1.18" style="--x: 0.06; --cy: 0.5; --w: 0.5" data-pan-to="14.5%,0%">
+<div class="trigger new-trigger" data-pan-to="14.5%,0%" data-scale-by="1.18" data-focus-on="cr-map" style="--x: 0.06; --cy: 0.5; --w: 0.5">
 <div class="closing scrolly narrative">
 <div class="kicker">
 <p>In the end</p>
@@ -1978,7 +2118,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="1.18" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="14.5%,0%">
+<div class="trigger new-trigger" data-pan-to="14.5%,0%" data-scale-by="1.18" data-focus-on="cr-map" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px">
 <div class="made scrolly narrative">
 <div class="kicker">
 <p>Behind the map</p>
@@ -2021,14 +2161,25 @@ ul.task-list li input[type="checkbox"] {
 <div class="sticky-col-stack">
 <div id="cr-map" class="sticky">
 <div class="map-stack">
-  <img class="skirt" src="figures/story_skirt.jpg" alt="">
-  <img class="base" src="figures/valley_story_edge.jpg" alt="Relative elevation map of the Puyallup, White and Carbon river valleys from Orting to Commencement Bay">
-  <img class="layer layer-find-lahar" src="figures/find_lahar.webp" alt="USGS lahar hazard zone from Mount Rainier" onerror="this.remove()">
-  <img class="layer layer-find-below" src="figures/find_below.webp" alt="Valley floor that sits below the river beside it" onerror="this.remove()">
-  <img class="layer layer-find-delta" src="figures/find_delta.webp" alt="The steep delta front under Commencement Bay" onerror="this.remove()">
-  <img class="layer layer-orting" src="figures/orting_overlay.webp" alt="City of Orting today, its ground from the 3 m lidar DEM" onerror="this.remove()">
-  <img class="layer layer-pacific" src="figures/pacific_outline.webp" alt="Pacific city limits" onerror="this.remove()">
-  <img class="layer layer-port" src="figures/port_overlay.webp" alt="Port of Tacoma today, its ground from the 3 m lidar DEM" onerror="this.remove()">
+  <img decoding="async" class="skirt" src="figures/story_skirt.jpg" alt="">
+  <img decoding="async" class="base" src="figures/valley_story_edge.jpg" alt="Relative elevation map of the Puyallup, White and Carbon river valleys from Orting to Commencement Bay">
+  <!-- the closing fly-by's sharp map: the full 3m REM cut into 8 x 8 tiles, loaded just ahead of the camera -->
+  <div class="hires" aria-hidden="true"></div>
+  <svg class="hires-labels" viewbox="0 0 24000 28000" aria-hidden="true">
+    <text class="tw" x="775" y="5684">TACOMA</text><text class="tw" x="7669" y="6409">FIFE</text>
+    <text class="tw" x="12031" y="11706">PUYALLUP</text><text class="tw" x="17012" y="9770">SUMNER</text>
+    <text class="tw" x="14072" y="3130">PACIFIC</text><text class="tw" x="19405" y="21638">ORTING</text>
+    <text class="rv" x="6319" y="7976" transform="rotate(27 6319 7976)">Puyallup River</text>
+    <text class="rv" x="18261" y="5868" transform="rotate(-72 18261 5868)">White River</text>
+    <text class="rv" x="21822" y="20502" transform="rotate(-22 21822 20502)">Carbon River</text>
+    <text class="bay" x="1882" y="1675"><tspan x="1882" y="1475">Commencement</tspan><tspan x="1882" y="1875">Bay</tspan></text>
+  </svg>
+  <img decoding="async" class="layer layer-find-lahar" src="figures/find_lahar.webp" alt="USGS lahar hazard zone from Mount Rainier" onerror="this.remove()">
+  <img decoding="async" class="layer layer-find-below" src="figures/find_below.webp" alt="Valley floor that sits below the river beside it" onerror="this.remove()">
+  <img decoding="async" class="layer layer-find-delta" src="figures/find_delta.webp" alt="The steep delta front under Commencement Bay" onerror="this.remove()">
+  <img decoding="async" class="layer layer-orting" src="figures/orting_overlay.webp" alt="City of Orting today, its ground from the 3 m lidar DEM" onerror="this.remove()">
+  <img decoding="async" class="layer layer-pacific" src="figures/pacific_outline.webp" alt="Pacific city limits" onerror="this.remove()">
+  <img decoding="async" class="layer layer-port" src="figures/port_overlay.webp" alt="Port of Tacoma today, its ground from the 3 m lidar DEM" onerror="this.remove()">
   <img class="layer layer-detail" src="figures/oxbow_detail.webp" alt="Close-up of old river channels south of Sumner, from 1 m lidar" decoding="async" onerror="this.remove()">
   <svg class="layer layer-whitehist" viewbox="0 0 24000 28000" preserveaspectratio="none" aria-hidden="true">
     <defs><lineargradient id="whIn" gradientunits="userSpaceOnUse" x1="23672" y1="3587" x2="22200" y2="1650">
@@ -2100,9 +2251,9 @@ ul.task-list li input[type="checkbox"] {
     <path class="cf-chev" style="--i:41" d="M-110 -160 L 55 0 L -110 160" transform="translate(988 3535) rotate(-145.0)"></path>
     <path class="cf-chev" style="--i:42" d="M-110 -160 L 55 0 L -110 160" transform="translate(660 3306) rotate(-145.0)"></path>
   </svg>
-  <img class="layer layer-delta" src="figures/bay_delta.webp" alt="Puyallup River delta fan in Commencement Bay">
-  <img class="layer layer-change wash" src="figures/orting_change_wash.webp" alt="">
-  <img class="layer layer-change lines" src="figures/orting_change_lines.webp" alt="Erosion and deposition near Orting, 2011 to 2020">
+  <img decoding="async" class="layer layer-delta" src="figures/bay_delta.webp" alt="Puyallup River delta fan in Commencement Bay">
+  <img decoding="async" class="layer layer-change wash" src="figures/orting_change_wash.webp" alt="">
+  <img decoding="async" class="layer layer-change lines" src="figures/orting_change_lines.webp" alt="Erosion and deposition near Orting, 2011 to 2020">
 </div>
 </div>
 </div>
