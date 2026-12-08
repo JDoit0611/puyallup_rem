@@ -39,7 +39,7 @@
     "href": "sources.html#software",
     "title": "Sources",
     "section": "Software",
-    "text": "Software\nPython (rasterio, NumPy, SciPy, GeoPandas, matplotlib, Pillow), R (lidR, terra, sf, tmap), PDAL, Quarto and the Closeread extension. All code is in the GitHub repository."
+    "text": "Software\nPython (rasterio, NumPy, SciPy, GeoPandas, matplotlib, Pillow), R (lidR, terra, sf, tmap), PDAL, ffmpeg (the fly-by video), Quarto and the Closeread extension. All code is in the GitHub repository."
   },
   {
     "objectID": "orting.html",
@@ -298,7 +298,7 @@
     "href": "methods.html#build-the-story",
     "title": "How the Maps Were Made",
     "section": "9. Build The Story",
-    "text": "9. Build The Story\nThe Story is a Quarto web page using the Closeread extension. Each card is tied to a camera position on the big valley map. When a card scrolls into view, the map pans and zooms to it. A small script adds the rest: one stop per scroll, the timed pop-ups and their pointer lines, the layers that fade in, the slide scrubber, and the welcome tour."
+    "text": "9. Build The Story\nThe Story is a Quarto web page using the Closeread extension. Each card is tied to a camera position on the big valley map. When a card scrolls into view, the map pans and zooms to it. A small script adds the rest: one stop per scroll, the timed pop-ups and their pointer lines, the layers that fade in, the slide scrubber, and the welcome tour.\n\nThe Fly-By\n\nThe last two stops fly low over the valley on a loop drawn over the map: up the Puyallup River from below Orting to Sumner, out to the bay and back, north to Pacific, round the White River bend and back to Orting, about 94km in all.\nThe map was redrawn at full detail, one pixel for every 3m square (8,000 × 9,333 pixels). Moving an image that big in a browser stutters, so the flight is a pre-rendered video instead.\nThe loop’s corners were rounded off and a camera was walked along it at an even speed, averaged over 2.5km of track so it glides instead of turning sharply. Each of the 9,258 frames was cut straight from the big map and joined into a video with ffmpeg.\nThe loop lasts 309 seconds and plays at 1.5x speed. Computers get a 1080p WebM video, and phones get smaller MP4s cut for sideways or upright screens. If a video can’t play, the map flies live instead, loading 64 sharp map tiles only as they come into view.\n\n\n\nThe Phone Version\nPhones open their own copy of the story automatically. It’s built from the same page by a script, so the text and stops match, but each stop has its own camera view and pop-up positions for a small screen, sideways or upright. Map layers load only near the stops that use them, which keeps phone memory low.\n\n\nKeeping It Smooth\n\nMap layers that aren’t showing are switched off, so the browser isn’t redrawing images nobody can see, and images are decoded in the background before they’re needed.\nPop-ups check where the card, the other pop-ups and the buttons are, and move to a free area so they never overlap."
   },
   {
     "objectID": "methods.html#the-orting-study-extras",
@@ -319,7 +319,7 @@
     "href": "methods.html#tools",
     "title": "How the Maps Were Made",
     "section": "Tools",
-    "text": "Tools\n\n\n\nStep\nLanguage\nMain tools\n\n\n\n\nDownload and stream data\nPython\nrequests, PDAL, geopandas\n\n\nBare-earth terrain\nR\nlidR, terra\n\n\nWater surface and REM\nPython\nrasterio, SciPy\n\n\nAreas, cross-sections, change\nR\nterra, sf, tmap\n\n\nValley map and story layers\nPython\nrasterio, matplotlib, Pillow\n\n\nWebsite and story\nQuarto\nCloseread, a little JavaScript"
+    "text": "Tools\n\n\n\nStep\nLanguage\nMain tools\n\n\n\n\nDownload and stream data\nPython\nrequests, PDAL, geopandas\n\n\nBare-earth terrain\nR\nlidR, terra\n\n\nWater surface and REM\nPython\nrasterio, SciPy\n\n\nAreas, cross-sections, change\nR\nterra, sf, tmap\n\n\nValley map and story layers\nPython\nrasterio, matplotlib, Pillow\n\n\nFly-by video\nPython\nPillow, ffmpeg\n\n\nWebsite and story\nQuarto\nCloseread, a little JavaScript"
   },
   {
     "objectID": "methods.html#limitations",

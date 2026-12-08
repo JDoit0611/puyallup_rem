@@ -35,6 +35,6 @@ Everything in this project is built from public data. These are the datasets, hi
 
 ## Software
 
-Python (rasterio, NumPy, SciPy, GeoPandas, matplotlib, Pillow), R (lidR, terra, sf, tmap), PDAL, [Quarto](https://quarto.org) and the [Closeread](https://closeread.dev) extension. All code is in the [GitHub repository](https://github.com/JDoit0611/puyallup_rem).
+Python (rasterio, NumPy, SciPy, GeoPandas, matplotlib, Pillow), R (lidR, terra, sf, tmap), PDAL, [ffmpeg](https://ffmpeg.org) (the fly-by video), [Quarto](https://quarto.org) and the [Closeread](https://closeread.dev) extension. All code is in the [GitHub repository](https://github.com/JDoit0611/puyallup_rem).
 
 <script src="nav-beacon.js"></script>

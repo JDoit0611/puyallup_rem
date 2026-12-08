@@ -1,0 +1,269 @@
+  /* ==== PHONE VERSION: portrait layout =========================================================== */
+  html, body { overscroll-behavior: none; }
+  html { overflow-x: hidden; }
+  .cr-section, .sticky-col, .sticky-col-stack { overflow-x: clip; }
+  /* the menu bar stays put on a phone, so the dot strip and map have a fixed top */
+  #quarto-header, #quarto-header.headroom--unpinned { transform: none !important; top: 0 !important; }
+  #cr-map { margin: 0 !important; }
+  #cr-map .map-stack { width: max-content; }   /* map layers line up with the map image, whatever the screen shape */
+  /* cards are panels along the bottom of the screen; one with more to read scrolls inside itself */
+  .cr-section .narrative-col .trigger .narrative {
+    left: 8px !important; width: calc(100vw - 16px) !important; top: auto !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    max-height: var(--ph-max, 44dvh); overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; -webkit-overflow-scrolling: touch;
+    transform: translateY(18px) !important; transform-origin: 50% 100%;
+    padding: 1rem 1.1rem .9rem !important; line-height: 1.5; font-size: 1rem;
+    background: rgba(8, 27, 44, .72) !important; scrollbar-width: thin; }
+  .cr-section .narrative-col .trigger.is-active .narrative { transform: none !important; }
+  .narrative.big { font-size: 1rem; }
+  .narrative p { margin-bottom: .7rem; }
+  .narrative h2 { font-size: 1.45rem !important; margin-bottom: .45rem; }
+  .narrative .kicker { font-size: .72rem; margin-bottom: .25rem; }
+  .hero h1 { font-size: 2.2rem; }
+  .narrative .scroll-hint { margin-top: .5rem; font-size: .78rem; }
+  .legend-bar { height: 10px; }
+  /* diagram cards get most of the screen, and their drawings the full card width */
+  .narrative.diagram-card { --ph-max: calc(100dvh - 150px); }
+  .narrative.diagram-card .dg svg, .narrative.wide-dg .dg svg,
+  .narrative.diagram-card .dg.needle svg, .narrative.diagram-card .dg.pool svg { max-height: 40dvh !important; }
+  .narrative.wide-dg { height: auto !important; display: block !important; }
+  /* Seeing Through The Trees: leave room above for the 1 m close-up */
+  .narrative.diagram-card.wide-dg:has(.dg) { --ph-max: 60dvh; }
+  /* the findings and closing cards keep the whole valley visible above them */
+  .narrative.made { --ph-max: 42dvh; padding: 1rem 1.1rem .9rem !important; }
+  .narrative.made h2 { font-size: 1.45rem !important; margin-bottom: .6rem !important; }
+  .narrative.closing { --ph-max: 46dvh; }
+  .narrative.closing h2 { font-size: 1.6rem !important; }
+  .find-grid, .made-grid { grid-template-columns: 1fr !important; gap: .8rem; }
+  .find-item h3, .made-item h3 { font-size: 1.08rem; margin-bottom: .25rem; }
+  .find-item p, .made-item p { font-size: .92rem; }
+  .find-item { padding: .6rem .7rem .55rem !important; }
+  .made-item { padding-top: .5rem; }
+  .made-button { font-size: .85rem; padding: .55em 1.2em; margin: .8rem .4rem 0 0; }
+  .narrative .float { margin-top: .6rem; }
+  .narrative .float p:last-child { margin-bottom: 0; }
+
+  /* a quiet swipe gesture at the bottom of a card that has more to read */
+  .narrative .scroll-cue { position: sticky; height: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease; z-index: 2; }
+  .narrative .scroll-cue.top { top: 0; }
+  .narrative .scroll-cue.fade { bottom: 0; }
+  .narrative.can-scroll .scroll-cue { opacity: 1; }
+  .trigger.is-active .narrative.can-scroll .scroll-cue { transition: opacity .6s ease 1.6s; }
+  .scroll-cue.fade::before { content: ""; position: absolute; left: -1.2rem; right: -1.2rem; bottom: -1px; height: 2.6rem;
+    background: linear-gradient(to bottom, rgba(8, 27, 44, 0), rgba(8, 27, 44, .92)); }
+  .scroll-cue.top svg { position: absolute; right: -.75rem; top: -.55rem; width: 22px; height: 36px; overflow: visible; }
+  .scroll-cue .trail { fill: none; stroke: #86c1d1; stroke-width: 2.4; stroke-linecap: round; opacity: 0;
+    stroke-dasharray: 28; stroke-dashoffset: 28; animation: cueTrail 2.2s ease-in-out infinite; }
+  .scroll-cue .tip { fill: rgba(134, 193, 209, .25); stroke: #cfe3ea; stroke-width: 1.8;
+    animation: cueTip 2.2s ease-in-out infinite; }
+  @keyframes cueTip { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 60% { transform: translateY(-24px); opacity: 1; }
+    80%, 100% { transform: translateY(-24px); opacity: 0; } }
+  @keyframes cueTrail { 0%, 15% { stroke-dashoffset: 28; opacity: 0; } 20% { opacity: .7; } 60% { stroke-dashoffset: 0; opacity: .55; }
+    80%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .scroll-cue .tip, .scroll-cue .trail { animation: none; opacity: .8; } }
+
+  /* pop-ups: a little smaller, and the wide boxes use most of the screen width */
+  .callout-label { font-size: .9rem; }
+  .callout-label.note { font-size: .72rem; letter-spacing: .08em; white-space: normal; width: max-content; max-width: 62vw; text-align: center; }
+  .callout-label.why { max-width: 84vw; font-size: .78rem; padding: .55em .8em; }
+  .callout-label.stats { width: min(17em, 78vw); font-size: .8rem; padding: .8em 1em; }
+  #callouts .ring { display: none; }
+  /* In The End: the Where This Is box sits inside the card, below the text */
+  .narrative .callout-label.stats.in-card { position: static; transform: none; opacity: 1; width: auto; max-width: 26rem;
+    margin: 1.1rem 0 .3rem; backdrop-filter: none; -webkit-backdrop-filter: none; font-size: .85rem; }
+
+  /* the stop dots: one slim strip under the menu bar */
+  #scrubber { display: flex !important; flex-direction: row; align-items: center; left: 0; right: 0; width: max-content; margin: 0 auto; top: 66px; transform: none;
+    padding: 4px 8px; border-radius: 999px; background: rgba(8, 27, 44, .55); }
+  #scrubber::before { left: 14px; right: 14px; top: 50%; bottom: auto; width: auto; height: 2px; transform: translateY(-1px); }
+  #scrubber button { height: 20px; width: min(19px, calc((100vw - 40px) / 19)); padding: 0; justify-content: center; }
+  #scrubber .tick { width: 12px; height: 12px; }
+  #scrubber .tick::after { width: 6px; height: 6px; border-width: 1.5px; }
+  #scrubber button.on .tick::after { width: 10px; height: 10px; box-shadow: 0 0 0 3px rgba(134, 193, 209, .25); }
+  #scrubber button:first-of-type .tick::after, #scrubber button:last-of-type .tick::after { width: 9px; height: 9px; }
+  #scrubber button:first-of-type.on .tick::after, #scrubber button:last-of-type.on .tick::after { width: 11px; height: 11px; }
+  #scrubber .tip { display: none; }
+  /* a small north arrow and scale bar in the top-right corner */
+  #hud { display: flex !important; font-size: 10px; gap: 2px; }
+  #hud .rose { width: 34px; height: 37px; }
+  #hud .lab { font-size: 9.5px; }
+  /* the ? button sits in the menu bar, out of the way of the cards */
+  #help-btn { top: 13px; bottom: auto; right: 74px; width: 36px; height: 36px; font-size: 1rem; z-index: 1100; }
+  /* the welcome card and tour fit the screen */
+  #tour .card { width: min(400px, calc(100vw - 24px)); padding: 1rem 1.1rem .9rem; font-size: .9rem; line-height: 1.5;
+    max-height: calc(100dvh - 24px); overflow-y: auto; }
+  #tour .card.welcome { width: calc(100vw - 24px); padding: 1.2rem 1.2rem 1rem; }
+  #tour .card.welcome h3 { font-size: 1.5rem; }
+  #tour .card.welcome .kick { font-size: .85em; }
+  #tour .card h3 { font-size: 1.15rem; }
+  #tour .card a { color: #86c1d1; }
+  #tour .row { flex-wrap: wrap; gap: .5rem; }
+  .scroll-tip.nav-arrow { font-size: .8rem; margin-top: 30px; transform: translateX(-22px); text-align: left; }
+  /* menu bar: the title sits right beside the menu button; search stays on the right */
+  .navbar-toggler { order: -1; }
+  .navbar-brand-container { margin-left: .5rem !important; margin-right: auto !important; }
+  .navbar-brand .navbar-title { font-size: 1.05rem; }
+
+  /* ==== PHONE VERSION: landscape layout (sideways phone) ========================================= */
+  @media (orientation: landscape) {
+    .navbar { padding-top: 0 !important; padding-bottom: 0 !important; }
+    #help-btn { top: 8px; width: 32px; height: 32px; }
+    /* the card is a panel down the left side; the map fills the right */
+    .cr-section .narrative-col .trigger .narrative, .narrative.diagram-card, .narrative.made, .narrative.closing {
+      width: 46vw !important; left: calc(8px + env(safe-area-inset-left, 0px)) !important;
+      bottom: 8px !important; max-height: calc(100dvh - var(--nav-h, 56px) - 16px) !important; }
+    .cr-section .narrative-col .trigger .narrative { transform: translateX(-18px) !important; padding: .8rem 1rem .7rem !important; font-size: .92rem; }
+    .cr-section .narrative-col .trigger.is-active .narrative { transform: none !important; }
+    .narrative h2, .narrative.made h2 { font-size: 1.3rem !important; }
+    .narrative.closing h2 { font-size: 1.4rem !important; }
+    .hero h1 { font-size: 2rem; }
+    .narrative p { margin-bottom: .55rem; }
+    .narrative.diagram-card .dg svg, .narrative.wide-dg .dg svg,
+    .narrative.diagram-card .dg.needle svg, .narrative.diagram-card .dg.pool svg { max-height: 44dvh !important; }
+    /* the stop dots run along the bottom of the map */
+    #scrubber { top: auto; bottom: 8px; left: calc(46vw + 16px); right: 0; }
+    #scrubber button { width: min(19px, calc((54vw - 60px) / 19)); }
+    .callout-label.note { max-width: 34vw; }
+    .callout-label.why { max-width: min(46vw, 26rem); }
+    .callout-label.stats { width: min(17em, 44vw); }
+    #tour .card { width: min(400px, 60vw); font-size: .85rem; }
+    #tour .card.welcome { width: min(600px, calc(100vw - 24px)); }
+    #tour .card.welcome h3 { font-size: 1.3rem; }
+    #tour .card p { margin-bottom: .5rem; }
+    #tour .row { margin-top: .5rem; }
+    .scroll-tip.nav-arrow { display: none; }   /* no room under the menu button; the button glows instead */
+  }
+
+  /* the beacon on the last stop: soft rings pulse out from the menu button, then from the Orting Study tab */
+  #beacon { position: fixed; z-index: 1200; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+  #beacon.on { opacity: 1; }
+  #beacon i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%;
+    border: 2px solid #86c1d1; box-shadow: 0 0 14px rgba(134, 193, 209, .55); animation: beaconPing 2s ease-out infinite; }
+  #beacon i:nth-child(2) { animation-delay: 1s; }
+  #beacon b { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(242, 249, 251, .85), 0 0 18px rgba(134, 193, 209, .7); animation: beaconGlow 2s ease-in-out infinite; }
+  #beacon.wide i, #beacon.wide b { left: -70px; width: 140px; border-radius: 999px; }
+  @keyframes beaconPing { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+  @keyframes beaconGlow { 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { #beacon i { animation: none; opacity: 0; } }
+
+  /* ---- turn-sideways screen: only on a phone held upright, until Skip is pressed ---- */
+  #rotate { display: none; position: fixed; inset: 0; z-index: 5000; background: #081b2c; color: #d6e6ec;
+    align-items: center; justify-content: center; text-align: center; padding: 1.5rem;
+    font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+  #rotate > div { max-width: 24rem; }
+  #rotate svg.phone { width: 120px; height: 120px; margin-bottom: .4rem; }
+  #rotate svg .ph { transform-origin: 60px 60px; animation: tilt 2.8s ease-in-out infinite; }
+  @keyframes tilt { 0%, 25% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
+  #rotate .rh { font-family: Lora, Georgia, serif; color: #f2f9fb; font-size: 1.6rem; margin: 0 0 .7rem; }
+  #rotate p { margin: 0; color: #c9dde5; font-size: 1.02rem; line-height: 1.55; }
+  #rotate svg.skip-arrow { display: block; width: 70px; height: 64px; margin: .6rem auto .1rem; overflow: visible; }
+  #rotate svg.skip-arrow path { fill: none; stroke: #86c1d1; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px rgba(134, 193, 209, .6)); }
+  #rotate svg.skip-arrow { animation: skipbob 1.8s ease-in-out infinite; }
+  @keyframes skipbob { 50% { transform: translateY(5px); } }
+  #rotate-skip { border-radius: 999px; padding: .6em 2.2em; font: 600 1rem Inter, "Segoe UI", system-ui, sans-serif; cursor: pointer;
+    background: #86c1d1; color: #081b2c; border: 1px solid #86c1d1; box-shadow: 0 0 18px rgba(134, 193, 209, .45); }
+  @media (orientation: portrait) {
+    html.ask-turn #rotate { display: flex; }
+    html.ask-turn body { overflow: hidden; } }
+  @media (prefers-reduced-motion: reduce) { #rotate svg .ph, #rotate svg.skip-arrow { animation: none; } }
+
+/* ---- dot strip magnifier (hold and slide, like the Mac dock) ---- */
+#scrubber { touch-action: none; -webkit-user-select: none; user-select: none; padding-top: 8px; padding-bottom: 8px; }
+#scrubber .tick { transform: scale(var(--mag, 1)); transform-origin: 50% 50%;
+  transition: transform .18s cubic-bezier(.2, .8, .3, 1); }
+#scrubber.mag .tick { transition-duration: .07s; }
+#scrubber.mag::before { opacity: .5; }
+#scrubber button.pick .tick::after { background: #f2f9fb; border-color: #86c1d1; box-shadow: 0 0 10px rgba(134, 193, 209, .8); }
+#scrub-bubble { position: fixed; z-index: 1200; pointer-events: none; white-space: nowrap; max-width: 80vw;
+  overflow: hidden; text-overflow: ellipsis; padding: .35rem .7rem; border-radius: 999px; background: rgba(8, 27, 44, .94);
+  border: 1px solid rgba(134, 193, 209, .55); color: #f2f9fb; font-size: .85rem; box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  opacity: 0; transform: scale(.85); transition: opacity .15s, transform .15s; }
+#scrub-bubble.on { opacity: 1; transform: none; }
+#scrub-bubble b { color: #86c1d1; margin-right: .45em; }
+@media (orientation: landscape) {
+  #scrubber .tick { transform-origin: 50% 50%; }
+}
+
+/* menu open: the compass, scale bar, dot strip and map pop-ups step out of the way, and come back when it closes */
+#hud, #scrubber, #callouts { transition: opacity .25s ease, visibility .25s; }
+body.menu-open #hud, body.menu-open #scrubber, body.menu-open #scrub-bubble, body.menu-open #callouts { opacity: 0 !important; visibility: hidden; pointer-events: none; }
+
+/* the fingertip in the dot strip demo (tour step "Jump to any stop") */
+#scrub-finger { position: fixed; z-index: 2100; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+#scrub-finger.on.down, #scrub-finger.on.slide { opacity: 1; }
+#scrub-finger.on.lift { opacity: 0; transition-duration: .5s; }
+#scrub-finger i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 249, 251, .55) 0 40%, rgba(242, 249, 251, .18) 62%, rgba(242, 249, 251, 0) 72%);
+  border: 1.5px solid rgba(242, 249, 251, .7); box-shadow: 0 0 14px rgba(134, 193, 209, .6);
+  transform: scale(1.35); transition: transform .35s cubic-bezier(.2, .8, .3, 1); }
+#scrub-finger.down i, #scrub-finger.slide i { transform: scale(1); }
+#scrub-finger.lift i { transform: scale(1.6); }
+
+/* while the tour is open the strip is only a demonstration: no taps on it */
+body.tour-open #scrubber, body.tour-open #scrubber button { pointer-events: none !important; }
+
+/* the fingertip in the "Swipe to move" demo */
+#swipe-finger { position: fixed; z-index: 2100; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+#swipe-finger.on.down, #swipe-finger.on.slide { opacity: 1; }
+#swipe-finger.on.lift { opacity: 0; transition-duration: .3s; }
+#swipe-finger i { position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 249, 251, .55) 0 40%, rgba(242, 249, 251, .18) 62%, rgba(242, 249, 251, 0) 72%);
+  border: 1.5px solid rgba(242, 249, 251, .7); box-shadow: 0 0 14px rgba(134, 193, 209, .6);
+  transform: scale(1.35); transition: transform .25s cubic-bezier(.2, .8, .3, 1); }
+#swipe-finger.down i, #swipe-finger.slide i { transform: scale(1); }
+#swipe-finger.lift i { transform: scale(1.5); }
+/* the fading trail the fingertip leaves behind */
+#swipe-finger s { position: absolute; left: 0; top: 0; width: 14px; margin-left: -7px; border-radius: 5px; }
+#swipe-finger.up s { background: linear-gradient(to bottom, rgba(134, 193, 209, .8), rgba(134, 193, 209, 0)); }
+#swipe-finger.dn s { background: linear-gradient(to top, rgba(134, 193, 209, .8), rgba(134, 193, 209, 0)); }
+
+/* phone: map layers don't hold their own GPU layer while hidden (saves memory on iPhones) */
+#cr-map .layer, #cr-map img.skirt { will-change: auto !important; }
+
+/* "Don't show me this again" row: tighter on a phone, and the welcome card uses the full width sideways so it fits */
+#tour .never-row { margin-top: .5rem !important; padding-top: .45rem !important; }
+#tour .card.welcome { max-height: calc(100dvh - 16px); overflow-y: auto; }
+@media (orientation: landscape) {
+  #tour .card.welcome { width: calc(100vw - 32px); padding: .9rem 1.3rem .7rem; }
+  #tour .card.welcome .kick { margin-bottom: 0; }
+  #tour .card.welcome h3 { margin-bottom: .35rem; }
+}
+
+/* a card squeezed under a big pop-up box glides to its new height */
+.cr-section .trigger .narrative { transition: max-height .4s ease; }
+/* hide / show pop-ups button (subtle, like the ? button), and the hidden state */
+#pop-toggle { position: fixed; z-index: 1150; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(8, 27, 44, .55); color: #d6e6ec; border: 1px solid rgba(134, 193, 209, .45); padding: 0;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: .85;
+  transition: opacity .3s ease, background .2s, transform .15s; -webkit-tap-highlight-color: transparent; }
+#pop-toggle svg { width: 17px; height: 17px; }
+#pop-toggle .slash { opacity: 0; transition: opacity .2s; }
+body.hide-pops #pop-toggle { background: #e0483e; border-color: #ff7a6e; color: #fff; box-shadow: 0 0 0 3px rgba(224, 72, 62, .3); }
+body.hide-pops #pop-toggle .slash, #pop-toggle.demo-press .slash { opacity: 1; }
+#pop-toggle.demo-press { transform: scale(.9); }
+#pop-toggle.none { opacity: 0; pointer-events: none; }
+body.tour-open #pop-toggle, body.menu-open #pop-toggle { opacity: 0; pointer-events: none; }
+body.tour-open.tour-eye #pop-toggle { opacity: 1; }
+#eye-tap { position: fixed; z-index: 2100; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+#eye-tap.on { opacity: 1; }
+#eye-tap i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 249, 251, .5) 0 40%, rgba(242, 249, 251, .15) 62%, rgba(242, 249, 251, 0) 72%);
+  border: 1.5px solid rgba(242, 249, 251, .7); box-shadow: 0 0 14px rgba(134, 193, 209, .6); transform: scale(1.3); transition: transform .2s; }
+#eye-tap.press i { transform: scale(.85); }
+#eye-tap u { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #86c1d1; opacity: 0; }
+#eye-tap.press u { animation: tpRipple .7s ease-out; }
+body.hide-pops #callouts { opacity: 0 !important; visibility: hidden; transition: opacity .3s ease, visibility .3s; }
+
+/* "Don't show me this again" under Skip on the turn-sideways screen: small and quiet */
+#rotate-never { display: block; margin: 1.1rem auto 0; background: none; border: none; color: #7f9dab; font: .85rem Inter, "Segoe UI", system-ui, sans-serif;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: .3rem .6rem; }
+/* the last two cards: the phone's own swipe cue already says there's more, so the desktop "Scroll This Box" pill stays hidden */
+.more-hint { display: none !important; }
+/* the welcome and mission cards always sit in the middle of the screen, even mid-turn (iPhones report the new size late) */
+#tour .card.welcome { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); transition: opacity .3s ease; }
+/* cards come in quicker on a phone: the desktop waits .7s for the map to move first, which felt slow here */
+.cr-section .narrative-col .trigger.is-active .narrative {
+  transition: opacity .45s ease .2s, transform .55s cubic-bezier(.22,.61,.36,1) .2s, visibility 0s linear 0s, max-height .4s ease !important; }
+.cr-section .narrative-col .trigger .narrative { transition: opacity .3s ease, transform .3s ease, visibility 0s linear .35s, max-height .4s ease; }

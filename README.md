@@ -15,27 +15,31 @@ The site is an interactive and scrollable story map built with [Quarto](https://
 
 | Stop | What you see |
 |---|---|
-| **Reading the REM** | An animated cross-section showing what "height above the river" means |
-| **Orting** | A town between the Puyallup and the braided Carbon, on ground laid down by a 500-year-old Mount Rainier mudflow |
-| **Rivers that keep moving** | 2011 vs. 2020 LiDAR, with a diagram of how banks erode and gravel bars build |
-| **How much is 1.1 million m³?** | The sediment the rivers moved in nine years, piled on a football field: taller than the Space Needle |
-| **The middle valley** | Oxbow scars left behind as the river cut off its own bends, then a 1 m close-up and a diagram of how LiDAR sees through trees |
-| **A river that changed direction** | An animation of the White River's old route north to Seattle and its 1906 switch south into the Puyallup |
-| **Sumner** | The White River confluence |
-| **Pacific** | The flattest, brightest ground on the map, almost all within 1–2 m of the river |
-| **Fife** | The river ruler-straight between levees built from 1914 to 1924, with its old paths still visible beside it |
-| **Commencement Bay** | The delta, the Port of Tacoma built on the old tideflats, and the delta front dropping from 6 m to 130 m deep |
-| **What the data told us** | The key findings, and where the real danger is: ground below the river and the USGS lahar hazard zone |
+| **Height Above The River** and **Reading The REM** | What the map shows, with an animated cross-section of "height above the river" |
+| **Between Two Rivers** | Orting, between the Puyallup River and the braided Carbon River, on ground laid down by a Mount Rainier mudflow |
+| **Rivers That Keep Moving** and **How Banks Move** | 2011 vs. 2020 LiDAR, with a diagram of how banks erode and gravel bars build |
+| **How Much Is 1.1 Million m³?** | The sediment the rivers moved in nine years, piled on a football field: taller than the Space Needle |
+| **Scars Of Old Channels** and **Seeing Through The Trees** | Oxbow scars left behind as the river cut off its own bends, then a 1m close-up and a diagram of how LiDAR sees through trees |
+| **A River That Changed Direction** | An animation of the White River's old route north to Seattle and its 1906 switch south into the Puyallup River |
+| **Where The White River Joins** and **How Much Water Is 97m³ A Second?** | The confluence at Sumner, and the combined flow measured in Olympic pools |
+| **A Valley Level With Its River** | Pacific: the flattest, brightest ground on the map, almost all within 1–2m of the river |
+| **A River In A Straight Line** | Fife: the river ruler-straight between levees built from 1914 to 1924, with its old paths still visible beside it |
+| **Where The Sediment Goes** | The delta, the Port of Tacoma built on the old tideflats, and the delta front dropping from 6m to 130m deep |
+| **What The Data Told Us** and **Where's The Danger?** | The key findings, and where the real danger is: ground below the river and the USGS lahar hazard zone |
+| **Living On The River's Ground** and **How It Was Made** | A close-up fly-by video over the whole valley on a loop from Orting to the bay and back, with a short recap of how the maps were made |
+
+On a computer, pop-ups can be hidden with the eye button (it turns red while they're hidden), the last two cards turn to a second page with one scroll, and hovering over the menu tabs magnifies them.
 
 ### On a phone
 
 Phones open their own version of the story automatically. It tells the same story with the same map, built for a small screen:
 
-- **Landscape first.** Turned sideways, the card sits on the left and the map fills the right. Held upright, a short prompt suggests turning the phone, with a Skip button for anyone who prefers portrait (it only asks once). Portrait works too, with the card along the bottom.
+- **Landscape first.** Turned sideways, the card sits on the left and the map fills the right. Held upright, a short prompt suggests turning the phone, with Skip and "Don't show me this again" buttons. Portrait works too, with the card along the bottom.
 - **Swipe** up or down to move between stops, or tap a dot in the stop strip to jump. Holding a finger on the strip and sliding magnifies the dots under it and names each stop, and letting go jumps there.
 - Each stop has its own map view and label placement for the phone, and cards with more to read show a small animated swipe gesture.
-- The welcome card and guided tour open on every visit, right after the turn-sideways prompt.
-- The last stop ends with a slow drone-style flight over the LiDAR map. A pulsing beacon then points to the menu button and the Orting Study tab, and the ends of the Orting Study and Methods pages point on to the next page the same way (nav-beacon.js).
+- The welcome card and guided tour open on every visit (unless "Don't show me this again" is pressed), right after the turn-sideways prompt.
+- Map layers load only near the stops that use them, which keeps phone memory low.
+- The last two stops play the same fly-by video, cut for a phone held sideways or upright. A pulsing beacon then points to the menu button and the Orting Study tab, and the ends of the Orting Study and Methods pages point on to the next page the same way (nav-beacon.js).
 - A **Full version** link on the welcome card and the last card opens the desktop story instead. Tablets and computers always get the full version.
 
 The site also has a **Methods** page that walks through how the maps were made in plain language, with diagrams and worked examples, and a **Sources** page listing every dataset and history source.
@@ -60,12 +64,14 @@ The work runs as a series of Quarto notebooks, in Python and R:
 | `06_change.qmd` | Compares 2011 and 2020 terrain, removes a 0.19 m survey offset measured on stable ground, ignores change under 0.23 m and totals erosion and deposition |
 | `07_valley_rem.qmd` | Scales the REM up to the whole lower valley (24 × 28 km, 3 m cells), adds Commencement Bay bathymetry and renders the map |
 | `08_orting_maps.qmd` | Builds the story's layers: the change overlay, the delta fan, the Port of Tacoma, Orting and Pacific city limits, the findings layers (ground below the river, delta front, USGS lahar zone) and a 1 m close-up of the oxbow scars |
+| `09_flyby.qmd` | Draws the valley map at full 3 m detail, flies a camera along a loop over it and renders the fly-by videos (and backup map tiles) for the last two stops |
 | `index.qmd` | The scrolling story itself (the site's home page) |
-| `phone.qmd` | The phone version of the story: the same stops, laid out for a phone screen |
+| `phone.qmd` | The phone version of the story: the same stops, laid out for a phone screen (built by `phone_build/`, don't edit it by hand) |
+| `phone_build/` | `make_phone.py` builds `phone.qmd` from `index.qmd`, adding the phone layout (`phone.css`) and phone behavior (`phone.js`: camera views, pop-up spots, the fly-by video) |
 | `orting.qmd` | The Orting Study page |
 | `methods.qmd`, `sources.qmd` | The Methods and Sources pages |
 
-**Tools:** Python (geopandas, rasterio, PDAL, SciPy, matplotlib, Pillow) · R (lidR, terra, sf, tmap) · Quarto + Closeread
+**Tools:** Python (geopandas, rasterio, PDAL, SciPy, matplotlib, Pillow) · R (lidR, terra, sf, tmap) · ffmpeg (fly-by video) · Quarto + Closeread
 
 ## Data sources
 
@@ -95,13 +101,18 @@ The raw and processed rasters total several gigabytes, so they aren't stored in 
 quarto render
 ```
 
-This builds the site into `docs/`, which GitHub Pages serves. To rebuild the figures, run notebooks 1–8 in order first.
+This builds the site into `docs/`, which GitHub Pages serves. To rebuild the figures, run notebooks 1–9 in order first. Notebook 9 needs ffmpeg (`pip install imageio-ffmpeg` is enough).
 
-`phone.qmd` is generated from `index.qmd`, so any change to the story's text or stops needs to be copied into the phone version too.
+`phone.qmd` is generated from `index.qmd`, so after any change to the story, rebuild it before rendering:
+
+```bash
+python phone_build/make_phone.py index.qmd phone.qmd
+```
 
 ## Project documents
 
-- [Final project proposal (PDF)](Project%20Proposal/Machtolff_Jordan_Final_Project_Proposal.pdf)
+- [Technical Reference Sheet (PDF)](files/reference_sheet.pdf): every step from raw laser points to the live site, plus a Technical Deep Dive
+- [Technical Definitions (PDF)](files/technical_definitions.pdf): every technical term used in the project
 
 ---
 

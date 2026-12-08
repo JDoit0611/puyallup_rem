@@ -175,6 +175,22 @@ Most of the colored layers in The Story are calculated, not drawn by hand:
 
 The Story is a [Quarto](https://quarto.org) web page using the [Closeread](https://closeread.dev) extension. Each card is tied to a camera position on the big valley map. When a card scrolls into view, the map pans and zooms to it. A small script adds the rest: one stop per scroll, the timed pop-ups and their pointer lines, the layers that fade in, the slide scrubber, and the welcome tour.
 
+### The Fly-By
+
+- The last two stops fly low over the valley on a loop drawn over the map: up the Puyallup River from below Orting to Sumner, out to the bay and back, north to Pacific, round the White River bend and back to Orting, about 94km in all.
+- The map was redrawn at full detail, one pixel for every 3m square (8,000 × 9,333 pixels). Moving an image that big in a browser stutters, so the flight is a **pre-rendered video** instead.
+- The loop's corners were rounded off and a camera was walked along it at an even speed, averaged over 2.5km of track so it glides instead of turning sharply. Each of the 9,258 frames was cut straight from the big map and joined into a video with **ffmpeg**.
+- The loop lasts 309 seconds and plays at 1.5x speed. Computers get a 1080p WebM video, and phones get smaller MP4s cut for sideways or upright screens. If a video can't play, the map flies live instead, loading 64 sharp map tiles only as they come into view.
+
+### The Phone Version
+
+Phones open their own copy of the story automatically. It's built from the same page by a script, so the text and stops match, but each stop has its own camera view and pop-up positions for a small screen, sideways or upright. Map layers load only near the stops that use them, which keeps phone memory low.
+
+### Keeping It Smooth
+
+- Map layers that aren't showing are switched off, so the browser isn't redrawing images nobody can see, and images are decoded in the background before they're needed.
+- Pop-ups check where the card, the other pop-ups and the buttons are, and move to a free area so they never overlap.
+
 ## 10. The Orting Study Extras
 
 ### The Below The River Graph
@@ -216,6 +232,7 @@ Stop 12 of The Story compares the rivers' flow to an Olympic pool.
 | Water surface and REM | Python | rasterio, SciPy |
 | Areas, cross-sections, change | R | terra, sf, tmap |
 | Valley map and story layers | Python | rasterio, matplotlib, Pillow |
+| Fly-by video | Python | Pillow, ffmpeg |
 | Website and story | Quarto | Closeread, a little JavaScript |
 
 ## Limitations

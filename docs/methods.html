@@ -138,7 +138,12 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#scale-up-to-the-whole-valley" id="toc-scale-up-to-the-whole-valley" class="nav-link" data-scroll-target="#scale-up-to-the-whole-valley">6. Scale Up To The Whole Valley</a></li>
   <li><a href="#design-the-map" id="toc-design-the-map" class="nav-link" data-scroll-target="#design-the-map">7. Design The Map</a></li>
   <li><a href="#build-the-story-layers" id="toc-build-the-story-layers" class="nav-link" data-scroll-target="#build-the-story-layers">8. Build The Story Layers</a></li>
-  <li><a href="#build-the-story" id="toc-build-the-story" class="nav-link" data-scroll-target="#build-the-story">9. Build The Story</a></li>
+  <li><a href="#build-the-story" id="toc-build-the-story" class="nav-link" data-scroll-target="#build-the-story">9. Build The Story</a>
+  <ul class="collapse">
+  <li><a href="#the-fly-by" id="toc-the-fly-by" class="nav-link" data-scroll-target="#the-fly-by">The Fly-By</a></li>
+  <li><a href="#the-phone-version" id="toc-the-phone-version" class="nav-link" data-scroll-target="#the-phone-version">The Phone Version</a></li>
+  <li><a href="#keeping-it-smooth" id="toc-keeping-it-smooth" class="nav-link" data-scroll-target="#keeping-it-smooth">Keeping It Smooth</a></li>
+  </ul></li>
   <li><a href="#the-orting-study-extras" id="toc-the-orting-study-extras" class="nav-link" data-scroll-target="#the-orting-study-extras">10. The Orting Study Extras</a>
   <ul class="collapse">
   <li><a href="#the-below-the-river-graph" id="toc-the-below-the-river-graph" class="nav-link" data-scroll-target="#the-below-the-river-graph">The Below The River Graph</a></li>
@@ -398,6 +403,26 @@ Where 2020 is lower than 2011 the bank wore away (red). Where it is higher, new 
 <section id="build-the-story" class="level2">
 <h2 class="anchored" data-anchor-id="build-the-story">9. Build The Story</h2>
 <p>The Story is a <a href="https://quarto.org">Quarto</a> web page using the <a href="https://closeread.dev">Closeread</a> extension. Each card is tied to a camera position on the big valley map. When a card scrolls into view, the map pans and zooms to it. A small script adds the rest: one stop per scroll, the timed pop-ups and their pointer lines, the layers that fade in, the slide scrubber, and the welcome tour.</p>
+<section id="the-fly-by" class="level3">
+<h3 class="anchored" data-anchor-id="the-fly-by">The Fly-By</h3>
+<ul>
+<li>The last two stops fly low over the valley on a loop drawn over the map: up the Puyallup River from below Orting to Sumner, out to the bay and back, north to Pacific, round the White River bend and back to Orting, about 94km in all.</li>
+<li>The map was redrawn at full detail, one pixel for every 3m square (8,000 × 9,333 pixels). Moving an image that big in a browser stutters, so the flight is a <strong>pre-rendered video</strong> instead.</li>
+<li>The loop’s corners were rounded off and a camera was walked along it at an even speed, averaged over 2.5km of track so it glides instead of turning sharply. Each of the 9,258 frames was cut straight from the big map and joined into a video with <strong>ffmpeg</strong>.</li>
+<li>The loop lasts 309 seconds and plays at 1.5x speed. Computers get a 1080p WebM video, and phones get smaller MP4s cut for sideways or upright screens. If a video can’t play, the map flies live instead, loading 64 sharp map tiles only as they come into view.</li>
+</ul>
+</section>
+<section id="the-phone-version" class="level3">
+<h3 class="anchored" data-anchor-id="the-phone-version">The Phone Version</h3>
+<p>Phones open their own copy of the story automatically. It’s built from the same page by a script, so the text and stops match, but each stop has its own camera view and pop-up positions for a small screen, sideways or upright. Map layers load only near the stops that use them, which keeps phone memory low.</p>
+</section>
+<section id="keeping-it-smooth" class="level3">
+<h3 class="anchored" data-anchor-id="keeping-it-smooth">Keeping It Smooth</h3>
+<ul>
+<li>Map layers that aren’t showing are switched off, so the browser isn’t redrawing images nobody can see, and images are decoded in the background before they’re needed.</li>
+<li>Pop-ups check where the card, the other pop-ups and the buttons are, and move to a free area so they never overlap.</li>
+</ul>
+</section>
 </section>
 <section id="the-orting-study-extras" class="level2">
 <h2 class="anchored" data-anchor-id="the-orting-study-extras">10. The Orting Study Extras</h2>
@@ -475,6 +500,11 @@ Where 2020 is lower than 2011 the bank wore away (red). Where it is higher, new 
 <td>rasterio, matplotlib, Pillow</td>
 </tr>
 <tr class="even">
+<td>Fly-by video</td>
+<td>Python</td>
+<td>Pillow, ffmpeg</td>
+</tr>
+<tr class="odd">
 <td>Website and story</td>
 <td>Quarto</td>
 <td>Closeread, a little JavaScript</td>

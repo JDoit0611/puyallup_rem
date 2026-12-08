@@ -1,0 +1,270 @@
+---
+title: "Fly-by video for the last two stops"
+jupyter: python3
+---
+
+This notebook makes the fly-by that plays behind the story's last two stops (Living On The River's Ground and How It Was Made). It needs the 3m valley rasters from `07_valley_rem.qmd` and the terrain skirt from chunk 4 of `08_orting_maps.qmd`.
+
+It writes to `figures/flyby/`:
+
+- `flyby_1080.webm`: the 1920 × 1080 video desktops play (VP9)
+- `flyby_720.mp4`: 1280 × 720, for browsers without WebM and for phones held sideways
+- `flyby_portrait.mp4`: 720 × 1280, for phones held upright
+- `flyby_poster.jpg`: the first frame, shown while the video loads
+- `t_0_0.webp` to `t_7_7.webp`: the sharp map in 64 tiles, used only if the video can't play
+
+The big in-between images and the full-quality 1080 MP4 go to `data/processed/flyby/`, which stays off GitHub.
+
+Run the chunks in order. Chunk 5 renders about 9,300 frames per video, so it takes a while (roughly 20 to 40 minutes per video on a laptop). The story plays the video at 1.5x speed (set in `index.qmd`), so the 309 second loop plays in about 3.4 minutes.
+
+**Needs:** numpy, rasterio, scipy, matplotlib, pyproj, Pillow, and ffmpeg. If ffmpeg isn't installed, `pip install imageio-ffmpeg` gives you a copy that this notebook finds on its own.
+
+## 1. The sharp valley map (3m, no labels)
+
+Same look as the story map in `07_valley_rem.qmd`, but drawn one pixel per 3m cell (8000 × 9333) so the fly-by can zoom in close. The river seeds for the valley floor come from the REM itself (ground within 0.35m of the water surface, in big connected pieces) instead of the river lines file.
+
+```{python}
+import gc, os, numpy as np, rasterio
+from matplotlib.colors import LinearSegmentedColormap, to_rgb
+from scipy import ndimage
+from PIL import Image
+Image.MAX_IMAGE_PIXELS = None
+
+D = "data/processed/"
+OUT = "data/processed/flyby/"
+os.makedirs(OUT, exist_ok=True)
+os.makedirs("figures/flyby", exist_ok=True)
+CELL = 3
+
+def rb(p):
+    with rasterio.open(D + p) as s:
+        return s.read(1).astype("float32"), s.transform
+
+rem_map, tf = rb("rem_valley_3m.tif")
+dem_map, _ = rb("valley_dem_3m_filled.tif")
+H, W = rem_map.shape
+
+# river seeds: the water surface itself (REM near 0) in big connected pieces
+wet = np.abs(rem_map) < 0.35
+lab, n = ndimage.label(wet); sz = np.bincount(lab.ravel()); sz[0] = 0
+river_px = np.isin(lab, np.nonzero(sz > 4000)[0]); del lab, wet
+
+# valley floor = low ground connected to a river
+low = rem_map < 15
+labels, n = ndimage.label(low); keep = np.unique(labels[river_px & low])
+valley = np.isin(labels, keep[keep > 0]); del labels, low, river_px
+print("valley floor %.1f%% of the map" % (valley.mean() * 100))
+
+# Commencement Bay = the biggest connected piece of seafloor
+seafloor, _ = rb("valley_seafloor_3m.tif")
+sl, _ = ndimage.label(~np.isnan(seafloor)); sz = np.bincount(sl.ravel()); sz[0] = 0
+sea = sl == sz.argmax(); del sl
+
+# colors: pale glowing teal at river level to deep navy on high ground (log scale, 0-10 m)
+stops = ["#f7fcfd", "#d3ecf2", "#86c1d1", "#2e7594", "#123d5d", "#081b2c"]
+deep = LinearSegmentedColormap.from_list("deep", stops)
+RMAX, K = 10.0, 0.8
+val = np.where(valley, np.clip(rem_map, 0, RMAX), RMAX).astype("float32")
+t = (np.log1p(val / K) / np.log1p(RMAX / K)).astype("float32"); del val
+lut = deep(np.linspace(0, 1, 1024))[:, :3].astype("float32")
+rgb = lut[(t * 1023).astype("uint16")]
+sea_cmap = LinearSegmentedColormap.from_list("sea", ["#8cc4d3", "#3f86a2", "#1a4d6a", "#0b2236"])
+d = (np.clip(-seafloor[sea], 0, 150) / 150) ** 0.6; rgb[sea] = sea_cmap(d)[:, :3]; del d
+
+# relief: two hillshades (4x vertical exaggeration), lighter on the valley floor
+relief = np.where(sea, seafloor, dem_map); VEX = 4.0
+def hillshade(z, azdeg, altdeg):
+    gy, gx = np.gradient(z * np.float32(VEX), np.float32(-CELL), np.float32(CELL))
+    az, alt = np.radians(90 - azdeg), np.radians(altdeg)
+    lx, ly, lz = np.cos(az) * np.cos(alt), np.sin(az) * np.cos(alt), np.sin(alt)
+    hs = (-gx * lx - gy * ly + lz) / np.sqrt(gx * gx + gy * gy + 1); del gx, gy
+    lo, hi = np.nanpercentile(hs, [0.1, 99.9])
+    return np.clip((hs - lo) / (hi - lo), 0, 1).astype("float32")
+hs = 0.75 * hillshade(relief, 315, 35) + 0.25 * hillshade(relief, 225, 50)
+edge = ndimage.gaussian_filter(valley.astype("float32"), sigma=15)
+strength = 0.70 - 0.30 * edge; strength[sea] = 0.75
+shade = 1 - strength * (1 - hs); rgb *= shade[..., None]
+LIFT = 0.16
+sun = np.clip(hs - 0.55, 0, None) * (LIFT * (1 - 0.6 * edge))
+sun[sea] = np.clip(hs[sea] - 0.55, 0, None) * LIFT * 1.5
+for i, c in enumerate(to_rgb(stops[2])): rgb[..., i] += sun * c
+del hs, edge, strength, shade, sun, relief
+
+# soft glow over the low valley floor
+glow = ndimage.gaussian_filter((1 - t) * (valley & ~sea), sigma=20); del t
+gcol = np.array(to_rgb(stops[1]), dtype="float32")
+for i in range(3): rgb[..., i] = 1 - (1 - rgb[..., i]) * (1 - 0.30 * glow * gcol[i])
+del glow; np.clip(rgb, 0, 1, out=rgb)
+
+img = (rgb * 255).round().astype("uint8"); del rgb; gc.collect()
+Image.fromarray(img).save(OUT + "full_nolabels.png")
+print(img.shape)
+del img, rem_map, dem_map, seafloor, valley, sea; gc.collect()
+```
+
+## 2. Blend the edges into the terrain, and cut the 64 backup tiles
+
+The same edge fade as the story map (chunk 5 of `08_orting_maps.qmd`), so the map melts into the real terrain around it. The tiles are only used if a browser can't play the video.
+
+```{python}
+story = Image.open(OUT + "full_nolabels.png").convert("RGB")
+skirt = Image.open("figures/story_skirt.jpg").convert("RGB")
+W, H = story.size
+# the skirt is 10 m per pixel, starting 26 km west and 8 km north of the map's corner
+under = skirt.crop(((541000 - 515000) // 10, (5246000 - 5238000) // 10,
+                    (565000 - 515000) // 10, (5246000 - 5210000) // 10)).resize((W, H), Image.BICUBIC)
+fx = np.interp(np.minimum(np.arange(W), W - 1 - np.arange(W)) / W, [0, .015, .03, .05], [0, .35, .75, 1])
+fy = np.interp(np.minimum(np.arange(H), H - 1 - np.arange(H)) / H, [0, .012, .025, .04], [0, .35, .75, 1])
+yy, xx = np.arange(H) / H, np.arange(W) / W
+top = yy < .5
+fy[top] = np.interp(yy[top], [0, .02, .045, .075], [0, .25, .7, 1])          # longer fade across the top
+east = np.where(xx > .5, np.interp(1 - xx, [0, .03, .065, .11], [0, .25, .7, 1]), 1)
+r = np.clip((.32 - yy) / .12, 0, 1)[:, None]                                  # and down the east edge near the top
+fx2 = fx[None, :] * (1 - r) + np.minimum(fx, east)[None, :] * r
+w = (fy[:, None] * fx2)[..., None].astype("float32")
+out = (np.asarray(story, dtype="float32") * w + np.asarray(under, dtype="float32") * (1 - w)).round().astype("uint8")
+im = Image.fromarray(out); del out, w, story, under
+im.save(OUT + "full_edge.png")
+
+NX, NY = 8, 8; tw, th = W / NX, H / NY; tot = 0
+for j in range(NY):
+    for i in range(NX):
+        box = (round(i * tw), round(j * th), round((i + 1) * tw), round((j + 1) * th))
+        p = f"figures/flyby/t_{j}_{i}.webp"
+        im.crop(box).save(p, quality=84, method=5); tot += os.path.getsize(p)
+print(W, H, "tiles total %.1f MB" % (tot / 1e6))
+del im; gc.collect()
+```
+
+## 3. Add the town and river labels
+
+The same names, fonts and halo as the story map, drawn at full size. Lora is the serif font the site uses; if it isn't installed, Georgia or DejaVu Serif stands in.
+
+```{python}
+import logging, matplotlib
+import matplotlib.pyplot as plt, matplotlib.patheffects as pe
+from pyproj import Transformer
+logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
+
+img = np.asarray(Image.open(OUT + "full_edge.png"))
+BG, TEXT = "#081b2c", "#e8f3f6"
+SERIF = ["Lora", "Georgia", "DejaVu Serif"]; SANS = ["Inter", "Segoe UI", "DejaVu Sans"]
+to_utm = Transformer.from_crs(4326, 26910, always_xy=True)
+halo = [pe.withStroke(linewidth=3, foreground=BG, alpha=0.6)]
+towns = {"Tacoma": (-122.448, 47.243), "Fife": (-122.357, 47.236), "Puyallup": (-122.300, 47.188),
+         "Sumner": (-122.234, 47.205), "Pacific": (-122.272, 47.265), "Orting": (-122.204, 47.098)}
+river_names = {"Puyallup River": (-122.375, 47.222, -27), "White River": (-122.217, 47.240, 72),
+               "Carbon River": (-122.172, 47.108, 22)}
+ext = (541000, 565000, 5210000, 5238000)
+
+fig = plt.figure(figsize=(12, 14), facecolor=BG); ax = fig.add_axes([0, 0, 1, 1])
+ax.imshow(img, extent=ext, interpolation="none")
+ax.set_xlim(ext[0], ext[1]); ax.set_ylim(ext[2], ext[3]); ax.axis("off")
+for name, (lon, lat) in towns.items():
+    x, y = to_utm.transform(lon, lat)
+    ax.text(x, y, name.upper(), color=TEXT, fontsize=10, fontfamily=SANS, ha="center", va="center", path_effects=halo)
+for name, (lon, lat, a) in river_names.items():
+    x, y = to_utm.transform(lon, lat)
+    ax.text(x, y, name, color=TEXT, fontsize=11, fontfamily=SERIF, style="italic", rotation=a,
+            ha="center", va="center", path_effects=halo)
+x, y = to_utm.transform(-122.433, 47.279)
+ax.text(x, y, "Commencement\nBay", color=TEXT, fontsize=12, fontfamily=SERIF, style="italic",
+        ha="center", va="center", path_effects=halo)
+fig.savefig(OUT + "full_edge_labels.png", dpi=8000 / 12, facecolor=BG)   # 8000 x 9333, one pixel per 3 m cell
+plt.close(fig); del img; gc.collect()
+```
+
+## 4. The route and the camera
+
+The route is the loop drawn over the map: from below Orting up the Puyallup River to Sumner, on to the bay and back, then north to Pacific, round the White River bend and back down to Orting. Points are fractions of the map (across, down).
+
+The corners are rounded off (Chaikin smoothing), the loop is walked at an even 305m of ground a second, and the camera is averaged over 2.5km of track so it glides instead of turning sharply.
+
+```{python}
+ZOOM, SPEED, FPS = 4.8, 305.0, 30       # zoom = map height in frame heights; speed = metres of ground a second
+path = [[.87, .853], [.832, .822], [.792, .785], [.759, .737], [.739, .652], [.729, .555], [.723, .47], [.7, .408],
+        [.653, .371], [.574, .363], [.502, .329], [.396, .249], [.277, .181], [.165, .108], [.073, .051], [.036, .027],
+        [.092, .079], [.185, .159], [.31, .232], [.429, .306], [.528, .351], [.634, .374],
+        [.667, .34], [.686, .238], [.693, .142], [.726, .062], [.792, .04], [.858, .045], [.924, .074], [.97, .108],
+        [.993, .142], [.937, .085], [.858, .042], [.785, .048], [.752, .102], [.719, .215], [.706, .317], [.716, .408],
+        [.726, .51], [.746, .612], [.772, .708], [.792, .771]]
+pts = np.array(path) * [24000, 28000]               # metres from the map's top-left corner
+for _ in range(4):                                  # Chaikin smoothing, 4 passes
+    nxt = np.roll(pts, -1, 0)
+    pts = np.stack([pts * .75 + nxt * .25, pts * .25 + nxt * .75], 1).reshape(-1, 2)
+seg = np.hypot(*(np.roll(pts, -1, 0) - pts).T)
+cum = np.concatenate([[0], np.cumsum(seg)]); L = cum[-1]
+
+def at(d):                                          # point d metres along the loop
+    d = d % L; i = np.searchsorted(cum, d, side="right") - 1
+    t = (d - cum[i]) / seg[i]; q = pts[i]; nx_ = pts[(i + 1) % len(pts)]
+    return q + (nx_ - q) * t
+
+N = int(round(L / SPEED * FPS)); dd = L / N
+win = np.linspace(-1250, 1250, 41)
+cams0 = np.array([np.mean([at(i * dd + w) for w in win], 0) for i in range(N)])
+print("loop %.1f km, %.1f seconds, %d frames" % (L / 1000, N / FPS, N))
+```
+
+## 5. Render the videos
+
+Each frame is cut straight out of the full-size map with one resize step, with the terrain skirt filling anything past the map's edge. Frames go straight into ffmpeg, so no image files pile up.
+
+```{python}
+import shutil, subprocess
+from concurrent.futures import ThreadPoolExecutor
+try:
+    FFMPEG = shutil.which("ffmpeg") or __import__("imageio_ffmpeg").get_ffmpeg_exe()
+except ImportError:
+    raise SystemExit("ffmpeg not found: install it, or run  pip install imageio-ffmpeg")
+
+MAP = Image.open(OUT + "full_edge_labels.png").convert("RGB"); MAP.load()
+SKIRT = Image.open("figures/story_skirt.jpg").convert("RGB"); SKIRT.load()
+
+def render(OW, OH, PX, path, crf=24, limit=0):
+    """OW x OH video; PX = where the route point sits across the frame (0.5 = centre)."""
+    s = OH * ZOOM / 9333                            # screen px per map px (map px = 3 m)
+    hu, hv = OW / 2 / (s * 8000), OH / 2 / (s * 9333)
+    cams = cams0.copy()                             # keep the frame on the map
+    cams[:, 0] = np.clip(cams[:, 0] / 24000, hu * .5, 1 - hu * .5) * 24000
+    cams[:, 1] = np.clip(cams[:, 1] / 28000, hv, 1 - hv) * 28000
+    mpp = 3 / s                                     # metres per output pixel
+    xs_ = np.arange(OW) * mpp; ys_ = np.arange(OH) * mpp
+
+    def frame(i):
+        cx, cy = cams[i]
+        x0 = cx - PX * OW * mpp; y0 = cy - OH / 2 * mpp
+        m = MAP.transform((OW, OH), Image.AFFINE, (mpp / 3, 0, x0 / 3, 0, mpp / 3, y0 / 3), resample=Image.BILINEAR)
+        k = SKIRT.transform((OW, OH), Image.AFFINE, (mpp / 10, 0, (x0 + 26000) / 10, 0, mpp / 10, (y0 + 8000) / 10),
+                            resample=Image.BICUBIC)
+        xs, ys = x0 + xs_, y0 + ys_
+        inside = ((ys >= 0) & (ys < 28000))[:, None] & ((xs >= 0) & (xs < 24000))[None, :]
+        a = np.asarray(k).copy(); a[inside] = np.asarray(m)[inside]
+        return a.tobytes()
+
+    n = limit or N
+    ff = subprocess.Popen([FFMPEG, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                           "-s", f"{OW}x{OH}", "-r", str(FPS), "-i", "-",
+                           "-c:v", "libx264", "-preset", "slow", "-crf", str(crf), "-pix_fmt", "yuv420p",
+                           "-g", "60", "-movflags", "+faststart", "-an", path], stdin=subprocess.PIPE)
+    with ThreadPoolExecutor(4) as ex:
+        for k, buf in enumerate(ex.map(frame, range(n))):
+            ff.stdin.write(buf)
+            if k % 1000 == 0: print(path, k, "/", n, flush=True)
+    ff.stdin.close(); ff.wait()
+    return frame(0)
+
+# desktop: full quality 1080p first, then a smaller VP9 WebM made from it (keeps it under 25 MB)
+first = render(1920, 1080, .72, OUT + "flyby_1080.mp4")
+Image.frombytes("RGB", (1920, 1080), first).save("figures/flyby/flyby_poster.jpg", quality=85)
+subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", OUT + "flyby_1080.mp4",
+                "-c:v", "libvpx-vp9", "-crf", "37", "-b:v", "0", "-row-mt", "1", "-g", "60", "-an",
+                "figures/flyby/flyby_1080.webm"], check=True)
+
+# fallback and phone sideways, then phone upright (route point centred)
+render(1280, 720, .73, "figures/flyby/flyby_720.mp4")
+render(720, 1280, .5, "figures/flyby/flyby_portrait.mp4")
+
+for f in sorted(os.listdir("figures/flyby")):
+    if not f.startswith("t_"): print(f, "%.1f MB" % (os.path.getsize("figures/flyby/" + f) / 1e6))
+```
