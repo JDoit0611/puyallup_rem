@@ -128,16 +128,23 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-big-picture" id="toc-the-big-picture" class="nav-link active" data-scroll-target="#the-big-picture">The big picture</a></li>
-  <li><a href="#gather-the-data" id="toc-gather-the-data" class="nav-link" data-scroll-target="#gather-the-data">1. Gather the data</a></li>
-  <li><a href="#strip-it-down-to-bare-earth" id="toc-strip-it-down-to-bare-earth" class="nav-link" data-scroll-target="#strip-it-down-to-bare-earth">2. Strip it down to bare earth</a></li>
-  <li><a href="#find-the-rivers-water-surface" id="toc-find-the-rivers-water-surface" class="nav-link" data-scroll-target="#find-the-rivers-water-surface">3. Find the river’s water surface</a></li>
-  <li><a href="#subtract-height-above-the-river" id="toc-subtract-height-above-the-river" class="nav-link" data-scroll-target="#subtract-height-above-the-river">4. Subtract: height above the river</a></li>
-  <li><a href="#compare-2011-with-2020" id="toc-compare-2011-with-2020" class="nav-link" data-scroll-target="#compare-2011-with-2020">5. Compare 2011 with 2020</a></li>
-  <li><a href="#scale-up-to-the-whole-valley" id="toc-scale-up-to-the-whole-valley" class="nav-link" data-scroll-target="#scale-up-to-the-whole-valley">6. Scale up to the whole valley</a></li>
-  <li><a href="#design-the-map" id="toc-design-the-map" class="nav-link" data-scroll-target="#design-the-map">7. Design the map</a></li>
-  <li><a href="#build-the-story-layers" id="toc-build-the-story-layers" class="nav-link" data-scroll-target="#build-the-story-layers">8. Build the story layers</a></li>
-  <li><a href="#build-the-story" id="toc-build-the-story" class="nav-link" data-scroll-target="#build-the-story">9. Build the story</a></li>
+  <li><a href="#the-big-picture" id="toc-the-big-picture" class="nav-link active" data-scroll-target="#the-big-picture">The Big Picture</a></li>
+  <li><a href="#gather-the-data" id="toc-gather-the-data" class="nav-link" data-scroll-target="#gather-the-data">1. Gather The Data</a></li>
+  <li><a href="#strip-it-down-to-bare-earth" id="toc-strip-it-down-to-bare-earth" class="nav-link" data-scroll-target="#strip-it-down-to-bare-earth">2. Strip It Down To Bare Earth</a></li>
+  <li><a href="#find-the-rivers-water-surface" id="toc-find-the-rivers-water-surface" class="nav-link" data-scroll-target="#find-the-rivers-water-surface">3. Find The River’s Water Surface</a></li>
+  <li><a href="#subtract-height-above-the-river" id="toc-subtract-height-above-the-river" class="nav-link" data-scroll-target="#subtract-height-above-the-river">4. Subtract: Height Above The River</a></li>
+  <li><a href="#compare-2011-with-2020" id="toc-compare-2011-with-2020" class="nav-link" data-scroll-target="#compare-2011-with-2020">5. Compare 2011 With 2020</a></li>
+  <li><a href="#scale-up-to-the-whole-valley" id="toc-scale-up-to-the-whole-valley" class="nav-link" data-scroll-target="#scale-up-to-the-whole-valley">6. Scale Up To The Whole Valley</a></li>
+  <li><a href="#design-the-map" id="toc-design-the-map" class="nav-link" data-scroll-target="#design-the-map">7. Design The Map</a></li>
+  <li><a href="#build-the-story-layers" id="toc-build-the-story-layers" class="nav-link" data-scroll-target="#build-the-story-layers">8. Build The Story Layers</a></li>
+  <li><a href="#build-the-story" id="toc-build-the-story" class="nav-link" data-scroll-target="#build-the-story">9. Build The Story</a></li>
+  <li><a href="#the-orting-study-extras" id="toc-the-orting-study-extras" class="nav-link" data-scroll-target="#the-orting-study-extras">10. The Orting Study Extras</a>
+  <ul class="collapse">
+  <li><a href="#the-below-the-river-graph" id="toc-the-below-the-river-graph" class="nav-link" data-scroll-target="#the-below-the-river-graph">The Below The River Graph</a></li>
+  <li><a href="#the-by-river-table" id="toc-the-by-river-table" class="nav-link" data-scroll-target="#the-by-river-table">The By River Table</a></li>
+  <li><a href="#the-bank-move-slider" id="toc-the-bank-move-slider" class="nav-link" data-scroll-target="#the-bank-move-slider">The Bank Move Slider</a></li>
+  </ul></li>
+  <li><a href="#river-flow-numbers" id="toc-river-flow-numbers" class="nav-link" data-scroll-target="#river-flow-numbers">11. River Flow Numbers</a></li>
   <li><a href="#tools" id="toc-tools" class="nav-link" data-scroll-target="#tools">Tools</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
   </ul>
@@ -178,10 +185,18 @@ ul.task-list li input[type="checkbox"] {
   .steps li::before { content: counter(s); position: absolute; left: 0; top: .05rem; width: 1.6rem; height: 1.6rem;
     border-radius: 50%; border: 1px solid #86c1d1; color: #86c1d1; display: grid; place-items: center; font-size: .85em; }
   .erode { color: #ff6b5b; font-weight: 600; } .deposit { color: #5cc8f0; font-weight: 600; }
+  .diagram svg { max-height: 60vh; }
+  main .quarto-figure img { max-height: 88vh; width: auto; max-width: 100%; }
+  /* use more of wide screens, same as the Orting Study page */
+  @media (min-width: 992px) {
+    body:not(.floating):not(.docked) #quarto-content.page-columns {
+      grid-template-columns: [screen-start] 1.5em [screen-start-inset] minmax(2vw, 1fr) [page-start page-start-inset] 0px [body-start-outset] 0px [body-start] 1.5em [body-content-start] minmax(500px, 1750px) [body-content-end] 2em [body-end] 0px [body-end-outset] minmax(180px, 250px) [page-end-inset] 0px [page-end] minmax(0, 1fr) [screen-end-inset] 1.5em [screen-end];
+    }
+  }
 </style>
 <p>This page explains how the maps in <a href="./index.html">The Story</a> and the <a href="./orting.html">Orting Study</a> were made, in plain language. You don’t need a GIS background to follow it. The full code lives in the <a href="https://github.com/JDoit0611/puyallup_rem">GitHub repository</a>, one notebook per step.</p>
 <section id="the-big-picture" class="level2">
-<h2 class="anchored" data-anchor-id="the-big-picture">The big picture</h2>
+<h2 class="anchored" data-anchor-id="the-big-picture">The Big Picture</h2>
 <ol class="steps">
 <li>
 <b>Gather the data:</b> laser scans of the ground, elevation tiles, river lines and the bay floor.
@@ -204,10 +219,13 @@ ul.task-list li input[type="checkbox"] {
 <li>
 <b>Design the map and build the story.</b>
 </li>
+<li>
+<b>Add the extras:</b> the Orting Study graph, river table and slider, and the river flow numbers.
+</li>
 </ol>
 </section>
 <section id="gather-the-data" class="level2">
-<h2 class="anchored" data-anchor-id="gather-the-data">1. Gather the data</h2>
+<h2 class="anchored" data-anchor-id="gather-the-data">1. Gather The Data</h2>
 <p><strong>LiDAR</strong> is a laser scanner flown on a plane. It fires hundreds of thousands of pulses a second and records where each one bounces back. Every bounce becomes a point with a height, so a survey is a “point cloud” of millions of dots covering the ground, trees and rooftops.</p>
 <p>Everything here is public data:</p>
 <table class="caption-top table">
@@ -230,8 +248,8 @@ ul.task-list li input[type="checkbox"] {
 <td>The detailed Orting terrain</td>
 </tr>
 <tr class="even">
-<td>2020 and 2021 elevation tiles (1 m)</td>
-<td>USGS National Map, Pierce and King counties</td>
+<td>2020 and 2021 elevation tiles (1m)</td>
+<td>USGS National Map, Pierce and King Counties</td>
 <td>The whole-valley map</td>
 </tr>
 <tr class="odd">
@@ -256,26 +274,26 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The 2020 point cloud is huge, so it was streamed from the cloud in 1 km squares with <strong>PDAL</strong>, a Python tool built for point clouds, instead of downloading everything at once.</p>
+<p>The 2020 point cloud is huge, so it was streamed from the cloud in 1km squares with <strong>PDAL</strong>, a Python tool built for point clouds, instead of downloading everything at once.</p>
 </section>
 <section id="strip-it-down-to-bare-earth" class="level2">
-<h2 class="anchored" data-anchor-id="strip-it-down-to-bare-earth">2. Strip it down to bare earth</h2>
+<h2 class="anchored" data-anchor-id="strip-it-down-to-bare-earth">2. Strip It Down To Bare Earth</h2>
 <p>A point cloud includes treetops, roofs and power lines. The points come already sorted into classes such as ground, vegetation, buildings and water. Keeping only the <strong>ground and water points</strong>, about 130 million of them around Orting, leaves the shape of the land itself.</p>
-<p>Those points were then turned into a grid called a <strong>digital terrain model (DTM)</strong>, where each 1 m square holds one ground height. This step ran in R with the <strong>lidR</strong> package.</p>
+<p>Those points were then turned into a grid called a <strong>digital terrain model (DTM)</strong>, where each 1m square holds one ground height. This step ran in R with the <strong>lidR</strong> package.</p>
 </section>
 <section id="find-the-rivers-water-surface" class="level2">
-<h2 class="anchored" data-anchor-id="find-the-rivers-water-surface">3. Find the river’s water surface</h2>
+<h2 class="anchored" data-anchor-id="find-the-rivers-water-surface">3. Find The River’s Water Surface</h2>
 <p>A normal elevation map of this valley mostly shows that the land slopes downhill toward the bay. That slope hides the shapes that matter here, like old channels that sit only a meter lower than the ground beside them.</p>
-<p>To remove it, the river’s water level was sampled <strong>every 25 m</strong> along each river line. Two tricks keep those samples honest:</p>
+<p>To remove it, the river’s water level was sampled <strong>every 25m</strong> along each river line. Two tricks keep those samples honest:</p>
 <ul>
-<li><strong>Use the low points.</strong> At each sample, the water level is taken as one of the lowest heights in a small window around the point (the 5th percentile of a 21 m square). That way the sample lands on the water, not on a bank or gravel bar next to it.</li>
+<li><strong>Use the low points.</strong> At each sample, the water level is taken as one of the lowest heights in a small window around the point (the 5th percentile of a 21m square around Orting, 33m for the whole valley). That way the sample lands on the water, not on a bank or gravel bar next to it.</li>
 <li><strong>Water can’t flow uphill.</strong> Going downstream, any sample higher than the one before it is lowered to match, so the river profile only ever steps down.</li>
 </ul>
-<p>The samples were then spread across the valley with <strong>inverse distance weighting (IDW)</strong>. Each spot on a 10 m grid takes the 48 nearest river samples, and closer ones count much more (weighted by 1 ÷ distance²). A gentle blur of about 150 m smooths out jumps. The result is a smoothly sloping “sheet” of river level stretched over the whole valley floor.</p>
+<p>The samples were then spread across the valley with <strong>inverse distance weighting (IDW)</strong>. Each square on a 10m grid (30m for the whole valley) takes the 48 nearest river samples, and closer ones count much more (weighted by 1 ÷ distance²). A gentle blur of about 150m smooths out jumps. The result is a smoothly sloping “sheet” of river level stretched over the whole valley floor.</p>
 </section>
 <section id="subtract-height-above-the-river" class="level2">
-<h2 class="anchored" data-anchor-id="subtract-height-above-the-river">4. Subtract: height above the river</h2>
-<p>Subtracting that water-level sheet from the ground gives the <strong>relative elevation model (REM)</strong>: how far each spot sits above the river nearest to it. This follows the method used by cartographer Daniel Coe.</p>
+<h2 class="anchored" data-anchor-id="subtract-height-above-the-river">4. Subtract: Height Above The River</h2>
+<p>Subtracting that water-level sheet from the ground gives the <strong>relative elevation model (REM)</strong>: how far each area sits above the river nearest to it. This follows the method used by cartographer Daniel Coe.</p>
 <div class="diagram"><svg viewbox="0 0 900 300" role="img" aria-label="Cross-section of the valley showing the ground, the river channel and the water surface spread across the valley; the gap between them is the height above the river">
   <rect width="900" height="300" fill="#0b2236" rx="8"></rect>
   <path d="M30 110 C 120 115, 170 150, 230 175 L 330 182 C 360 183, 380 192, 400 222 L 430 232 L 460 222 C 480 192, 500 186, 540 186 L 640 190 C 700 192, 760 168, 870 95 L 870 285 L 30 285 Z" fill="#163a55"></path>
@@ -284,20 +302,20 @@ ul.task-list li input[type="checkbox"] {
   <line x1="30" y1="212" x2="870" y2="212" stroke="#5cc8f0" stroke-width="2" stroke-dasharray="7 6"></line>
   <text x="40" y="232" fill="#5cc8f0" font-size="15" font-family="Inter, sans-serif">water surface, spread across the valley</text>
   <line x1="290" y1="180" x2="290" y2="210" stroke="#ffd24a" stroke-width="2.5" marker-end="url(#ah)" marker-start="url(#ah)"></line>
-  <text x="300" y="168" fill="#ffd24a" font-size="15" font-family="Inter, sans-serif">REM ≈ 1.6 m</text>
+  <text x="300" y="168" fill="#ffd24a" font-size="15" font-family="Inter, sans-serif">REM ≈ 1.6m</text>
   <line x1="820" y1="128" x2="820" y2="210" stroke="#ffd24a" stroke-width="2.5" marker-end="url(#ah)" marker-start="url(#ah)"></line>
-  <text x="610" y="140" fill="#ffd24a" font-size="15" font-family="Inter, sans-serif">REM ≈ 10 m (terrace) →</text>
+  <text x="610" y="140" fill="#ffd24a" font-size="15" font-family="Inter, sans-serif">REM ≈ 10m (terrace) →</text>
   <text x="408" y="258" fill="#d3ecf2" font-size="14" font-family="Inter, sans-serif">river</text>
   <text x="40" y="100" fill="#9dbfcc" font-size="14" font-family="Inter, sans-serif">bluff</text>
   <defs><marker id="ah" viewbox="0 0 10 10" refx="5" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffd24a"></path></marker></defs>
 </svg></div>
 <p class="cap">
-A cross-section of the valley (not to scale). The REM is the gap between the ground and the river’s water surface at each spot.
+A cross-section of the valley (not to scale). The REM is the gap between the ground and the river’s water surface at each point.
 </p>
 <div class="example">
-<p><strong>Worked example.</strong> Say a field near Orting sits at 54.0 m above sea level, and the river surface spread out beneath it is at 52.4 m. Its REM value is 54.0 − 52.4 = <strong>1.6 m</strong>: the field is a meter and a half above the river. Where the answer comes out <em>negative</em>, the ground is lower than the river beside it, which is why the land southwest of Orting stands out.</p>
+<p><strong>Worked example.</strong> Say a field near Orting sits at 54.0m above sea level, and the river surface spread out beneath it is at 52.4m. Its REM value is 54.0 − 52.4 = <strong>1.6m</strong>: the field is a meter and a half above the river. Where the answer comes out <em>negative</em>, the ground is lower than the river beside it, which is why the land southwest of Orting stands out.</p>
 </div>
-<p>On the map, the bright, glowing areas are close to river level and the dark areas sit high above it. Counting the grid squares in each height band gives the Orting results: about <strong>13 km²</strong> within 3 m of the river, and about <strong>5.6 km²</strong> within 1 m or lower.</p>
+<p>On the map, the bright, glowing areas are close to river level and the dark areas sit high above it. Counting the grid squares in each height band gives the Orting results: about <strong>13km²</strong> within 3m of the river, and about <strong>5.6km²</strong> within 1m or lower.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/rem_map.png" class="img-fluid figure-img" style="width:55.0%"></p>
@@ -306,12 +324,12 @@ A cross-section of the valley (not to scale). The REM is the gap between the gro
 </div>
 </section>
 <section id="compare-2011-with-2020" class="level2">
-<h2 class="anchored" data-anchor-id="compare-2011-with-2020">5. Compare 2011 with 2020</h2>
+<h2 class="anchored" data-anchor-id="compare-2011-with-2020">5. Compare 2011 With 2020</h2>
 <p>Subtracting the 2011 terrain from the 2020 terrain shows where the ground got higher or lower. Three things had to be handled first:</p>
 <ol type="1">
 <li><strong>Units and grids.</strong> The 2011 heights were in US survey feet on a different grid, so they were converted to meters and lined up square for square with 2020.</li>
-<li><strong>A survey offset.</strong> On ground that shouldn’t have changed (flat, under 5° slope, and more than 150 m from either river), the two surveys still disagreed by a typical <strong>0.19 m</strong>. That offset comes from the surveys themselves, not the land, so it was removed everywhere.</li>
-<li><strong>Noise.</strong> Even after that, 95% of the stable ground differed by less than <strong>0.23 m</strong>. Change smaller than that, the <em>level of detection</em>, can’t be told apart from survey error, so it was ignored.</li>
+<li><strong>A survey offset.</strong> On ground that shouldn’t have changed (flat, under 5° slope, and more than 150m from either river), the two surveys still disagreed by a typical <strong>0.19m</strong>. That offset comes from the surveys themselves, not the land, so it was removed everywhere.</li>
+<li><strong>Noise.</strong> Even after that, 95% of the stable ground differed by less than <strong>0.23m</strong>. Change smaller than that, the <em>level of detection</em>, can’t be told apart from survey error, so it was ignored. On the change map, small changes (under 1m) on slopes steeper than 15° are also hidden, because steep ground is where the two surveys line up worst.</li>
 </ol>
 <div class="diagram"><svg viewbox="0 0 900 240" role="img" aria-label="Two ground profiles from 2011 and 2020: where 2020 is lower the bank eroded, where it is higher a gravel bar was deposited">
   <rect width="900" height="240" fill="#0b2236" rx="8"></rect>
@@ -328,9 +346,9 @@ A cross-section of the valley (not to scale). The REM is the gap between the gro
 Where 2020 is lower than 2011 the bank wore away (red). Where it is higher, new gravel built up (blue). Not to scale.
 </p>
 <div class="example">
-<p><strong>Worked example.</strong> Say that after the offset is removed, a square on a gravel bar is <strong>1.2 m</strong> higher than in 2011. That’s well over the 0.23 m threshold, so it counts as deposition. A square only <strong>0.1 m</strong> higher is under the threshold, so it’s treated as no change: it could just be survey error.</p>
+<p><strong>Worked example.</strong> Say that after the offset is removed, a square on a gravel bar is <strong>1.2m</strong> higher than in 2011. That’s well over the 0.23m threshold, so it counts as deposition. A square only <strong>0.1m</strong> higher is under the threshold, so it’s treated as no change: it could just be survey error.</p>
 </div>
-<p>Each square is 1 m × 1 m, so its change in meters is also its volume in cubic meters. Adding up every square within 150 m of the rivers gives the totals: about <span class="erode">625,000 m³ of erosion</span> and <span class="deposit">517,000 m³ of deposition</span>. LiDAR can’t see through water, so change inside the wet channel was reported separately and left out of those totals.</p>
+<p>Each square is 1m × 1m, so its change in meters is also its volume in cubic meters. Adding up every square within 150m of the rivers gives the totals: about <span class="erode">625,000m³ of erosion</span> and <span class="deposit">517,000m³ of deposition</span>. LiDAR can’t see through water, so change inside the wet channel was reported separately and left out of those totals.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/change_map.png" class="img-fluid figure-img" style="width:55.0%"></p>
@@ -339,39 +357,78 @@ Where 2020 is lower than 2011 the bank wore away (red). Where it is higher, new 
 </div>
 </section>
 <section id="scale-up-to-the-whole-valley" class="level2">
-<h2 class="anchored" data-anchor-id="scale-up-to-the-whole-valley">6. Scale up to the whole valley</h2>
-<p>The Story covers about 24 × 28 km, from Orting to Commencement Bay, far bigger than the Orting study area. To keep it manageable:</p>
+<h2 class="anchored" data-anchor-id="scale-up-to-the-whole-valley">6. Scale Up To The Whole Valley</h2>
+<p>The Story covers about 24 × 28km, from Orting to Commencement Bay, far bigger than the Orting study area. To keep it manageable:</p>
 <ul>
-<li><strong>14 USGS elevation tiles</strong> were stitched into one valley-wide surface on a <strong>3 m</strong> grid instead of 1 m.</li>
-<li>Small gaps in the tiles were filled from a coarser <strong>10 m</strong> USGS elevation model.</li>
+<li><strong>14 USGS elevation tiles</strong> were stitched into one valley-wide surface on a <strong>3m</strong> grid instead of 1m.</li>
+<li>Small gaps in the tiles were filled from a coarser <strong>10m</strong> USGS elevation model.</li>
 <li>The REM was rebuilt using all three rivers: the Puyallup, Carbon and White.</li>
-<li><strong>NOAA seafloor data</strong> was added for Commencement Bay, which shows the delta front dropping from about 6 m to 130 m deep.</li>
+<li><strong>NOAA seafloor data</strong> was added for Commencement Bay, which shows the delta front dropping from about 6m to 130m deep.</li>
 </ul>
 </section>
 <section id="design-the-map" class="level2">
-<h2 class="anchored" data-anchor-id="design-the-map">7. Design the map</h2>
+<h2 class="anchored" data-anchor-id="design-the-map">7. Design The Map</h2>
 <ul>
 <li><strong>Color:</strong> height above the river runs from a pale, glowing teal at river level to deep navy on high ground, so the floodplain lights up.</li>
 <li><strong>Relief:</strong> a <em>hillshade</em>, the shading you’d see if a low light shone across the terrain, was blended in so terraces and old channels pop out.</li>
-<li><strong>Edges:</strong> the map fades into the real surrounding terrain (a 10 m USGS elevation model) so it sits in the landscape instead of ending in a hard box.</li>
+<li><strong>Edges:</strong> the map fades into the real surrounding terrain (a 10m USGS elevation model) so it sits in the landscape instead of ending in a hard box.</li>
 </ul>
 </section>
 <section id="build-the-story-layers" class="level2">
-<h2 class="anchored" data-anchor-id="build-the-story-layers">8. Build the story layers</h2>
+<h2 class="anchored" data-anchor-id="build-the-story-layers">8. Build The Story Layers</h2>
 <p>Most of the colored layers in The Story are calculated, not drawn by hand:</p>
 <ul>
 <li><strong>Port of Tacoma and Orting</strong> use the county’s boundary outlines, with the lidar ground inside them tinted so it stands apart.</li>
-<li><strong>Below the river (red)</strong> is every spot where the REM is below zero, minus a few kinds of errors (next box).</li>
+<li><strong>Below the river (red)</strong> is every area more than 0.25m below the river, outside the river channel itself, minus a few kinds of errors (next box).</li>
 <li><strong>Lahar hazard zone (red outline)</strong> comes straight from the USGS hazard map, served by Washington DNR.</li>
-<li><strong>Delta front (yellow)</strong> is where the seafloor slopes steeply between about 10 m and 140 m deep.</li>
+<li><strong>Delta front (yellow)</strong> is where the seafloor slopes steeper than 5° between about 10m and 140m deep.</li>
 </ul>
 <div class="example">
-<p><strong>Worked example: checking the data.</strong> The first “below the river” map flagged a patch at the top edge of the valley as <strong>34 m</strong> below the river, which is impossible on this valley floor. It came from the water surface being stretched past the end of the river data. So the final layer keeps only patches larger than 2 hectares, on the valley floor within 2 km of a river, and drops the map’s top edge and the tidal reach near the mouth. That leaves about <strong>4.3 km²</strong>, a conservative number that holds up.</p>
+<p><strong>Worked example: checking the data.</strong> The first “below the river” map flagged a patch at the top edge of the valley as <strong>34m</strong> below the river, which is impossible on this valley floor. It came from the water surface being stretched past the end of the river data. So the final layer keeps only patches larger than 2 hectares, on the valley floor within 2km of a river, drops any patch with a spot more than 10m below the river, and leaves out the map’s top edge and the tidal reach near the mouth. That leaves about <strong>4.3km²</strong>, a conservative number that holds up.</p>
 </div>
 </section>
 <section id="build-the-story" class="level2">
-<h2 class="anchored" data-anchor-id="build-the-story">9. Build the story</h2>
+<h2 class="anchored" data-anchor-id="build-the-story">9. Build The Story</h2>
 <p>The Story is a <a href="https://quarto.org">Quarto</a> web page using the <a href="https://closeread.dev">Closeread</a> extension. Each card is tied to a camera position on the big valley map. When a card scrolls into view, the map pans and zooms to it. A small script adds the rest: one stop per scroll, the timed pop-ups and their pointer lines, the layers that fade in, the slide scrubber, and the welcome tour.</p>
+</section>
+<section id="the-orting-study-extras" class="level2">
+<h2 class="anchored" data-anchor-id="the-orting-study-extras">10. The Orting Study Extras</h2>
+<section id="the-below-the-river-graph" class="level3">
+<h3 class="anchored" data-anchor-id="the-below-the-river-graph">The Below The River Graph</h3>
+<ul>
+<li><strong>The line</strong> runs straight east for about 1.65km, from the foot of the western bluff (A) to just past the Puyallup River (B), southwest of Orting. It was placed to cut through the largest patch of ground that sits below the river.</li>
+<li><strong>Every 2m along it</strong>, two heights were read: the ground from the 2020 1m bare-earth model, and the river’s water surface from the same surface used to make the REM (step 3). Where the ground is lower than the water surface, the gap is shaded red.</li>
+<li><strong>The wet channel</strong> is where the 2020 laser points were labeled as water.</li>
+<li><strong>The drawing</strong> under the graph is a simplified sketch, not to scale.</li>
+</ul>
+</section>
+<section id="the-by-river-table" class="level3">
+<h3 class="anchored" data-anchor-id="the-by-river-table">The By River Table</h3>
+<ul>
+<li>Every 1m square of change was given to whichever river it sits closest to, using simplified river lines.</li>
+<li>The same rules as step 5 apply: dry ground only, within 150m of a river, and change bigger than 0.23m.</li>
+<li><strong>Per km</strong> is each river’s erosion divided by its length inside the study area, about <strong>12.3km</strong> for the Puyallup River and <strong>8.7km</strong> for the Carbon River.</li>
+<li>The split adds up to about 618,000m³ of erosion and 513,000m³ of deposition, a little under the full totals, because the simplified lines don’t match the 150m zone exactly.</li>
+</ul>
+</section>
+<section id="the-bank-move-slider" class="level3">
+<h3 class="anchored" data-anchor-id="the-bank-move-slider">The Bank Move Slider</h3>
+<ul>
+<li>It shows a 1km × 700m area on the Carbon River bend with some of the most bank erosion in the study area.</li>
+<li>Both years come from the 1m bare-earth models and use the same shading and the same color scale: white for the lowest ground in view, navy for 8m or more higher. That way any difference between the two pictures is real change in the ground.</li>
+</ul>
+</section>
+</section>
+<section id="river-flow-numbers" class="level2">
+<h2 class="anchored" data-anchor-id="river-flow-numbers">11. River Flow Numbers</h2>
+<p>Stop 12 of The Story compares the rivers’ flow to an Olympic pool.</p>
+<ul>
+<li><strong>Flow:</strong> average flows from USGS stream gauges, 2010 to 2024: about <strong>45m³</strong> a second on the White River and <strong>47m³</strong> a second on the Puyallup River. The combined <strong>97m³</strong> a second is its own gauge average below where the rivers join, so it isn’t exactly the two added together.</li>
+<li><strong>The pool:</strong> an Olympic pool is 50m × 25m × 2m = <strong>2,500m³</strong>.</li>
+</ul>
+<div class="example">
+<p><strong>Worked example.</strong> 2,500m³ ÷ 97m³ a second ≈ <strong>26 seconds</strong> to fill one pool. A day has 86,400 seconds, and 86,400 ÷ 26 ≈ <strong>3,300</strong> pools a day.</p>
+</div>
 </section>
 <section id="tools" class="level2">
 <h2 class="anchored" data-anchor-id="tools">Tools</h2>
@@ -423,6 +480,9 @@ Where 2020 is lower than 2011 the bank wore away (red). Where it is higher, new 
 <li><strong>Approximate heights:</strong> REM values are relative to an estimated water surface, so they’re less exact far from the river and in the tidal reach near the bay.</li>
 <li><strong>Exposure, not flood risk:</strong> the REM shows how close the ground sits to the river. It doesn’t model levees, flood depths or how often floods happen.</li>
 <li><strong>Display-only boundaries:</strong> city and port limits are for display, not legal use.</li>
+<li><strong>One snapshot of change:</strong> the change map covers only the Orting reach and only 2011 to 2020. It doesn’t show change before or since.</li>
+<li><strong>Simplified river lines:</strong> the lines used to split change between rivers are simplified, so the By River numbers are approximate, especially near where the Carbon River joins the Puyallup River.</li>
+<li><strong>Mixed survey dates:</strong> the valley map joins 2020 Pierce County and 2021 King County lidar, so it isn’t one single moment in time.</li>
 </ul>
 
 

@@ -22,6 +22,8 @@ project:
     - figures/find_delta.webp
     - figures/find_lahar.webp
     - figures/oxbow_detail.webp
+    - figures/orting_bend_2011.jpg
+    - figures/orting_bend_2020.jpg
 
 website:
   title: "Puyallup River LiDAR"

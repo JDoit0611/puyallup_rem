@@ -3,23 +3,137 @@ title: "Floodplain Height and Channel Erosion of the Puyallup River"
 subtitle: "Puyallup and Carbon Rivers, 2011–2020 LiDAR"
 ---
 
+```{=html}
+<style>
+/* Orting Study only: use more of wide screens */
+@media (min-width: 992px) {
+  body:not(.floating):not(.docked) #quarto-content.page-columns {
+    grid-template-columns: [screen-start] 1.5em [screen-start-inset] minmax(2vw, 1fr) [page-start page-start-inset] 0px [body-start-outset] 0px [body-start] 1.5em [body-content-start] minmax(500px, 1750px) [body-content-end] 2em [body-end] 0px [body-end-outset] minmax(180px, 250px) [page-end-inset] 0px [page-end] minmax(0, 1fr) [screen-end-inset] 1.5em [screen-end];
+  }
+}
+main .quarto-figure img { max-height: 88vh; width: auto; max-width: 100%; }
+</style>
+```
+
 Orting sits between two rivers carrying heavy sediment loads from Mount Rainier. This project uses LiDAR to map how high the valley floor sits above those rivers, and where the channels have changed between 2011 and 2020.
 
-## How close is the floodplain to the river?
+## Why Orting?
+
+Orting is built on old lahar deposits, mudflows that came down these same valleys from Mount Rainier. Five warning sirens are tested every month, and local schools have practiced evacuating since the 1990s, because a large lahar could reach town in under an hour. The everyday risk comes from the rivers themselves: floods, and banks that keep moving.
+
+## How Close Is The Floodplain To The River?
 
 :::: {layout="[62,-4,34]" layout-valign="center"}
 ![Relative elevation model: ground height above the nearby river, 2020](figures/rem_map.png)
 
 ::: {style="font-size: 1.2em;"}
-- About **13 km²**, nearly half the study area, sits within **3 m** of the river.
+- About **13km²**, nearly half the study area, sits within **3m** of the river.
 
-- About **5.6 km²** sits within **1 m** of the river or lower.
+- About **5.6km²** sits within **1m** of the river or lower.
 
-- The land southwest of Orting sits **below the nearby Puyallup**. A cross-section shows the ground falling about **4 m** away from the leveed channel toward the western bluff.
+- The land southwest of Orting sits **below the nearby Puyallup River**. A cross-section shows the ground falling about **4m** away from the leveed channel toward the western bluff.
 :::
 ::::
 
-## Where did the rivers change?
+### Below The River
+
+Picture walking from A, at the foot of the western bluff, east to B, crossing the Puyallup River on the way. The graph shows how high the ground is at every step of that walk, and the map shows where the walk is.
+
+```{=html}
+<style>
+.levee-dg { max-width: 75%; margin: 0.6rem auto 1.6rem; }
+.levee-dg svg { width: 100%; max-height: 60vh; display: block; }
+.levee-dg figcaption { margin-top: .4rem; }
+.levee-dg .lv-levee { transform-box: fill-box; transform-origin: 30% 100%; animation: lvLevee 10s ease-in infinite; }
+.levee-dg .lv-river { animation: lvRiver 10s ease-in-out infinite; }
+.levee-dg .lv-wiperect { transform-box: fill-box; transform-origin: 100% 50%; animation: lvWipe 10s ease-out infinite; }
+.levee-dg .lv-flood { animation: lvFlood 10s linear infinite; }
+.levee-dg .lv-stream { animation: lvStream 10s linear infinite, lvDash .6s linear infinite; }
+@keyframes lvLevee { 0%, 20% { transform: none; opacity: 1; } 27% { transform: translate(-10px, 30px) rotate(-22deg); opacity: .6; } 31%, 88% { transform: translate(-14px, 46px) rotate(-30deg); opacity: 0; } 96%, 100% { transform: none; opacity: 1; } }
+@keyframes lvRiver { 0%, 24% { transform: none; } 60%, 86% { transform: translateY(10px); } 98%, 100% { transform: none; } }
+@keyframes lvWipe { 0%, 25% { transform: scaleX(0); } 58%, 100% { transform: scaleX(1); } }
+@keyframes lvFlood { 0%, 84% { opacity: 1; } 92%, 100% { opacity: 0; } }
+@keyframes lvStream { 0%, 24% { opacity: 0; } 29%, 62% { opacity: 1; } 72%, 100% { opacity: 0; } }
+.levee-dg .lv-lab { animation: lvLab 10s linear infinite; }
+@keyframes lvLab { 0%, 22% { opacity: 1; } 27%, 90% { opacity: 0; } 96%, 100% { opacity: 1; } }
+@keyframes lvDash { to { stroke-dashoffset: -26; } }
+@media (prefers-reduced-motion: reduce) { .levee-dg .lv-levee, .levee-dg .lv-river, .levee-dg .lv-wiperect, .levee-dg .lv-flood, .levee-dg .lv-stream, .levee-dg .lv-lab { animation: none; } .levee-dg .lv-wiperect { transform: scaleX(0); } .levee-dg .lv-stream { opacity: 0; } }
+.key-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: .9rem 2.2rem; }
+.key-list li { display: flex; gap: .8rem; align-items: flex-start; }
+.key-list .sw { flex: 0 0 34px; height: 18px; margin-top: .25em; border-radius: 3px; }
+.key-list b { color: #e8f3f6; }
+</style>
+
+```
+
+:::: {layout="[66,-3,31]" layout-valign="top"}
+![The white line is the ground along the walk. [The blue line is the height of the river's water surface, stretched sideways across the valley so the ground can be compared to it.]{style="color: #5cc8f0;"} [Wherever the ground drops below the blue line (shaded red), the land is lower than the river beside it. Near the bluff it sits almost 4m lower, so the levees are what keep the river in its channel.]{style="color: #ff8a7d;"}](figures/orting_xsection.png)
+
+![Where the graph's line runs, from A at the western bluff to B just past the Puyallup River, southwest of Orting.](figures/orting_xsection_locator.png)
+::::
+
+```{=html}
+<figure class="levee-dg">
+<svg viewBox="0 0 900 330" role="img" aria-label="Simple drawing of the valley: a river held between two levees sits higher than the low ground and homes behind the left levee, which drops toward the bluff">
+  <defs>
+    <marker id="lv-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#ff8a7d"/></marker>
+  </defs>
+  <path d="M0 330 L0 40 L60 40 L80 250 L480 190 L500 193 L520 197 L560 202 L575 205 L600 240 L680 240 L700 205 L720 140 L745 140 L770 180 L900 165 L900 330 Z" fill="#28475c"/>
+  <polygon points="80,175 80,250 480,190 500,190 509,175" fill="#ff6b5b" fill-opacity=".38"/>
+  <clipPath id="lv-chan"><polygon points="540,140 575,205 600,240 680,240 700,205 720,140"/></clipPath>
+  <clipPath id="lv-wipe"><rect class="lv-wiperect" x="60" y="150" width="520" height="120"/></clipPath>
+  <g clip-path="url(#lv-chan)"><g class="lv-river">
+    <polygon points="540,175 575,205 600,240 680,240 700,205 720,175" fill="#5cc8f0" fill-opacity=".55"/>
+    <line x1="540" y1="175" x2="720" y2="175" stroke="#5cc8f0" stroke-width="3"/>
+  </g></g>
+  <line x1="80" y1="175" x2="566" y2="175" stroke="#5cc8f0" stroke-width="3" stroke-dasharray="10 8"/>
+  <path d="M0 40 L60 40 L80 250 L480 190 L500 193 L520 197 L560 202 L575 205 L600 240 L680 240 L700 205 L720 140 L745 140 L770 180 L900 165" fill="none" stroke="#e8f3f6" stroke-width="2.5"/>
+  <g clip-path="url(#lv-wipe)"><polygon class="lv-flood" points="80,185 80,250 480,190 500,193 520,197 560,202 575,205 578,185" fill="#3fa9d6" fill-opacity=".8"/></g>
+  <path class="lv-stream" d="M585 182 C 540 186, 470 186, 300 187" fill="none" stroke="#bfeaf8" stroke-width="3" stroke-dasharray="14 12"/>
+  <g class="lv-levee"><polygon points="500,190 530,140 555,140 575,205 560,202 520,197 500,193" fill="#28475c"/>
+    <path d="M500 190 L530 140 L555 140 L575 205" fill="none" stroke="#e8f3f6" stroke-width="2.5"/></g>
+  <g fill="#e8f3f6" stroke="#081b2c" stroke-width="1.5">
+    <path d="M318 214 L318 198 L330 187 L342 198 L342 212 Z"/>
+    <path d="M368 207 L368 191 L380 180 L392 191 L392 205 Z"/>
+    <path d="M800 176 L800 154 L815 141 L830 154 L830 173 Z"/>
+  </g>
+  <path d="M520 128 C 480 90, 430 110, 410 172" fill="none" stroke="#ff8a7d" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#lv-ah)"/>
+  <g font-family="Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c9dde5">
+    <text x="30" y="30" text-anchor="middle" fill="#9dbfcc">Bluff</text>
+    <text class="lv-lab" x="542" y="128" text-anchor="middle">Levee</text>
+    <text x="732" y="128" text-anchor="middle">Levee</text>
+    <text x="640" y="220" text-anchor="middle" fill="#081b2c" font-weight="600">River</text>
+    <text x="95" y="166" fill="#5cc8f0">River water level, carried sideways</text>
+    <text x="98" y="214" fill="#ffd0ca" font-weight="600">Ground below the river</text>
+    <text x="400" y="70" text-anchor="middle" fill="#ff8a7d">If a levee fails, water runs</text>
+    <text x="400" y="91" text-anchor="middle" fill="#ff8a7d">downhill toward the homes</text>
+    <text x="893" y="112" text-anchor="end" fill="#9dbfcc">Higher ground</text>
+  </g>
+  <g font-family="Inter, 'Segoe UI', sans-serif" font-size="15" font-weight="700" text-anchor="middle">
+    <circle cx="92" cy="282" r="15" fill="#ff6b5b" stroke="#081b2c" stroke-width="2"/><text x="92" y="287" fill="#081b2c">A</text>
+    <circle cx="870" cy="200" r="15" fill="#ff6b5b" stroke="#081b2c" stroke-width="2"/><text x="870" y="205" fill="#081b2c">B</text>
+  </g>
+</svg>
+<figcaption>The same idea as a simple drawing, not to scale. The levees hold the river up above the land beside it, so the ground behind them sits lower than the water. If a levee gives way, the river pours through the gap and runs downhill until the low ground fills.</figcaption>
+</figure>
+```
+
+#### How To Read The Graph And Map
+
+```{=html}
+<ul class="key-list">
+  <li><span class="sw" style="background: linear-gradient(#e8f3f6,#e8f3f6) center/100% 3px no-repeat;"></span><span><b>Ground surface, 2020 LiDAR.</b> The height of the bare ground along the walk. A plane measured it with a laser in 2020, and trees and buildings were removed so only the ground is left.</span></li>
+  <li><span class="sw" style="background: linear-gradient(#5cc8f0,#5cc8f0) center/100% 4px no-repeat;"></span><span><b>River water level.</b> How high the river’s water surface sits, carried sideways across the valley. Any ground under this line is lower than the river next to it.</span></li>
+  <li><span class="sw" style="background: rgba(255,107,91,.55);"></span><span><b>Ground below the river.</b> The gap between the ground and the river’s water level, wherever the ground is the lower of the two. The taller the red, the further below the river the ground sits.</span></li>
+  <li><span class="sw" style="background: repeating-linear-gradient(135deg, #5cc8f0 0 2px, transparent 2px 7px); border: 1px solid #1d3d55;"></span><span><b>Wet river channel.</b> Where the laser hit water in 2020. This is the Puyallup River itself, and the bumps on each side of it are the levees.</span></li>
+  <li><span class="sw" style="background: radial-gradient(circle, #ff6b5b 8px, transparent 9px);"></span><span><b>A and B.</b> The two ends of the walk. They match the A and B on the map, so you can see where each end of the graph is.</span></li>
+  <li><span class="sw" style="background: linear-gradient(#ff6b5b,#ff6b5b) center/100% 4px no-repeat;"></span><span><b>Line used in the graph (map).</b> The path the graph follows, drawn on the map from A to B.</span></li>
+  <li><span class="sw" style="background: rgba(255,107,91,.7);"></span><span><b>Ground below the river (map).</b> Every area on the map where the ground is lower than the nearby river, not just along the line. The big patch west of the Puyallup River is the one the graph cuts through.</span></li>
+  <li><span class="sw" style="background: linear-gradient(#5cc8f0,#5cc8f0) center/100% 4px no-repeat;"></span><span><b>River (map).</b> Where the 2020 laser survey found water: the Puyallup River and the Carbon River.</span></li>
+</ul>
+```
+
+## Where Did The Rivers Change?
 
 :::: {layout="[62,-4,34]" layout-valign="center"}
 ![Elevation change, 2011 to 2020. Red is erosion, blue is deposition.](figures/change_map.png)
@@ -30,22 +144,117 @@ Orting sits between two rivers carrying heavy sediment loads from Mount Rainier.
 
 <div style="height: 4em;"></div>
 
-- About **1.1 million m³** of sediment was reworked on dry ground: **625,000 m³** of bank erosion (ground lowered) and **517,000 m³** of deposition (ground built up by new gravel bars).
+- About **1.1 million m³** of sediment was reworked on dry ground: **625,000m³** of bank erosion (ground lowered) and **517,000m³** of deposition (ground built up by new gravel bars).
 
-- Overall net change was small **(about −107,000 m³)**, so the rivers mostly moved material around rather than gaining or losing it.
+- The net change was small, a loss of **about 107,000m³**, so the rivers mostly moved material around rather than gaining or losing it.
 
-- The Carbon below Orting had the most active bank erosion.
+- The Carbon River below Orting had the most active bank erosion.
 :::
 ::::
 
-## Data and methods
+### By River
 
-- **2020:** Pierce County LiDAR (USGS 3DEP), streamed with PDAL, ground modeled with lidR, plus the USGS **1 m** DEM for change detection.
-- **2011:** Pierce County DTM from the WA DNR Lidar Portal.
-- **REM:** river water levels sampled every **25 m**, interpolated across the valley (IDW), and subtracted from the DTM.
-- **Change:** a **0.19 m** vertical offset between surveys was measured on stable ground and removed. Change smaller than **0.23 m** (the level of detection) was ignored.
+| River | Eroded | Deposited | Eroded per km of river |
+|:--|--:|--:|--:|
+| Puyallup River | about 310,000m³ | about 345,000m³ | about 25,000m³ |
+| Carbon River | about 310,000m³ | about 165,000m³ | about 36,000m³ |
+
+: Each area of change was assigned to the nearest river, so the totals differ a little from the numbers above.
+
+Both rivers eroded about the same amount, but the Carbon River did it along a shorter stretch and left much less behind, so its banks are losing ground faster.
+
+### See A Bank Move
+
+```{=html}
+<div class="ba-slider" style="--pos: 50%;">
+  <img src="figures/orting_bend_2020.jpg" alt="Carbon River bend in 2020">
+  <img class="ba-top" src="figures/orting_bend_2011.jpg" alt="Carbon River bend in 2011">
+  <div class="ba-line"></div>
+  <span class="ba-tag ba-l">2011</span><span class="ba-tag ba-r">2020</span>
+  <input type="range" min="0" max="100" value="50" aria-label="Compare 2011 and 2020"
+         oninput="this.parentNode.style.setProperty('--pos', this.value + '%')">
+</div>
+<div class="ba-scale">
+  <span>Lowest ground in view</span>
+  <div class="ba-ramp"></div>
+  <span>8m or more higher</span>
+</div>
+<style>
+.ba-scale { display: flex; align-items: center; gap: .8rem; max-width: min(1100px, 105vh); margin: 0 auto 0.8rem; color: #9dbfcc; font-size: .9rem; }
+.ba-ramp { flex: 1; height: 14px; border-radius: 3px; border: 1px solid #1d3d55; background: linear-gradient(90deg, #e8f6fb, #0b2236); }
+.ba-slider { position: relative; max-width: min(1100px, 105vh); margin: 0 auto 0.6rem; aspect-ratio: 10 / 7; border: 1px solid #1d3d55; border-radius: 6px; overflow: hidden; user-select: none; }
+.ba-slider img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0; }
+.ba-slider .ba-top { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.ba-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #ffd24a; box-shadow: 0 0 6px #081b2c; pointer-events: none; }
+.ba-line::after { content: "\2194"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 50%; background: #ffd24a; color: #081b2c; font-size: 22px; line-height: 38px; text-align: center; }
+.ba-tag { position: absolute; top: 12px; padding: 2px 10px; border-radius: 4px; background: rgba(8, 27, 44, .8); color: #e8f3f6; font-size: .95rem; pointer-events: none; }
+.ba-l { left: 12px; } .ba-r { right: 12px; }
+.ba-slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+</style>
+```
+
+[Drag the slider to compare 2011 and 2020 on a bend of the Carbon River, about 1km across. Darker is higher ground. The river cut into the high bank on the outside of the bend and reshaped the gravel bars inside it.]{.figure-caption}
+
+## Data And Methods
+
+- **2020:** Pierce County LiDAR (USGS 3DEP), streamed with PDAL, ground modeled with lidR, plus the USGS **1m** DEM for change detection.
+- **2011:** Pierce County DTM from the WA DNR Lidar Portal, converted from feet to meters and aligned to the 2020 grid.
+- **REM:** river water levels sampled every **25m**, interpolated across the valley (IDW), and subtracted from the DTM.
+- **Change:** a **0.19m** vertical offset between surveys was measured on stable ground and removed. Change smaller than **0.23m** (the level of detection) was ignored.
 
 ## Limitations
 
-- LiDAR cannot see through water, so change in the wetted channel reflects water level as well as the bed which has been left out of the volume totals.
+- LiDAR can't see through water, so change inside the wet channel mixes changes in water level with real changes in the riverbed. That change was left out of the volume totals.
 - REM heights are relative to an interpolated water surface, so they're approximate, especially far from the channel.
+- Change smaller than **0.23m** can't be told apart from survey error, so slow, thin buildup of sediment is missed.
+- This is one nine-year snapshot. It shows exposure, not how often floods happen or how deep they get.
+
+## Learn More
+
+- [Significant lahars at Mount Rainier](https://www.usgs.gov/volcanoes/mount-rainier/significant-lahars-mount-rainier) (USGS)
+- [Preparing for volcano hazards where the world's largest lahar evacuation drill is held](https://www.usgs.gov/news/featured-story/preparing-volcano-hazards-where-worlds-largest-lahar-evacuation-drill-held) (USGS)
+- [Emergency preparedness and lahar evacuation routes](https://cityoforting.org/public-safety/emergency-management/emergency-preparedness) (City of Orting)
+- [Calistoga Levee Setback in Orting](https://innovationstories.psp.wa.gov/2017/08/calistoga-levee-setback/) (Puget Sound Partnership)
+- [Completed flood projects](https://www.piercecountywa.gov/1850/Completed-Projects) (Pierce County)
+
+<div id="explore-end"></div>
+
+```{=html}
+<style>
+.navbar .nav-link.nav-glow { color: #f2f9fb !important; border-radius: 999px;
+  box-shadow: 0 0 0 1px rgba(134, 193, 209, .8), 0 0 18px rgba(134, 193, 209, .55);
+  animation: navglow 2.4s ease-in-out infinite; }
+@keyframes navglow { 50% { box-shadow: 0 0 0 1px rgba(134, 193, 209, .4), 0 0 6px rgba(134, 193, 209, .2); } }
+.nav-arrow { position: fixed; z-index: 1040; transform: translateX(-50%); opacity: 0; pointer-events: none;
+  color: #86c1d1; text-align: center; line-height: 1.25; text-transform: uppercase; letter-spacing: .1em;
+  font: 500 clamp(.85rem, .6rem + .4vw, 1.1rem) Inter, "Segoe UI", system-ui, sans-serif;
+  text-shadow: 0 0 10px rgba(134, 193, 209, .75), 0 0 22px rgba(134, 193, 209, .4); transition: opacity 1s ease; }
+.nav-arrow .up { display: block; font-size: 1.6em; line-height: 1; }
+.nav-arrow.on { opacity: 1; animation: navbob 2s ease-in-out infinite; }
+@keyframes navbob { 50% { translate: 0 -5px; opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .nav-arrow.on, .navbar .nav-link.nav-glow { animation: none; } }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // at the end of the page, point at the Methods tab with the same glowing arrow the story uses
+  const end = document.getElementById("explore-end");
+  const tab = [...document.querySelectorAll(".navbar .nav-link")].find(e => e.textContent.trim() === "Methods");
+  if (!end || !tab) return;
+  const hdr = document.getElementById("quarto-header");
+  const arrow = document.createElement("div");
+  arrow.className = "nav-arrow"; arrow.innerHTML = '<span class="up">\u2191</span>Explore Next';
+  document.body.append(arrow);
+  let on = false;
+  const place = () => { const r = tab.getBoundingClientRect(); arrow.style.left = (r.left + r.width / 2) + "px"; arrow.style.top = (r.bottom + 8) + "px"; };
+  const show = () => {
+    on = true;
+    if (hdr) { hdr.classList.remove("headroom--unpinned"); hdr.classList.add("headroom--pinned"); }
+    setTimeout(() => { if (!on) return; place(); tab.classList.add("nav-glow"); arrow.classList.add("on"); }, 450);
+  };
+  const hide = () => { on = false; tab.classList.remove("nav-glow"); arrow.classList.remove("on"); };
+  new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? show() : hide())).observe(end);
+  addEventListener("resize", () => on && place());
+  addEventListener("scroll", () => { if (on) { if (hdr && hdr.classList.contains("headroom--unpinned")) { hdr.classList.remove("headroom--unpinned"); hdr.classList.add("headroom--pinned"); } place(); } }, { passive: true });
+});
+</script>
+```

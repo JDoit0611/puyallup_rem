@@ -76,6 +76,27 @@ format:
   .layer-whitehist.shown .wh-new { animation: whDraw 3.2s ease-in-out 7.4s forwards; }
   .layer-whitehist.shown .wh-newflow { animation: whFlow 1.6s linear 10.6s infinite, whShow .8s ease 10.6s forwards; }
   .layer-whitehist.shown .wh-newhead { animation: whShow .6s ease 10.4s forwards; }
+  /* the 1914 diversion dam: a red bar across the old route north, shown with its label */
+  .layer-whitehist .wh-dam { stroke: #ff5a4a; stroke-width: 120; opacity: 0; }
+  .layer-whitehist.shown .wh-dam { animation: whDam .6s ease 13.2s forwards; }
+  @keyframes whDam { to { opacity: 1; } }
+  /* Where The White River Joins: the two rivers flow in, meet, and leave as one (map meters, moves with the map) */
+  #cr-map .layer-confl { left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  #cr-map .layer-confl.shown { opacity: 1; transition: opacity .5s ease; }
+  .layer-confl path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .layer-confl .cf-line { stroke-width: 60; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .layer-confl .cf-glow { stroke: #f2f9fb; stroke-width: 180; opacity: .15; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .layer-confl .cf-flow { stroke: #ffffff; stroke-width: 32; stroke-dasharray: .015 .05; opacity: 0; }
+  .layer-confl .cf-meet { fill: none; stroke: #f2f9fb; stroke-width: 50; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .layer-confl .cf-chev { fill: none; stroke: #f2f9fb; stroke-width: 60; paint-order: stroke; filter: drop-shadow(0 0 2px #081b2c) drop-shadow(0 0 3px #081b2c); stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+  .layer-confl.shown .cf-chev { animation: cfChev 1.6s linear infinite; animation-delay: calc(3.9s + var(--i) * .1s); }
+  @keyframes cfChev { 0% { opacity: .4; } 15% { opacity: 1; } 45% { opacity: .4; } 100% { opacity: .4; } }
+  .layer-confl.shown .cf-w { animation: whDraw 1.8s ease-out .2s forwards; }
+  .layer-confl.shown .cf-p { animation: whDraw 2s ease-out .8s forwards; }
+  .layer-confl.shown .cf-wflow { animation: whFlow 1.6s linear 2s infinite, whShow .8s ease 2s forwards; }
+  .layer-confl.shown .cf-pflow { animation: whFlow 1.6s linear 2.8s infinite, whShow .8s ease 2.8s forwards; }
+  .layer-confl.shown .cf-meet { animation: cfMeet 1.2s ease-out 3.3s forwards; }
+  @keyframes cfMeet { 0% { opacity: 0; transform: scale(.3); } 60% { opacity: .9; transform: scale(1.2); } 100% { opacity: .7; transform: scale(1); } }
   @keyframes whDraw { to { stroke-dashoffset: 0; } }
   @keyframes whOldLife { 0% { stroke-dashoffset: 1; } 28% { stroke-dashoffset: 0; } 72% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
   @keyframes whFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -.065; } }
@@ -128,11 +149,11 @@ format:
     position: fixed; margin: 0;
     left: calc(var(--x) * 100vw); top: calc(var(--cy) * 100dvh);
     width: min(calc(var(--w) * 100vw), var(--maxw, 1000px));
-    max-height: calc(100dvh - 60px); overflow: auto;
-    transform: translateY(calc(-50% + 18px)); opacity: 0; pointer-events: none;
+    overflow: visible;
+    transform: translateY(calc(-50% + 18px + var(--nudge, 0px))) scale(var(--fit, 1)); transform-origin: 0 50%; opacity: 0; pointer-events: none;
     transition: opacity .45s ease, transform .45s ease; }
   .cr-section .narrative-col .trigger.is-active .narrative {
-    opacity: 1; transform: translateY(-50%); pointer-events: auto;
+    opacity: 1; transform: translateY(calc(-50% + var(--nudge, 0px))) scale(var(--fit, 1)); pointer-events: auto;
     transition: opacity .9s ease .7s, transform 1.1s cubic-bezier(.22,.61,.36,1) .7s; }
   .narrative.big { font-size: 1.08em; }
   .narrative.closing h2 { font-size: clamp(1.9rem, .9rem + 1.9vw, 3.4rem); }
@@ -143,7 +164,7 @@ format:
   .narrative.closing p:last-of-type { margin-bottom: 0; color: #f2f9fb; }
   .narrative a { color: #86c1d1; text-decoration: underline; text-underline-offset: 3px; }
   .narrative a:hover { color: #f2f9fb; }
-  /* the Orting Study tab glows while the last stop points at it */
+  /* the Methods tab glows while the last stop points at it */
   .navbar .nav-link.nav-glow { color: #f2f9fb !important; border-radius: 999px;
     box-shadow: 0 0 0 1px rgba(134, 193, 209, .8), 0 0 18px rgba(134, 193, 209, .55);
     animation: navglow 2.4s ease-in-out infinite; }
@@ -154,10 +175,10 @@ format:
     border-radius: var(--cr-narrative-border-radius); font-family: var(--cr-narrative-font-family);
     font-size: calc(var(--cr-narrative-font-size) * .94); line-height: 1.6; z-index: 1000;
     border: 1px solid rgba(134, 193, 209, 0.18); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-    padding: clamp(1.3rem, .5rem + 1.6vw, 2.6rem); transform: translate(-28px, -50%);
+    padding: clamp(1.3rem, .5rem + 1.6vw, 2.6rem); transform: translate(-28px, calc(-50% + var(--nudge, 0px))) scale(var(--fit, 1)); transform-origin: 0 50%;
     backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
   .float-card p:last-child { margin-bottom: 0; }
-  .float-card.is-active { opacity: 1; transform: translate(0, -50%); pointer-events: auto;
+  .float-card.is-active { opacity: 1; transform: translate(0, calc(-50% + var(--nudge, 0px))) scale(var(--fit, 1)); pointer-events: auto;
     transition: opacity 1s ease 2.8s, transform 1.3s cubic-bezier(.22,.61,.36,1) 2.8s; }   /* title box is in by ~1.8 s; this waits 1 s more */
   @media (max-width: 800px) {   /* phones: cards sit along the bottom instead */
     .cr-section .narrative-col .trigger .narrative { left: 4vw; width: 92vw; top: auto; bottom: 4vh;
@@ -181,6 +202,21 @@ format:
   .trigger.is-active .dg.needle .a5 { opacity: 1; transition-delay: 6.8s; }
   @media (prefers-reduced-motion: reduce) { .dg.needle .grow, .dg.needle .ride { transition: none !important; } }
   @media (max-height: 820px) { .narrative.diagram-card .dg.needle svg { max-height: 30vh; } }
+  /* the water slide: two rivers pour into an Olympic pool, which fills while the clock hand sweeps once */
+  @keyframes poolFlow { to { stroke-dashoffset: -1; } }
+  .dg.pool .flow { stroke-dasharray: .035 .045; opacity: 0; }
+  .trigger.is-active .dg.pool .flow { opacity: .95; transition: opacity .6s ease 1.9s; animation: poolFlow 2.4s linear infinite; }
+  .dg.pool .pour, .dg.pool .pour-flow { opacity: 0; }
+  .trigger.is-active .dg.pool .pour { opacity: 1; transition: opacity .5s ease 3.2s; }
+  .trigger.is-active .dg.pool .pour-flow { opacity: .95; transition: opacity .5s ease 3.2s; animation: poolFlow 1.2s linear infinite; }
+  .dg.pool .fill { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); }
+  .trigger.is-active .dg.pool .fill { transform: scaleY(1); transition: transform 5.2s linear 3.5s; }
+  .dg.pool .hand { transform-box: view-box; transform-origin: 566px 140px; transform: rotate(0deg); }
+  .trigger.is-active .dg.pool .hand { transform: rotate(360deg); transition: transform 5.2s linear 3.5s; }
+  .dg.pool .a5 { opacity: 0; transition: opacity .9s ease; }
+  .trigger.is-active .dg.pool .a5 { opacity: 1; transition-delay: 8.9s; }
+  @media (prefers-reduced-motion: reduce) { .dg.pool .fill, .dg.pool .hand { transition: none !important; } .dg.pool .flow, .dg.pool .pour-flow { animation: none !important; } }
+  @media (max-height: 820px) { .narrative.diagram-card .dg.pool svg { max-height: 30vh; } }
   .dg .a1, .dg .a2, .dg .a3, .dg .a4 { opacity: 0; transition: opacity .9s ease; }
   .trigger.is-active .dg .a1 { opacity: 1; transition-delay: .9s; }
   .trigger.is-active .dg .a2 { opacity: 1; transition-delay: 1.9s; }
@@ -243,6 +279,23 @@ format:
     font-size: clamp(.85rem, .5rem + .5vw, 1.2rem); }
   .callout-label.why strong { font-weight: 700; color: #fff; }
   .callout-label.on { opacity: 1; transform: translate(-50%, -50%); }
+  /* the panel in the empty upland on the last two stops */
+  .callout-label.stats { font-family: Inter, "Segoe UI", system-ui, sans-serif; white-space: normal; width: min(20em, 20vw);
+    border-radius: 14px; padding: 1em 1.2em; line-height: 1.4; font-size: clamp(.8rem, .45rem + .5vw, 1.15rem);
+    background: rgba(8, 27, 44, .78); }
+  .callout-label.stats .st-h { font-family: Lora, Georgia, serif; font-size: 1.35em; color: #f2f9fb; margin-bottom: .55em; }
+  .callout-label.stats .st { margin-top: .55em; color: #c9dde5; }
+  .callout-label.stats .st b { display: block; color: #f2f9fb; font-size: 1.25em; font-weight: 600; }
+  .callout-label.stats .ramp { height: .7em; border-radius: 4px; margin-top: .9em;
+    background: linear-gradient(90deg, #eaf7fb, #8fd0e6 22%, #3f88ad 48%, #1a4563 75%, #0c263b); border: 1px solid rgba(134, 193, 209, .35); }
+  .callout-label.stats .ramp-l { display: flex; justify-content: space-between; font-size: .8em; color: #9dbfcc; margin-top: .3em; }
+  .callout-label.stats .ramp + .ramp-l + .st { margin-top: .9em; }
+  #callouts .callout-label.stats svg.wa, .callout-label.stats svg.wa { position: static; inset: auto; display: block; width: 100%; height: auto; margin: .2em 0 .5em; }
+  .callout-label.stats svg.wa .t { font: 500 13px Inter, "Segoe UI", sans-serif; fill: #c9dde5; }
+  .callout-label.stats svg.wa .t.s { font-size: 11px; fill: #7f9dab; letter-spacing: .12em; }
+  .callout-label.stats svg.wa .t.y { fill: #ffd24a; font-weight: 600; }
+  .callout-label.stats .st-c { color: #9dbfcc; font-size: .9em; }
+  .callout-label.stats a { color: #86c1d1; pointer-events: auto; word-break: break-all; }
   /* yellow and red pop-ups on the findings stop */
   .callout-label.tone-yellow { border-color: #ffd24a; color: #fff3c4; background: rgba(40, 32, 6, .72); }
   .callout-label.tone-red { border-color: #ff5a4a; color: #ffe1dd; background: rgba(48, 10, 8, .72); }
@@ -262,7 +315,7 @@ format:
     font: 500 clamp(.85rem, .6rem + .4vw, 1.1rem) Inter, "Segoe UI", system-ui, sans-serif;
     transition: opacity 1.2s ease; }
   .scroll-tip.on { opacity: .85; animation: tipbob 2.4s ease-in-out 1.2s infinite; }
-  /* How It Was Made: the arrow under the Orting Study tab, in the start slide's scroll-prompt style */
+  /* How It Was Made: the arrow under the Methods tab, in the start slide's scroll-prompt style */
   .scroll-tip.nav-arrow { color: #86c1d1; text-align: center; line-height: 1.25; z-index: 1040;
     text-shadow: 0 0 10px rgba(134, 193, 209, .75), 0 0 22px rgba(134, 193, 209, .4); }
   .scroll-tip.nav-arrow .up { display: block; font-size: 1.6em; line-height: 1; }
@@ -305,12 +358,15 @@ format:
     filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)); }
   #hud.on { opacity: 1; }
   #hud .rose { width: 54px; height: 58px; }
-  #hud.row { flex-direction: row; gap: 10px; align-items: flex-end; } #hud.row .rose { width: 32px; height: 35px; }
+  #hud.row { flex-direction: row; gap: 14px; align-items: center; font-size: 14px; } #hud.row .rose { width: 50px; height: 54px; }
   #hud .bar { height: 6px; border: 1.2px solid #cfe3ea; display: flex; }
   #hud .bar i { flex: 1; } #hud .bar i:first-child { background: #cfe3ea; }
   #hud .lab { display: flex; justify-content: space-between; font-size: 11px; margin-top: 2px; }
   @media (max-width: 800px) { #hud { display: none; } }
   /* ---- help button, welcome card and guided tour ---- */
+  /* wide screens: the controls on the right sit in from the edge, closer to the map (about 290px in on a 2576px screen) */
+  :root { --edge-r: max(20px, calc((100vw - 1700px) * .33)); }
+  @media (min-width: 801px) { .navbar > .container-fluid { padding-right: var(--edge-r) !important; } }
   #help-btn { position: fixed; right: 20px; bottom: 20px; z-index: 1100; width: 42px; height: 42px; border-radius: 50%;
     border: 1px solid rgba(134, 193, 209, .6); background: rgba(8, 27, 44, .75); color: #e8f3f6;
     font: 600 1.15rem Inter, "Segoe UI", system-ui, sans-serif; cursor: pointer;
@@ -385,7 +441,9 @@ format:
     9: [ { points: [], layer: "whitehist", t: 0.8 },
          { u: .776, v: -.02, lu: .60, lv: .005, text: "Before 1906 · north to the Green River and Seattle", kind: "note", t: 4.2 },
          { u: .790, v: .070, lu: .88, lv: .115, text: "1906 · a flood and logjam at Auburn", kind: "note", t: 7.0 },
-         { u: .7108, v: .2469, lu: .86, lv: .31, text: "Since 1906 · south through Pacific to the Puyallup", kind: "note", t: 10.6 } ],
+         { u: .7108, v: .2469, lu: .86, lv: .31, text: "Since 1906 · south through Pacific to the Puyallup River", kind: "note", t: 10.6 },
+         // the 1914 diversion dam across the old route north, at today's Auburn Game Farm Park (about 47.275 N, 122.207 W)
+         { u: .787, v: .05, lu: .645, lv: .047, text: "1914 · White River diversion dam", kind: "note", t: 13.2 } ],
     // Seeing Through The Trees: the sharp 1 m close-up fades in while the camera flies down to it
     8: [ { points: [], layer: "detail", t: 0.3 } ],
     3: [ { u: .7552, v: .7673, lu: .7079, lv: .7969, text: "Puyallup River", kind: "river", t: 2.3 },
@@ -393,40 +451,52 @@ format:
          { points: [], t: 4.7, layer: "orting" } ],                     // Orting's city limits fade in; the map already labels the town
     7: [ { points: [[.7419, .4689], [.7204, .5928]], lu: .8277, lv: .5483, text: "Oxbow scars", kind: "note", t: 2.6 },
          { points: [], lu: .8530, lv: .5911, kind: "why", t: 5.0,
-           term: "Oxbow", text: "A river bend that gets cut off when the river breaks through to a shorter path. The abandoned loop slowly fills in, leaving a curved scar a little lower than the ground around it." } ],
-    10: [ { u: .7148, v: .2951, lu: .8047, lv: .3189, text: "White River",    kind: "river", t: 2.3 },
+           defs: [ { term: "Meander", text: "A looping bend in a river. The water cuts into the outside of each bend and builds up the inside, so the loops slowly grow and shift across the valley." },
+                   { term: "Oxbow", text: "A meander that gets cut off when the river breaks through to a shorter path. The abandoned loop slowly fills in, leaving a curved scar a little lower than the ground around it." } ] } ],
+    // Where The White River Joins: both rivers flow in, meet at the confluence, and leave as one; then the flow numbers
+    10: [ { points: [], layer: "confl", t: 0.8 },
+         { u: .7148, v: .2951, lu: .8047, lv: .3189, text: "White River",    kind: "river", t: 2.3 },
          { u: .7663, v: .4152, lu: .8657, lv: .3867, text: "Puyallup River", kind: "river", t: 3.5 },
-         { u: .6297, v: .3699, lu: .6030, lv: .4699, text: "The White River Confluence",     kind: "note",  t: 4.7 },
-         { points: [], lu: .5452, lv: .5125, kind: "why", t: 6.4,
-           term: "Confluence", text: "The place where two rivers meet and join into one. Here the White River flows into the Puyallup, adding its water and glacial sediment." } ],
-    11: [ { u: .6400, v: .0810, lu: .7845, lv: .1410, text: "Within 1–2 m of the river", kind: "note", t: 4.1 },
+         { u: .6297, v: .3699, lu: .6030, lv: .435, text: "The White River Confluence",     kind: "note",  t: 4.7 },
+         { points: [], lu: .5452, lv: .48, kind: "why", t: 6.4,
+           term: "Confluence", text: "The place where two rivers meet and join into one. Here the White River flows into the Puyallup River, adding its water and glacial sediment." },
+         { points: [], lu: .5452, lv: .556, kind: "why", t: 8.4,
+           defs: [ { term: "Average flow", text: "USGS gauges, 2010 to 2024" },
+                   { term: "White River", text: "45m³/s", color: "#5cc8f0" },
+                   { term: "Puyallup River", text: "47m³/s", color: "#ffd24a" },
+                   { term: "Combined", text: "97m³/s, almost half from the White River", color: "#7CFC00" } ] } ],
+    11: [ { points: [], layer: "confl", t: 0 },
+          { points: [], lu: .60, lv: .50, kind: "why", tone: "yellow", t: 11.5,
+            term: "The importance of this map", text: "With the sheer amount of water that flows through these levees in such close proximity to towns built on ground only a meter or two higher, the true importance of this map becomes apparent. Knowing just how high every place sits in respect to these rivers shows where the water would go in the event of a levee failure." } ],   // How Much Water: keep the colored rivers on (KEEP holds them when coming from stop 10)
+    12: [ { u: .6400, v: .0810, lu: .7845, lv: .1410, text: "Within 1–2m of the river", kind: "note", t: 4.1 },
          { u: .6650, v: .1300, from: [.6104, .1111], t: 5.3, layer: "pacific" } ],   // pointer from the map's PACIFIC label into the city
-    12: [ { points: [[.4428, .2664], [.4001, .3847]], lu: .4916, lv: .2270, text: "Past flow paths", kind: "note", t: 2.8 },
-         { u: .5207, v: .3595, lu: .5182, lv: .3829, text: "Straightened and leveed, 1914–1924", kind: "note", t: 5.0 },
+    13: [ { points: [[.4428, .2664], [.4001, .3847]], lu: .4916, lv: .2270, text: "Past flow paths", kind: "note", t: 2.8 },
+         { u: .5207, v: .3595, lu: .5182, lv: .3829, text: "Straightened and leveed from 1915 on", kind: "note", t: 5.0 },
          { points: [], lu: .455, lv: .1828, kind: "why", t: 6.2,
-           text: "Why levees? After the 1906 flood, the White River was turned into the Puyallup, nearly doubling its flow. Levees kept the bigger river off the valley's farms." } ],
-    13: [ { u: .0879, v: .0845, lu: .2070, lv: .0314, text: "Sediment build-up",    kind: "note", t: 2.3, layer: "delta" },
+           text: "Why levees? After the 1906 flood, the White River was turned into the Puyallup River, adding a second river's water and sediment. Levees kept the bigger river off the valley's farms." } ],
+    14: [ { u: .0879, v: .0845, lu: .2070, lv: .0314, text: "Sediment build-up",    kind: "note", t: 2.3, layer: "delta" },
          { u: .2000, v: .1300, lu: .2680, lv: .0719, text: "Port of Tacoma",       kind: "note", t: 4.6, layer: "port" },
          { points: [], lu: .2680, lv: .0585, text: "Created by voters, 1918 · first ship 1921", kind: "note", t: 5.8 },
-         { u: .0040, v: .0558, lu: -.0560, lv: .0769, text: "Delta front drop-off · 6 m to 130 m deep", kind: "note", t: 7.0 } ],
-    // What The Data Told Us: yellow for what stood out, then red for the danger, then nothing more
-    14: [ { t: 2.0, box: "stood", tone: "yellow" },
+         { u: .0040, v: .0558, lu: -.0560, lv: .0769, text: "Delta front drop-off · 6m to 130m deep", kind: "note", t: 7.0 } ],
+    // What The Data Told Us: yellow for what stood out; the red danger pop-ups wait for the next stop
+    15: [ { t: 2.0, box: "stood", tone: "yellow" },
           { u: .7254, v: .7980, sx: .70, sy: .88, text: "Below the leveed river", kind: "note", tone: "yellow", t: 3.5 },
           { points: [[.7419, .4689], [.7204, .5928]], sx: .67, sy: .56, text: "Old meanders", kind: "note", tone: "yellow", t: 7.4 },
-          { u: .0600, v: .0650, sx: .63, sy: .32, text: "Delta front · 6 m to 130 m", kind: "note", tone: "yellow", t: 11.3, layer: "find-delta" },
-          { t: 15.9, box: "danger", tone: "red", dim: "yellow", dimLayers: ["find-delta"] },
-          { points: [[.6434, .1003], [.7254, .7980]], sx: .92, sy: .45, text: "Below the river · 4.3 km²", kind: "note", tone: "red", t: 16.9 },
-          { u: .4500, v: .4000, sx: .62, sy: .70, text: "Lahar hazard zone (USGS)", kind: "note", tone: "red", t: 20.7 } ],
+          { u: .0600, v: .0650, sx: .63, sy: .32, text: "Delta front · 6m to 130m", kind: "note", tone: "yellow", t: 11.3, layer: "find-delta" } ],
     // How It Was Made: point at the Orting Study tab in the menu
-    17: [ { el: ".navbar .nav-link", elText: "Orting Study", arrow: "Explore Next", t: 2.5 } ],
+    17: [ { points: [], lu: .39, lv: .65, kind: "stats", t: 2.5,
+            html: "<div class='st-h'>Where This Is</div><svg class='wa' viewBox='-4 -4 328 221' role='img' aria-label='Outline of Washington State with the story area marked between Tacoma and Mount Rainier'><path d='M310.8 5.8 L310.3 77.9 L310.6 155.8 L309.9 160.6 L315.1 170.8 L315.3 181.0 L233.5 180.7 L228.1 184.5 L212.3 185.8 L195.0 190.9 L185.3 196.6 L173.6 198.2 L168.4 195.3 L146.8 203.6 L145.5 199.8 L132.9 196.6 L122.1 197.6 L104.8 206.8 L84.5 200.4 L82.5 182.9 L78.8 175.9 L70.4 169.8 L66.7 170.4 L60.4 172.0 L53.5 165.3 L46.4 163.1 L40.5 166.6 L33.0 161.5 L34.5 153.5 L39.7 149.4 L31.7 137.3 L26.3 105.7 L23.0 101.5 L18.7 79.2 L10.9 70.6 L7.6 53.4 L12.0 41.9 L20.0 47.3 L36.2 54.6 L47.2 54.3 L58.3 57.2 L68.7 54.3 L73.6 59.4 L82.9 59.1 L89.4 71.9 L94.2 70.9 L95.1 88.1 L97.9 103.8 L101.8 102.2 L97.9 88.8 L99.0 75.7 L105.4 62.3 L100.2 56.9 L99.8 47.3 L95.9 36.8 L97.9 29.1 L95.3 20.2 L89.0 18.9 L83.2 12.2 L84.7 5.8 L310.8 5.8Z M86.2 46.0 L91.4 43.5 L90.5 55.3 L84.2 50.8 L86.2 46.0Z M74.1 30.1 L78.4 22.4 L84.2 31.7 L82.5 39.6 L73.4 37.4 L74.1 30.1Z' fill='rgba(134,193,209,.12)' stroke='#86c1d1' stroke-width='1.5' stroke-linejoin='round'/><rect x='96.4' y='105.3' width='12.6' height='14.6' fill='rgba(255,210,74,.35)' stroke='#ffd24a' stroke-width='2'/><circle cx='101.4' cy='87' r='3.2' fill='#f2f9fb'/><text x='108' y='84' class='t'>Seattle</text><path d='M124 124.5 L130 135 L118 135 Z' fill='#f2f9fb'/><text x='134' y='146' class='t'>Mount Rainier</text><text x='113' y='112' class='t y'>This story</text><text x='250' y='170' class='t s' text-anchor='middle'>WASHINGTON</text></svg><div class='st-c'>Its rivers carry water from Mount Rainier to Puget Sound at Tacoma, about 50km south of Seattle.</div>" } ],
+    18: [ { el: ".navbar .nav-link", elText: "Orting Study", arrow: "Explore Next", t: 2.5 },
+          { points: [], lu: .39, lv: .65, kind: "stats", t: 3.2,
+            html: "<div class='st-h'>Credits</div><div class='st'><b>Jordan Machtolff</b>Map, analysis and story</div><div class='st'><b>GIS 510 (Python &amp; R)</b>Final project, December 2026</div><div class='st'><b>Live site</b><a href='https://jdoit0611.github.io/puyallup_rem/'>jdoit0611.github.io/puyallup_rem</a></div><div class='st'><b>Code</b><a href='https://github.com/JDoit0611/puyallup_rem'>github.com/JDoit0611/puyallup_rem</a></div>" } ],
     // Where's The Danger?: the red layers fade in here, with their labels
-    15: [ { points: [[.6434, .1003], [.7254, .7980]], sx: .92, sy: .45, text: "Below the river · 4.3 km²", kind: "note", tone: "red", t: 2.0, layer: "find-below" },
+    16: [ { points: [[.6434, .1003], [.7254, .7980]], sx: .92, sy: .45, text: "Below the river · 4.3km²", kind: "note", tone: "red", t: 2.0, layer: "find-below" },
           { u: .4500, v: .4000, sx: .62, sy: .70, text: "Lahar hazard zone (USGS)", kind: "note", tone: "red", t: 3.5, layer: "find-lahar" } ],
   };
 
   // north arrow and scale bar sit in the top-right corner; on the close-up stop they tuck into the card instead
   const HUD = { 8: "card" };
-  const KEEP = {};   // layers that stay on when the story moves into a stop (stop: [layer names])
+  const KEEP = { 11: ["confl"] };   // layers that stay on when the story moves into a stop (stop: [layer names])
 
   document.addEventListener("DOMContentLoaded", () => {
     const cards = [...document.querySelectorAll(".cr-section .new-trigger")];
@@ -442,6 +512,33 @@ format:
     cards.forEach((c, i) => c.querySelectorAll(".float").forEach(f => {
       f.classList.add("float-card"); f.dataset.card = i; document.body.appendChild(f); floats.push(f);
     }));
+    // keep every card a little way in from the menu bar and the bottom of the screen: --nudge slides it up or down
+    const EDGE = 24;
+    const edgeR = () => innerWidth > 800 ? Math.max(20, (innerWidth - 1700) * .33) : 10;   // matches --edge-r in the CSS
+    const navBottom = () => { const nb = document.querySelector(".navbar"); return nb ? nb.getBoundingClientRect().bottom : 0; };
+    const fitCards = () => {
+      const top0 = navBottom() + EDGE, bottom0 = innerHeight - EDGE, phone = innerWidth <= 800;
+      [...cards.map(c => c.querySelector(".narrative")), ...floats].forEach(n => {
+        if (!n) return;
+        n.style.setProperty("--nudge", "0px"); n.style.setProperty("--fit", "1"); n.style.height = "";
+        if (phone) return;
+        const avail = bottom0 - top0;
+        // never scroll: a card taller than the room it has is scaled down, whole, until it fits.
+        // Full-height diagram cards are measured at their natural height first, then stretched to the room (never squeezed)
+        const wide = n.classList.contains("wide-dg");
+        if (wide) n.style.height = "auto";
+        const full = Math.max(n.offsetHeight, n.scrollHeight), fit = Math.min(1, avail / full);
+        if (wide) n.style.height = Math.max(full, avail) + "px";
+        n.style.setProperty("--fit", fit);
+        const h = (wide ? Math.max(full, avail) : full) * fit, t = parseFloat(getComputedStyle(n).top) - h / 2;
+        let nudge = 0;
+        if (t + h > bottom0) nudge = bottom0 - (t + h);
+        if (t + nudge < top0) nudge = top0 - t;
+        n.style.setProperty("--nudge", nudge + "px");
+      });
+    };
+    fitCards(); window.addEventListener("resize", fitCards); window.addEventListener("load", fitCards);
+    if (document.fonts) document.fonts.ready.then(fitCards);
 
     // ---- callouts ----------------------------------------------------------------------------
     let timers = [];
@@ -472,7 +569,7 @@ format:
         if (h) h.classList.add("on");
         return;
       }
-      if (!c.text && !c.from && !c.arrow) return;                   // a layer on its own, no label or pointer
+      if (!c.text && !c.defs && !c.html && !c.from && !c.arrow) return;                // a layer on its own, no label or pointer
       const r = base.getBoundingClientRect();           // where the map is on screen right now
       if (c.el && !c.pinned) {                           // bring the auto-hidden menu bar back, then point once it has slid in
         const hdr = document.getElementById("quarto-header");
@@ -502,13 +599,19 @@ format:
       let ly = c.sy != null ? c.sy * innerHeight : r.top + c.lv * r.height;
       const lab = document.createElement("div");
       lab.className = "callout-label " + c.kind + (c.tone ? " tone-" + c.tone : "");
-      if (c.term) {                                      // a definition: "• Term: text", with the term in bold
-        const b = document.createElement("strong"); b.textContent = c.term + ":";
-        lab.append("• ", b, " " + c.text);
+      if (c.html) lab.innerHTML = c.html;               // a small panel of our own markup (last two stops)
+      else if (c.term || c.defs) {                            // definitions: "• Term: text", with the term in bold; defs = several in one box
+        (c.defs || [{ term: c.term, text: c.text }]).forEach((d, n) => {
+          const row = document.createElement("div"), b = document.createElement("strong");
+          if (n) row.style.marginTop = ".5em";
+          if (d.color) { row.style.color = d.color; b.style.color = d.color; }   // optional color for a whole line
+          b.textContent = d.term + ":"; row.append("• ", b, " " + d.text); lab.append(row);
+        });
       } else lab.textContent = c.text;
       if (!c.from) layer.append(lab);
       const w = c.from ? 0 : lab.offsetWidth / 2 + 6, h = c.from ? 0 : lab.offsetHeight / 2 + 6;
-      if (!c.from) lx = Math.min(Math.max(lx, w + 10), innerWidth - w - 10);   // keep the whole label on screen on smaller windows
+      if (!c.from) lx = Math.min(Math.max(lx, w + 10), innerWidth - w - Math.max(10, edgeR()));   // keep the whole label on screen on smaller windows
+      if (!c.from && c.sy == null) ly = Math.min(Math.max(ly, navBottom() + h + 14), innerHeight - h - 14);   // and clear of the menu bar and bottom edge
       lab.style.left = lx + "px"; lab.style.top = ly + "px";
       const g = document.createElementNS(NS, "g");
       if (c.tone) g.setAttribute("class", "tone-" + c.tone);
@@ -545,6 +648,14 @@ format:
     const hud = document.getElementById("hud"); document.body.appendChild(hud);
     const hudLen = hud.querySelector(".len"), hudBar = hud.querySelector(".bar");
     let hudTimer = null;
+    // the menu bar hides on scroll; the north arrow follows it up and down (stops with a special spot keep theirs)
+    hud.style.transition = "opacity .6s ease, top .35s ease";
+    let hudRaf = 0;
+    const followNav = () => { cancelAnimationFrame(hudRaf); hudRaf = requestAnimationFrame(() => {
+      if (!hud.classList.contains("row") && hud.classList.contains("on")) hud.style.top = (Math.max(navBottom(), 0) + 20) + "px"; }); };
+    window.addEventListener("scroll", followNav, { passive: true });
+    const navEl = document.querySelector("#quarto-header");
+    if (navEl) navEl.addEventListener("transitionend", followNav);
     const placeHud = i => {
       clearTimeout(hudTimer); hud.classList.remove("on");
       if (i < 0) return;
@@ -553,21 +664,25 @@ format:
         const nice = [100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000];
         const m = nice.find(n => n * pxPerM >= 70) || 10000;
         hudBar.style.width = Math.round(m * pxPerM) + "px";
-        hudLen.textContent = m >= 1000 ? (m / 1000) + " km" : m + " m";
+        hudLen.textContent = m >= 1000 ? (m / 1000) + "km" : m + "m";
         hud.classList.remove("row");
         const w = hud.offsetWidth, h = hud.offsetHeight;
         let x, y;
         if (HUD[i] === "card") {                         // no dark ground free on this stop: sit in the card's empty top-right corner
-          const c = cards[i].querySelector(".narrative").getBoundingClientRect();
+          const card = cards[i].querySelector(".narrative"), c = card.getBoundingClientRect();
           hud.classList.add("row");
-          x = c.right - hud.offsetWidth - 28; y = c.top + 20;
+          // beside the kicker and heading, lined up with the card's right text edge
+          const k = card.querySelector(".kicker"), h2 = card.querySelector("h2");
+          const top = (k || h2 || card).getBoundingClientRect().top, bot = (h2 || k || card).getBoundingClientRect().bottom;
+          const pad = h2 ? c.right - h2.getBoundingClientRect().right : 40;
+          x = c.right - hud.offsetWidth - Math.max(pad, 24) - 40; y = top - 4;   // top lines up with the kicker
         } else {
-          x = innerWidth - w - 28; y = 82;
+          x = innerWidth - w - Math.max(28, edgeR()); y = Math.max(navBottom(), 0) + 20;   // just under the menu bar, or near the top once it hides
         }
-        x = Math.min(Math.max(x, 60), innerWidth - w - 16); y = Math.min(Math.max(y, 70), innerHeight - h - 70);
+        x = Math.min(Math.max(x, 60), innerWidth - w - Math.max(16, edgeR())); y = Math.min(Math.max(y, 20), innerHeight - h - 70);
         hud.style.left = x + "px"; hud.style.top = y + "px";
         hud.classList.add("on");
-      }, 1750);
+      }, HUD[i] === "card" ? 2000 : 1750);   // a card-mounted arrow waits for its card to finish sliding in
     };
     window.addEventListener("resize", () => placeHud(activeIndex));
     const setActive = el => {
@@ -616,7 +731,9 @@ format:
     };
     const handles = dir => !document.body.classList.contains("tour-open") && inStory() && current() + dir >= 0;
 
+    const tourOpen = () => document.body.classList.contains("tour-open");
     window.addEventListener("wheel", e => {
+      if (tourOpen()) { e.preventDefault(); return; }   // the map stays put while the welcome card or tour is open
       if (Math.abs(e.deltaY) < 2) return;
       const now = performance.now(), quiet = now - lastInput > 250;
       lastInput = now;
@@ -628,6 +745,8 @@ format:
 
     window.addEventListener("keydown", e => {
       const k = e.key;
+      if (tourOpen() && ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(k)) { e.preventDefault(); return; }
+      if (tourOpen() && k === " " && !e.target.closest("button")) { e.preventDefault(); return; }
       const dir = (k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) ? 1
                 : (k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) ? -1 : 0;
       if (!dir || !handles(dir)) return;
@@ -638,6 +757,7 @@ format:
     let y0 = null;
     window.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
     window.addEventListener("touchmove", e => {
+      if (tourOpen()) { e.preventDefault(); return; }
       if (y0 !== null && handles((y0 - e.touches[0].clientY) > 0 ? 1 : -1)) e.preventDefault();
     }, { passive: false });
     window.addEventListener("touchend", e => {
@@ -677,7 +797,7 @@ format:
     const STEPS = [
       { title: "Jump to any stop", text: "Each dot is one stop in the story. Hover a dot to see its name, and click to fly straight there.",
         target: () => rectOf(scrub) },
-      { title: "Move one stop at a time", text: "Scroll one notch, press the ↑ ↓ arrow keys or the space bar, or swipe on a phone. The map flies to the next place and a new card slides in.",
+      { title: "Move one stop at a time", text: "Scroll, press the ↑ ↓ arrow keys / space bar, or swipe on a phone. The map flies to the next place and a new card slides in.",
         target: () => rectOf(cards[current()].querySelector(".narrative")) },
       { title: "Give each stop a moment", text: "After the map lands, labels, definitions and map layers pop in one at a time. Wait a few seconds before moving on.",
         target: () => ({ left: innerWidth * .46, top: innerHeight * .16, width: innerWidth * .44, height: innerHeight * .66 }) },
@@ -751,7 +871,12 @@ format:
     const openTour = () => {
       if (current() !== 0) window.scrollTo({ top: centreY(cards[0]), behavior: "instant" });
       document.body.classList.add("tour-open"); welcome();
+      tourY = window.scrollY;
     };
+    let tourY = 0;
+    window.addEventListener("scroll", () => {      // catches scrollbar drags and anything else
+      if (document.body.classList.contains("tour-open") && Math.abs(window.scrollY - tourY) > 1) window.scrollTo(0, tourY);
+    });
     const closeTour = () => {
       document.body.classList.remove("tour-open"); tour.classList.remove("stepping");
       try { localStorage.setItem("puyallup-intro-seen", "1"); } catch (e) {}
@@ -806,12 +931,12 @@ How to read the map
 :::
 ## Height Above The River
 
-This is a **relative elevation model**. Instead of height above sea level, each spot shows how far it sits above the nearest river. The downstream slope is removed, so the shape of the floodplain stands out.
+This is a **relative elevation model**. Instead of height above sea level, each area shows how far it sits above the nearest river. The downstream slope is removed, so the shape of the floodplain stands out.
 
 ::: legend-bar
 :::
 ::: legend-ends
-<span>River level</span><span>10 m or more above</span>
+<span>River level</span><span>10m or more above</span>
 :::
 
 ::: scroll-hint
@@ -819,13 +944,13 @@ Scroll ↓
 :::
 :::
 
-:::{focus-on="cr-map" pan-to="-27.6%,-37.4%" scale-by="2.37" .diagram-card .wide-dg style="--x: 0.042; --cy: 0.5; --w: 0.593; --maxw: 4000px"}
+:::{focus-on="cr-map" pan-to="-27.6%,-37.4%" scale-by="2.37" .diagram-card .wide-dg style="--x: 0.101; --cy: 0.5; --w: 0.56; --maxw: 4000px"}
 ::: kicker
 How to read the map
 :::
 ## Reading The REM
 
-Picture a slice across the valley. The dashed line is the river's level, spread out under the whole valley. A spot's color is the gap between the ground and that line.
+Picture a slice across the valley. The dashed line is the river's level, spread out under the whole valley. An area's color is the gap between the ground and that line.
 
 ```{=html}
 <div class="dg"><svg viewBox="0 30 640 300" role="img" aria-label="Cross-section of the valley: the river's water surface is spread sideways under the valley, and the REM is the gap between it and the ground">
@@ -840,9 +965,9 @@ Picture a slice across the valley. The dashed line is the river's level, spread 
   <g class="a2"><line x1="20" y1="217" x2="600" y2="217" stroke="#5cc8f0" stroke-width="2.5" stroke-dasharray="8 6"/>
     <text x="332" y="246" fill="#5cc8f0" font-size="22">river level</text></g>
   <g class="a3"><line x1="199" y1="174" x2="199" y2="213" stroke="#ffd24a" stroke-width="2.5" marker-start="url(#dgah)" marker-end="url(#dgah)"/>
-    <text x="215" y="156" fill="#ffd24a" font-size="22">REM ≈ 1.6 m · floodplain</text></g>
+    <text x="215" y="156" fill="#ffd24a" font-size="22">REM ≈ 1.6m · floodplain</text></g>
   <g class="a4"><line x1="565" y1="102" x2="565" y2="213" stroke="#ffd24a" stroke-width="2.5" marker-start="url(#dgah)" marker-end="url(#dgah)"/>
-    <text x="552" y="96" fill="#ffd24a" font-size="22" text-anchor="end">REM ≈ 10 m · terrace</text></g>
+    <text x="552" y="96" fill="#ffd24a" font-size="22" text-anchor="end">REM ≈ 10m · terrace</text></g>
 </svg></div>
 ```
 
@@ -859,7 +984,7 @@ Upstream · Orting
 :::
 ## Between Two Rivers
 
-Orting sits between the Puyallup and the braided Carbon, on ground built by mudflows from Mount Rainier. Nearly half of the Orting study area is within **3 m** of the river, and the ground southwest of town sits **below** the leveed Puyallup next to it.
+Orting sits between the Puyallup and the braided Carbon Rivers on ground built by mudflows from Mount Rainier. Nearly half of the Orting study area is within **3m** of the river and the ground southwest of town sits **below** the leveed Puyallup River next to it.
 
 ::: scroll-hint
 Scroll ↓
@@ -874,7 +999,7 @@ Upstream · Orting · 2011 to 2020
 
 Comparing LiDAR from 2011 and 2020 shows where the ground changed. [Coral]{.erode} is **erosion**, where banks were cut away. [Blue]{.deposit} is **deposition**, where new gravel bars built up.
 
-In nine years the rivers reworked about **1.1 million m³** of sediment. The Carbon below Orting moved the most.
+In nine years the rivers reworked about **1.1 million m³** of sediment. The Carbon River below Orting moved the most.
 
 ::: scroll-hint
 Scroll ↓
@@ -918,7 +1043,7 @@ Upstream · Orting · for scale
 :::
 ## How Much Is 1.1 Million m³?
 
-Pile the sediment the rivers moved near Orting onto one football field, and watch it grow.
+Combine all the sediment the rivers near Orting moved onto one football field and watch how quickly it grows.
 
 ```{=html}
 <div class="dg needle"><svg viewBox="0 20 640 320" role="img" aria-label="Animation: the 1.1 million cubic meters of sediment piled on a football field rises about 205 meters, taller than the 184 meter Space Needle drawn beside it at the same scale">
@@ -930,7 +1055,7 @@ Pile the sediment the rivers moved near Orting onto one football field, and watc
     <line x1="20" y1="300" x2="620" y2="300" stroke="#d3ecf2" stroke-width="2"/>
     <rect x="110" y="300" width="127" height="8" fill="#3f8a55"/>
     <g stroke="#e8f3f6" stroke-width="1.2" opacity=".85"><line x1="121" y1="300" x2="121" y2="308"/><line x1="226" y1="300" x2="226" y2="308"/><line x1="147" y1="301" x2="147" y2="307"/><line x1="173" y1="301" x2="173" y2="307"/><line x1="200" y1="301" x2="200" y2="307"/></g>
-    <text x="173" y="330" fill="#9dbfcc" font-size="17" text-anchor="middle">football field · 110 m</text>
+    <text x="173" y="330" fill="#9dbfcc" font-size="17" text-anchor="middle">football field · 110m</text>
     <!-- Space Needle, 184 m, same scale: legs, waist, halo, top house, spire -->
     <g fill="#e8f3f6">
       <path d="M432 300 L 447 300 L 466 196 L 470 140 L 466 140 L 462 196 Z" opacity=".9"/>
@@ -946,13 +1071,13 @@ Pile the sediment the rivers moved near Orting onto one football field, and watc
   </g>
   <g class="a2">
     <line x1="250" y1="88" x2="560" y2="88" stroke="#e8f3f6" stroke-width="1.5" stroke-dasharray="6 5" opacity=".7"/>
-    <text x="566" y="94" fill="#e8f3f6" font-size="18">184 m</text>
+    <text x="566" y="94" fill="#e8f3f6" font-size="18">184m</text>
   </g>
   <rect class="grow" x="110" y="64" width="127" height="236" fill="url(#sed)"/>
   <rect class="grow" x="110" y="64" width="127" height="236" fill="url(#strata)"/>
   <g class="ride">
     <line x1="104" y1="64" x2="243" y2="64" stroke="#ffd24a" stroke-width="2.5"/>
-    <text x="100" y="70" fill="#ffd24a" font-size="19" text-anchor="end">205 m</text>
+    <text x="100" y="70" fill="#ffd24a" font-size="19" text-anchor="end">205m</text>
   </g>
   <g class="a5">
     <text x="300" y="58" fill="#ffd24a" font-size="19">1.1 million m³ of sediment</text>
@@ -960,7 +1085,7 @@ Pile the sediment the rivers moved near Orting onto one football field, and watc
 </svg></div>
 ```
 
-It would stand about **205 m** tall, higher than the Space Needle. That's about 33 dump-truck loads a day for nine years, moved by the rivers alone.
+It would stand about **205m** tall, higher than the Space Needle. That's about 33 dump-truck loads a day for nine years, moved by the rivers alone.
 
 ::: scroll-hint
 Scroll ↓
@@ -973,7 +1098,7 @@ The middle valley
 :::
 ## Scars Of Old Channels
 
-Below Orting the valley widens. Pale curves on the valley floor are old meanders the river left behind, still a little lower than the ground around them.
+Below Orting the valley widens. Pale curves on the valley floor are old meanders, the looping bends the river left behind as it moved. They still sit a little lower than the ground around them.
 
 ::: scroll-hint
 Scroll ↓
@@ -1009,7 +1134,7 @@ Most of these old channels are hidden under fields, trees and houses. From the r
   <g class="a4">
     <circle cx="34" cy="66" r="6" fill="#a7d8b0"/><text x="48" y="73" fill="#a7d8b0" font-size="20">hits leaves and roofs</text>
     <circle cx="34" cy="98" r="6" fill="#5cc8f0"/><text x="48" y="105" fill="#5cc8f0" font-size="20">reaches bare ground</text>
-    <text x="300" y="306" fill="#d3ecf2" font-size="20" text-anchor="middle">old channel, about 1 m deep</text>
+    <text x="300" y="306" fill="#d3ecf2" font-size="20" text-anchor="middle">old channel, about 1m deep</text>
     <text x="540" y="52" fill="#9dbfcc" font-size="18" text-anchor="end">laser pulses</text>
   </g>
 </svg></div>
@@ -1028,9 +1153,9 @@ Sumner · 1906
 :::
 ## A River That Changed Direction
 
-Until 1906, most of the White River turned north at Auburn and flowed into the Green River, on toward Seattle's Elliott Bay.
+Until 1906, most of the White River turned north at Auburn into the Green River and on to Seattle's Elliott Bay.
 
-That November, a flood and a logjam sent it south down the small Stuck River channel instead. A wall later locked it in place, and the Puyallup at Sumner suddenly had to carry a second river's water and sediment.
+In November 1906, a flood and logjam sent it south down the small Stuck River instead. A 1914 dam kept it there, so the Puyallup River in Sumner suddenly carried a second river's water and sediment.
 
 ::: scroll-hint
 Scroll ↓
@@ -1043,7 +1168,57 @@ Sumner
 :::
 ## Where The White River Joins
 
-At Sumner the White River comes in from the north. It hasn't always: until a flood in 1906 changed its course, most of the White River flowed north toward Seattle.
+In Sumner the White River joins the Puyallup River from the north. From here to the bay, one leveed channel carries the water and glacial sediment of all three rivers: the Puyallup, Carbon and White.
+
+::: scroll-hint
+Scroll ↓
+:::
+:::
+
+:::{focus-on="cr-map" pan-to="-44.8%,22.4%" scale-by="2.8" .diagram-card style="--x: 0.04; --cy: 0.5; --w: 0.42"}
+::: kicker
+Sumner · for scale
+:::
+## How Much Water Is 97m³ A Second?
+
+Send the White and Puyallup Rivers into an Olympic swimming pool and time how long it takes to fill.
+
+```{=html}
+<div class="dg pool"><svg viewBox="0 20 640 320" role="img" aria-label="Animation: the White River at 45 cubic meters a second and the Puyallup River at 47 cubic meters a second join and pour into a 2,500 cubic meter Olympic pool, which fills in about 26 seconds">
+  <defs>
+    <linearGradient id="poolwater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ec"/><stop offset="1" stop-color="#1f6f96"/></linearGradient>
+  </defs>
+  <g class="a1">
+    <line x1="40" y1="200" x2="150" y2="200" stroke="#d3ecf2" stroke-width="2"/>
+    <line x1="470" y1="200" x2="600" y2="200" stroke="#d3ecf2" stroke-width="2"/>
+    <path d="M150 200 L 150 300 L 470 300 L 470 200" fill="none" stroke="#d3ecf2" stroke-width="3" stroke-linejoin="round"/>
+    <text x="310" y="330" fill="#9dbfcc" font-size="17" text-anchor="middle">Olympic pool · 50m × 25m × 2m = 2,500m³</text>
+    <circle cx="566" cy="140" r="30" fill="none" stroke="#d3ecf2" stroke-width="2" opacity=".85"/>
+    <g stroke="#d3ecf2" stroke-width="2" opacity=".6"><line x1="566" y1="110" x2="566" y2="116"/><line x1="596" y1="140" x2="590" y2="140"/><line x1="566" y1="170" x2="566" y2="164"/><line x1="536" y1="140" x2="542" y2="140"/></g>
+    <line class="hand" x1="566" y1="140" x2="566" y2="117" stroke="#ffd24a" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="566" cy="140" r="3" fill="#ffd24a"/>
+  </g>
+  <rect class="fill" x="152" y="212" width="316" height="86" fill="url(#poolwater)" opacity=".9"/>
+  <g class="a2">
+    <path d="M60 60 C 150 60, 230 90, 290 126" fill="none" stroke="#5cc8f0" stroke-width="12" stroke-linecap="round"/>
+    <path d="M500 60 C 440 70, 380 95, 330 126" fill="none" stroke="#ffd24a" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <path class="flow" d="M60 60 C 150 60, 230 90, 290 126" pathLength="1" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <path class="flow" d="M500 60 C 440 70, 380 95, 330 126" pathLength="1" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <path class="pour" d="M290 126 Q 310 136 330 126 L 322 150 L 316 212 L 304 212 L 298 150 Z" fill="#cfeaf3"/>
+  <path class="pour-flow" d="M310 134 L 310 212" pathLength="1" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <g class="a3">
+    <text x="60" y="46" fill="#5cc8f0" font-size="18">White River · 45m³/s</text>
+    <text x="500" y="46" fill="#ffd24a" font-size="18" text-anchor="middle">Puyallup River · 47m³/s</text>
+    <text x="340" y="172" fill="#e8f3f6" font-size="18">97m³/s</text>
+  </g>
+  <g class="a5">
+    <text x="566" y="98" fill="#ffd24a" font-size="19" text-anchor="middle">26 seconds</text>
+  </g>
+</svg></div>
+```
+
+The pool is full in about **26 seconds**. That's around 3,300 pools a day, almost half of them from the White River.
 
 ::: scroll-hint
 Scroll ↓
@@ -1057,7 +1232,7 @@ Pacific
 ## A Valley Level With Its River
 
 ::: {.float style="--x: .429; --cy: .582; --w: .2"}
-Around Pacific the whole valley floor glows. Almost all of it sits within a meter or two of the White River, the brightest ground anywhere on the map.
+Around Pacific the whole valley floor glows. Almost all of it sits only a meter or two above the White River, the brightest ground anywhere on the map.
 :::
 
 ::: scroll-hint
@@ -1071,7 +1246,7 @@ Puyallup and Fife
 :::
 ## A River In A Straight Line
 
-Downstream, the Puyallup runs straight between levees. The curving scars across the floor show where it used to wander before it was confined.
+Downstream, the Puyallup River runs straight between levees. The curving scars across the floor show where it used to wander before it was confined.
 
 ::: scroll-hint
 Scroll ↓
@@ -1084,7 +1259,7 @@ Commencement Bay
 :::
 ## Where The Sediment Goes
 
-At the mouth, the river's sediment builds a delta. Much of the old tideflat is now the Port of Tacoma. Offshore, the seafloor shows the delta front dropping into water more than **150 m** deep.
+At the mouth, the river's sediment builds a delta. Much of the old tideflat is now the Port of Tacoma. Offshore, the seafloor shows the delta front dropping into water more than **150m** deep.
 
 ::: scroll-hint
 Scroll ↓
@@ -1100,7 +1275,7 @@ The takeaway
 ::: find-grid
 ::: find-item
 ### What we found
-Most of the valley floor sits within a few meters of its rivers. Nearly half the Orting study area is within **3 m**, and around Pacific almost everything is within **1–2 m**. The rivers are still moving: about **1.1 million m³** of sediment was reworked near Orting in nine years.
+Most of the valley floor sits within a few meters of its rivers. Nearly half the Orting study area is within **3m**, and around Pacific almost everything is within **1–2m**. The rivers are still moving: about **1.1 million m³** of sediment was reworked near Orting in nine years.
 :::
 
 ::: find-item
@@ -1110,7 +1285,7 @@ Towns, farms and the Port are built on the rivers' own floodplain. Levees keep t
 
 ::: {.find-item .stood}
 ### What stood out
-Southwest of Orting the ground sits **below** the leveed river beside it. Old meanders still show through a century of farming and building, and the delta front drops from about **6 m** to **130 m** deep in roughly 2 km.
+Southwest of Orting the ground sits **below** the leveed river beside it. Old meanders still show through a century of farming and building, and the delta front drops from about **6m** to **130m** deep in roughly 2km.
 :::
 
 ::: {.find-item .danger}
@@ -1133,7 +1308,7 @@ The crucial takeaway
 ::: find-grid
 ::: {.find-item .danger}
 ### Below the river
-These **4.3 km²** sit lower than the river beside them. If a levee is overtopped or breaks, water flows in and can't drain back out. It pools until the river drops or it's pumped out. Most is around Pacific and Algona, plus a pocket southwest of Orting.
+These **4.3km²** sit lower than the river beside them. If a levee is overtopped or breaks, water flows in and can't drain back out. It pools until the river drops or it's pumped out. Most occurs around Pacific and Algona, plus a pocket southwest of Orting.
 :::
 
 ::: {.find-item .danger}
@@ -1157,7 +1332,7 @@ Scroll ↓
 :::
 :::
 
-:::{focus-on="cr-map" pan-to="-30%,0%" scale-by="1.3" .closing style="--x: 0.06; --cy: 0.5; --w: 0.5"}
+:::{focus-on="cr-map" pan-to="14.5%,0%" scale-by="1.18" .closing style="--x: 0.06; --cy: 0.5; --w: 0.5"}
 ::: kicker
 In the end
 :::
@@ -1176,7 +1351,7 @@ Scroll ↓
 :::
 :::
 
-:::{focus-on="cr-map" pan-to="18%,0%" scale-by="1" .made style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px"}
+:::{focus-on="cr-map" pan-to="14.5%,0%" scale-by="1.18" .made style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px"}
 ::: kicker
 Behind the map
 :::
@@ -1185,27 +1360,27 @@ Behind the map
 ::: made-grid
 ::: made-item
 ### Land
-USGS 3DEP 1 m lidar DEMs (Pierce County 2020, King County 2021), resampled to 3 m. Small gaps were filled from the USGS 10 m DEM.
+USGS 3DEP 1m lidar DEMs (Pierce County 2020, King County 2021), resampled to 3m. Small gaps were filled from the USGS 10m DEM.
 :::
 
 ::: made-item
 ### Seafloor
-NOAA NCEI CUDEM topobathy, about 3 m, shows the delta front under Commencement Bay.
+NOAA NCEI CUDEM topobathy, about 3m, shows the delta front under Commencement Bay.
 :::
 
 ::: made-item
 ### Rivers
-USGS National Hydrography Dataset centerlines for the Puyallup, White and Carbon rivers.
+USGS National Hydrography Dataset centerlines for the Puyallup, White and Carbon Rivers.
 :::
 
 ::: made-item
 ### Relative Elevation
-The water surface was sampled every 25 m along each river, interpolated across the valley (IDW), smoothed, and subtracted from the DEM, following Daniel Coe's method.
+The water surface was sampled every 25m along each river, interpolated across the valley (IDW), smoothed, and subtracted from the DEM, following Daniel Coe's method.
 :::
 
 ::: made-item
 ### Change, 2011 To 2020
-Pierce County lidar from 2011 and 2020, differenced. A 0.19 m offset measured on stable ground was removed, and change under 0.23 m (the level of detection) was left out.
+Pierce County lidar from 2011 and 2020, differenced. A 0.19m offset measured on stable ground was removed, and change under 0.23m (the level of detection) was left out.
 :::
 
 ::: made-item
@@ -1231,21 +1406,74 @@ Python with rasterio, NumPy and matplotlib. Scrollytelling with the Closeread ex
   <img class="layer layer-port" src="figures/port_overlay.webp" alt="Port of Tacoma today, its ground from the 3 m lidar DEM" onerror="this.remove()">
   <img class="layer layer-detail" src="figures/oxbow_detail.webp" alt="Close-up of old river channels south of Sumner, from 1 m lidar" decoding="async" onerror="this.remove()">
   <svg class="layer layer-whitehist" viewBox="0 0 24000 28000" preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="whIn" gradientUnits="userSpaceOnUse" x1="23400" y1="3780" x2="22200" y2="1650">
+    <defs><linearGradient id="whIn" gradientUnits="userSpaceOnUse" x1="23672" y1="3587" x2="22200" y2="1650">
       <stop offset="0" stop-color="#5cc8f0" stop-opacity="0"/><stop offset="1" stop-color="#5cc8f0"/></linearGradient>
-      <linearGradient id="whInGlow" gradientUnits="userSpaceOnUse" x1="23400" y1="3780" x2="22200" y2="1650">
+      <linearGradient id="whInGlow" gradientUnits="userSpaceOnUse" x1="23672" y1="3587" x2="22200" y2="1650">
       <stop offset="0" stop-color="#f2f9fb" stop-opacity="0"/><stop offset="1" stop-color="#f2f9fb"/></linearGradient></defs>
-    <path class="wh-glow wh-up" style="stroke: url(#whInGlow)" d="M23400 3780 C23340 3705 23166 3597 23040 3332 C22914 3067 22808 2493 22642 2192 C22476 1892 22299 1728 22044 1529 C21789 1330 21390 1113 21113 997 C20836 881 20580 843 20381 832 C20181 820 20048 847 19915 930 C19782 1013 19706 1169 19584 1330 C19462 1491 19290 1791 19186 1896 C19082 2001 18998 1949 18960 1960" pathLength="1"/>
-    <path class="wh-line wh-up" d="M23400 3780 C23340 3705 23166 3597 23040 3332 C22914 3067 22808 2493 22642 2192 C22476 1892 22299 1728 22044 1529 C21789 1330 21390 1113 21113 997 C20836 881 20580 843 20381 832 C20181 820 20048 847 19915 930 C19782 1013 19706 1169 19584 1330 C19462 1491 19290 1791 19186 1896 C19082 2001 18998 1949 18960 1960" pathLength="1" stroke="url(#whIn)"/>
+    <path class="wh-glow wh-up" style="stroke: url(#whInGlow)" d="M23672 3587 L23531 3429 L23501 3323 L23458 3251 L23410 3222 L23303 3214 L23170 3261 L23082 3270 L23044 3263 L22969 3192 L22882 3141 L22898 3098 L22877 2986 L22887 2887 L22857 2763 L22798 2661 L22737 2503 L22726 2305 L22674 2165 L22463 2034 L22342 1878 L22223 1813 L22178 1741 L22098 1661 L22024 1638 L21988 1596 L21856 1509 L21816 1493 L21747 1496 L21656 1468 L21519 1369 L21436 1329 L21343 1205 L21295 1170 L21069 1051 L20901 902 L20818 865 L20705 852 L20633 897 L20491 906 L20422 895 L20332 924 L20250 927 L20105 974 L19965 1048 L19906 1097 L19870 1163 L19783 1204 L19658 1286 L19576 1422 L19528 1545 L19490 1701 L19432 1768 L19232 1860 L19135 1928 L19131 1945 L18964 1972" pathLength="1"/>
+    <path class="wh-line wh-up" d="M23672 3587 L23531 3429 L23501 3323 L23458 3251 L23410 3222 L23303 3214 L23170 3261 L23082 3270 L23044 3263 L22969 3192 L22882 3141 L22898 3098 L22877 2986 L22887 2887 L22857 2763 L22798 2661 L22737 2503 L22726 2305 L22674 2165 L22463 2034 L22342 1878 L22223 1813 L22178 1741 L22098 1661 L22024 1638 L21988 1596 L21856 1509 L21816 1493 L21747 1496 L21656 1468 L21519 1369 L21436 1329 L21343 1205 L21295 1170 L21069 1051 L20901 902 L20818 865 L20705 852 L20633 897 L20491 906 L20422 895 L20332 924 L20250 927 L20105 974 L19965 1048 L19906 1097 L19870 1163 L19783 1204 L19658 1286 L19576 1422 L19528 1545 L19490 1701 L19432 1768 L19232 1860 L19135 1928 L19131 1945 L18964 1972" pathLength="1" stroke="url(#whIn)"/>
     <path class="wh-ghost" d="M18960 1960 C18944 1867 18900 1610 18864 1400 C18828 1190 18780 957 18744 700 C18708 443 18672 187 18648 -140 C18624 -467 18612 -840 18600 -1260 C18588 -1680 18580 -2427 18576 -2660" pathLength="1" stroke="#ffb04a"/>
     <path class="wh-glow wh-old" d="M18960 1960 C18944 1867 18900 1610 18864 1400 C18828 1190 18780 957 18744 700 C18708 443 18672 187 18648 -140 C18624 -467 18612 -840 18600 -1260 C18588 -1680 18580 -2427 18576 -2660" pathLength="1"/>
     <path class="wh-line wh-old" d="M18960 1960 C18944 1867 18900 1610 18864 1400 C18828 1190 18780 957 18744 700 C18708 443 18672 187 18648 -140 C18624 -467 18612 -840 18600 -1260 C18588 -1680 18580 -2427 18576 -2660" pathLength="1" stroke="#ffb04a"/>
     <path class="wh-flow wh-oldflow" d="M18960 1960 C18944 1867 18900 1610 18864 1400 C18828 1190 18780 957 18744 700 C18708 443 18672 187 18648 -140 C18624 -467 18612 -840 18600 -1260 C18588 -1680 18580 -2427 18576 -2660" pathLength="1"/>
     <path class="wh-oldhead" d="M0 -190 L 330 0 L 0 190 Z" fill="#ffb04a" transform="translate(18576 -2660) rotate(-91.0)"/>
-    <path class="wh-glow wh-new" d="M18960 1960 C18865 1977 18573 2005 18389 2061 C18205 2116 18034 2149 17856 2293 C17678 2437 17489 2743 17323 2926 C17157 3109 16993 3236 16860 3391 C16727 3546 16626 3701 16526 3856 C16426 4011 16310 4132 16260 4320 C16210 4508 16206 4807 16229 4984 C16251 5161 16317 5340 16394 5384 C16472 5429 16604 5228 16692 5250 C16780 5272 16886 5394 16925 5516 C16964 5638 16941 5837 16925 5981 C16908 6125 16804 6226 16826 6381 C16849 6537 17032 6703 17059 6913 C17087 7124 16970 7434 16992 7644 C17014 7854 17224 8049 17191 8176 C17158 8303 16926 8298 16793 8408 C16660 8519 16500 8712 16394 8840 C16289 8967 16195 9062 16162 9173 C16128 9284 16223 9373 16195 9506 C16168 9639 16115 9842 15996 9971 C15877 10099 15614 10206 15480 10276 C15346 10346 15240 10369 15192 10388" pathLength="1"/>
-    <path class="wh-line wh-new" d="M18960 1960 C18865 1977 18573 2005 18389 2061 C18205 2116 18034 2149 17856 2293 C17678 2437 17489 2743 17323 2926 C17157 3109 16993 3236 16860 3391 C16727 3546 16626 3701 16526 3856 C16426 4011 16310 4132 16260 4320 C16210 4508 16206 4807 16229 4984 C16251 5161 16317 5340 16394 5384 C16472 5429 16604 5228 16692 5250 C16780 5272 16886 5394 16925 5516 C16964 5638 16941 5837 16925 5981 C16908 6125 16804 6226 16826 6381 C16849 6537 17032 6703 17059 6913 C17087 7124 16970 7434 16992 7644 C17014 7854 17224 8049 17191 8176 C17158 8303 16926 8298 16793 8408 C16660 8519 16500 8712 16394 8840 C16289 8967 16195 9062 16162 9173 C16128 9284 16223 9373 16195 9506 C16168 9639 16115 9842 15996 9971 C15877 10099 15614 10206 15480 10276 C15346 10346 15240 10369 15192 10388" pathLength="1" stroke="#5cc8f0"/>
-    <path class="wh-flow wh-newflow" d="M18960 1960 C18865 1977 18573 2005 18389 2061 C18205 2116 18034 2149 17856 2293 C17678 2437 17489 2743 17323 2926 C17157 3109 16993 3236 16860 3391 C16727 3546 16626 3701 16526 3856 C16426 4011 16310 4132 16260 4320 C16210 4508 16206 4807 16229 4984 C16251 5161 16317 5340 16394 5384 C16472 5429 16604 5228 16692 5250 C16780 5272 16886 5394 16925 5516 C16964 5638 16941 5837 16925 5981 C16908 6125 16804 6226 16826 6381 C16849 6537 17032 6703 17059 6913 C17087 7124 16970 7434 16992 7644 C17014 7854 17224 8049 17191 8176 C17158 8303 16926 8298 16793 8408 C16660 8519 16500 8712 16394 8840 C16289 8967 16195 9062 16162 9173 C16128 9284 16223 9373 16195 9506 C16168 9639 16115 9842 15996 9971 C15877 10099 15614 10206 15480 10276 C15346 10346 15240 10369 15192 10388" pathLength="1"/>
-    <path class="wh-newhead" d="M0 -190 L 330 0 L 0 190 Z" fill="#5cc8f0" transform="translate(15192 10388) rotate(158.7)"/>
+    <path class="wh-glow wh-new" d="M18964 1972 L18664 2021 L18426 2020 L18242 2060 L18200 2091 L18154 2136 L18110 2241 L17901 2446 L17863 2469 L17785 2480 L17747 2503 L17670 2634 L17607 2693 L17578 2745 L17585 2818 L17569 2862 L17352 2942 L16980 3121 L16903 3270 L16727 3415 L16669 3552 L16680 3636 L16652 3722 L16604 3805 L16483 3944 L16352 4140 L16356 4171 L16307 4349 L16270 4451 L16241 4475 L16261 4631 L16218 4714 L16206 5064 L16253 5415 L16349 5463 L16420 5461 L16471 5431 L16586 5317 L16671 5267 L16723 5256 L16749 5259 L16855 5324 L16905 5418 L16912 5457 L16896 5643 L16934 5713 L16979 5755 L16999 5901 L16979 6012 L16984 6078 L16828 6242 L16821 6414 L16848 6473 L16910 6538 L17057 6603 L17096 6650 L17158 7026 L17151 7190 L17121 7353 L17036 7560 L17005 7676 L16960 7768 L16946 7836 L16984 7910 L17102 8013 L17169 8110 L17182 8145 L17184 8220 L17158 8264 L17100 8302 L16795 8410 L16674 8469 L16503 8684 L16365 8954 L16171 9074 L16149 9115 L16151 9174 L16165 9233 L16240 9369 L16273 9522 L16149 9735 L16119 9906 L16066 9991 L15980 10025 L15839 10054 L15761 10088 L15660 10146 L15459 10291 L15369 10337 L15302 10347 L15210 10336 L15113 10357" pathLength="1"/>
+    <path class="wh-line wh-new" d="M18964 1972 L18664 2021 L18426 2020 L18242 2060 L18200 2091 L18154 2136 L18110 2241 L17901 2446 L17863 2469 L17785 2480 L17747 2503 L17670 2634 L17607 2693 L17578 2745 L17585 2818 L17569 2862 L17352 2942 L16980 3121 L16903 3270 L16727 3415 L16669 3552 L16680 3636 L16652 3722 L16604 3805 L16483 3944 L16352 4140 L16356 4171 L16307 4349 L16270 4451 L16241 4475 L16261 4631 L16218 4714 L16206 5064 L16253 5415 L16349 5463 L16420 5461 L16471 5431 L16586 5317 L16671 5267 L16723 5256 L16749 5259 L16855 5324 L16905 5418 L16912 5457 L16896 5643 L16934 5713 L16979 5755 L16999 5901 L16979 6012 L16984 6078 L16828 6242 L16821 6414 L16848 6473 L16910 6538 L17057 6603 L17096 6650 L17158 7026 L17151 7190 L17121 7353 L17036 7560 L17005 7676 L16960 7768 L16946 7836 L16984 7910 L17102 8013 L17169 8110 L17182 8145 L17184 8220 L17158 8264 L17100 8302 L16795 8410 L16674 8469 L16503 8684 L16365 8954 L16171 9074 L16149 9115 L16151 9174 L16165 9233 L16240 9369 L16273 9522 L16149 9735 L16119 9906 L16066 9991 L15980 10025 L15839 10054 L15761 10088 L15660 10146 L15459 10291 L15369 10337 L15302 10347 L15210 10336 L15113 10357" pathLength="1" stroke="#5cc8f0"/>
+    <path class="wh-flow wh-newflow" d="M18964 1972 L18664 2021 L18426 2020 L18242 2060 L18200 2091 L18154 2136 L18110 2241 L17901 2446 L17863 2469 L17785 2480 L17747 2503 L17670 2634 L17607 2693 L17578 2745 L17585 2818 L17569 2862 L17352 2942 L16980 3121 L16903 3270 L16727 3415 L16669 3552 L16680 3636 L16652 3722 L16604 3805 L16483 3944 L16352 4140 L16356 4171 L16307 4349 L16270 4451 L16241 4475 L16261 4631 L16218 4714 L16206 5064 L16253 5415 L16349 5463 L16420 5461 L16471 5431 L16586 5317 L16671 5267 L16723 5256 L16749 5259 L16855 5324 L16905 5418 L16912 5457 L16896 5643 L16934 5713 L16979 5755 L16999 5901 L16979 6012 L16984 6078 L16828 6242 L16821 6414 L16848 6473 L16910 6538 L17057 6603 L17096 6650 L17158 7026 L17151 7190 L17121 7353 L17036 7560 L17005 7676 L16960 7768 L16946 7836 L16984 7910 L17102 8013 L17169 8110 L17182 8145 L17184 8220 L17158 8264 L17100 8302 L16795 8410 L16674 8469 L16503 8684 L16365 8954 L16171 9074 L16149 9115 L16151 9174 L16165 9233 L16240 9369 L16273 9522 L16149 9735 L16119 9906 L16066 9991 L15980 10025 L15839 10054 L15761 10088 L15660 10146 L15459 10291 L15369 10337 L15302 10347 L15210 10336 L15113 10357" pathLength="1"/>
+    <path class="wh-newhead" d="M0 -190 L 330 0 L 0 190 Z" fill="#5cc8f0" transform="translate(15113 10357) rotate(167.8)"/>
+    <path class="wh-dam" d="M18560 1480 L19180 1430"/>
+  </svg>
+  <svg class="layer layer-confl" viewBox="0 0 24000 28000" preserveAspectRatio="none" aria-hidden="true">
+    <path class="cf-glow cf-w" d="M16910 6538 L17057 6603 L17096 6650 L17158 7026 L17151 7190 L17121 7353 L17036 7560 L17005 7676 L16960 7768 L16946 7836 L16984 7910 L17102 8013 L17169 8110 L17182 8145 L17184 8220 L17158 8264 L17100 8302 L16795 8410 L16674 8469 L16503 8684 L16365 8954 L16171 9074 L16149 9115 L16151 9174 L16165 9233 L16240 9369 L16273 9522 L16149 9735 L16119 9906 L16066 9991 L15980 10025 L15839 10054 L15761 10088 L15660 10146 L15459 10291 L15369 10337 L15302 10347 L15210 10336 L15113 10357" pathLength="1"/>
+    <path class="cf-line cf-w" d="M16910 6538 L17057 6603 L17096 6650 L17158 7026 L17151 7190 L17121 7353 L17036 7560 L17005 7676 L16960 7768 L16946 7836 L16984 7910 L17102 8013 L17169 8110 L17182 8145 L17184 8220 L17158 8264 L17100 8302 L16795 8410 L16674 8469 L16503 8684 L16365 8954 L16171 9074 L16149 9115 L16151 9174 L16165 9233 L16240 9369 L16273 9522 L16149 9735 L16119 9906 L16066 9991 L15980 10025 L15839 10054 L15761 10088 L15660 10146 L15459 10291 L15369 10337 L15302 10347 L15210 10336 L15113 10357" pathLength="1" stroke="#5cc8f0"/>
+    <path class="cf-flow cf-wflow" d="M16910 6538 L17057 6603 L17096 6650 L17158 7026 L17151 7190 L17121 7353 L17036 7560 L17005 7676 L16960 7768 L16946 7836 L16984 7910 L17102 8013 L17169 8110 L17182 8145 L17184 8220 L17158 8264 L17100 8302 L16795 8410 L16674 8469 L16503 8684 L16365 8954 L16171 9074 L16149 9115 L16151 9174 L16165 9233 L16240 9369 L16273 9522 L16149 9735 L16119 9906 L16066 9991 L15980 10025 L15839 10054 L15761 10088 L15660 10146 L15459 10291 L15369 10337 L15302 10347 L15210 10336 L15113 10357" pathLength="1"/>
+    <path class="cf-glow cf-p" d="M18818 22711 L18768 22677 L18672 22640 L18541 22437 L18524 22356 L18479 22277 L18360 22136 L18280 22096 L18236 22020 L18201 21922 L18159 21628 L18070 21233 L18015 21103 L17905 20971 L17831 20838 L17794 20825 L17575 20836 L17478 20811 L17429 20775 L17373 20765 L17272 20718 L17200 20660 L17154 20568 L17011 20466 L16969 20454 L16740 20445 L16670 20404 L16532 20291 L16491 20214 L16493 20119 L16533 19941 L16532 19814 L16469 19539 L16436 19307 L16468 19240 L16555 19161 L16575 19123 L16700 19117 L16743 19098 L16755 19078 L16668 18723 L16544 18524 L16572 18382 L16679 18211 L16794 18145 L17063 18128 L17147 18101 L17193 18035 L17199 17967 L17408 17719 L17466 17591 L17519 17395 L17522 17195 L17649 16907 L17695 16735 L17751 16399 L17743 16263 L17923 16027 L18042 15920 L18084 15832 L18096 15729 L18043 15499 L18039 15418 L18077 15302 L18109 15262 L18176 15214 L18269 15180 L18375 15167 L18602 15195 L18657 15182 L18687 15080 L18678 14913 L18606 14745 L18566 14588 L18457 14377 L18385 14176 L18387 14129 L18467 13959 L18505 13921 L18523 13876 L18522 13792 L18448 13664 L18289 13560 L18256 13502 L18216 13362 L18214 13284 L18243 13216 L18472 13021 L18548 12810 L18546 12755 L18340 12554 L18322 12480 L18323 12264 L18359 12173 L18392 11972 L18388 11862 L18410 11673 L18368 11608 L18191 11622 L18127 11655 L17978 11675 L17741 11621 L17695 11627 L17655 11675 L17659 11740 L17702 11868 L17704 11919 L17658 11964 L17596 11993 L17280 11977 L16971 11852 L16727 11642 L16590 11544 L16524 11475 L16312 11149 L16261 11009 L16113 10836 L15527 10573 L15113 10357" pathLength="1"/>
+    <path class="cf-line cf-p" d="M18818 22711 L18768 22677 L18672 22640 L18541 22437 L18524 22356 L18479 22277 L18360 22136 L18280 22096 L18236 22020 L18201 21922 L18159 21628 L18070 21233 L18015 21103 L17905 20971 L17831 20838 L17794 20825 L17575 20836 L17478 20811 L17429 20775 L17373 20765 L17272 20718 L17200 20660 L17154 20568 L17011 20466 L16969 20454 L16740 20445 L16670 20404 L16532 20291 L16491 20214 L16493 20119 L16533 19941 L16532 19814 L16469 19539 L16436 19307 L16468 19240 L16555 19161 L16575 19123 L16700 19117 L16743 19098 L16755 19078 L16668 18723 L16544 18524 L16572 18382 L16679 18211 L16794 18145 L17063 18128 L17147 18101 L17193 18035 L17199 17967 L17408 17719 L17466 17591 L17519 17395 L17522 17195 L17649 16907 L17695 16735 L17751 16399 L17743 16263 L17923 16027 L18042 15920 L18084 15832 L18096 15729 L18043 15499 L18039 15418 L18077 15302 L18109 15262 L18176 15214 L18269 15180 L18375 15167 L18602 15195 L18657 15182 L18687 15080 L18678 14913 L18606 14745 L18566 14588 L18457 14377 L18385 14176 L18387 14129 L18467 13959 L18505 13921 L18523 13876 L18522 13792 L18448 13664 L18289 13560 L18256 13502 L18216 13362 L18214 13284 L18243 13216 L18472 13021 L18548 12810 L18546 12755 L18340 12554 L18322 12480 L18323 12264 L18359 12173 L18392 11972 L18388 11862 L18410 11673 L18368 11608 L18191 11622 L18127 11655 L17978 11675 L17741 11621 L17695 11627 L17655 11675 L17659 11740 L17702 11868 L17704 11919 L17658 11964 L17596 11993 L17280 11977 L16971 11852 L16727 11642 L16590 11544 L16524 11475 L16312 11149 L16261 11009 L16113 10836 L15527 10573 L15113 10357" pathLength="1" stroke="#ffd24a"/>
+    <path class="cf-flow cf-pflow" d="M18818 22711 L18768 22677 L18672 22640 L18541 22437 L18524 22356 L18479 22277 L18360 22136 L18280 22096 L18236 22020 L18201 21922 L18159 21628 L18070 21233 L18015 21103 L17905 20971 L17831 20838 L17794 20825 L17575 20836 L17478 20811 L17429 20775 L17373 20765 L17272 20718 L17200 20660 L17154 20568 L17011 20466 L16969 20454 L16740 20445 L16670 20404 L16532 20291 L16491 20214 L16493 20119 L16533 19941 L16532 19814 L16469 19539 L16436 19307 L16468 19240 L16555 19161 L16575 19123 L16700 19117 L16743 19098 L16755 19078 L16668 18723 L16544 18524 L16572 18382 L16679 18211 L16794 18145 L17063 18128 L17147 18101 L17193 18035 L17199 17967 L17408 17719 L17466 17591 L17519 17395 L17522 17195 L17649 16907 L17695 16735 L17751 16399 L17743 16263 L17923 16027 L18042 15920 L18084 15832 L18096 15729 L18043 15499 L18039 15418 L18077 15302 L18109 15262 L18176 15214 L18269 15180 L18375 15167 L18602 15195 L18657 15182 L18687 15080 L18678 14913 L18606 14745 L18566 14588 L18457 14377 L18385 14176 L18387 14129 L18467 13959 L18505 13921 L18523 13876 L18522 13792 L18448 13664 L18289 13560 L18256 13502 L18216 13362 L18214 13284 L18243 13216 L18472 13021 L18548 12810 L18546 12755 L18340 12554 L18322 12480 L18323 12264 L18359 12173 L18392 11972 L18388 11862 L18410 11673 L18368 11608 L18191 11622 L18127 11655 L17978 11675 L17741 11621 L17695 11627 L17655 11675 L17659 11740 L17702 11868 L17704 11919 L17658 11964 L17596 11993 L17280 11977 L16971 11852 L16727 11642 L16590 11544 L16524 11475 L16312 11149 L16261 11009 L16113 10836 L15527 10573 L15113 10357" pathLength="1"/>
+    <circle class="cf-meet" cx="15113" cy="10357" r="260"/>
+    <path class="cf-chev" style="--i:0" d="M-110 -160 L 55 0 L -110 160" transform="translate(14793 10554) rotate(147.6)"/>
+    <path class="cf-chev" style="--i:1" d="M-110 -160 L 55 0 L -110 160" transform="translate(14433 10725) rotate(158.0)"/>
+    <path class="cf-chev" style="--i:2" d="M-110 -160 L 55 0 L -110 160" transform="translate(14055 10855) rotate(163.1)"/>
+    <path class="cf-chev" style="--i:3" d="M-110 -160 L 55 0 L -110 160" transform="translate(13691 11014) rotate(151.7)"/>
+    <path class="cf-chev" style="--i:4" d="M-110 -160 L 55 0 L -110 160" transform="translate(13328 11055) rotate(-153.8)"/>
+    <path class="cf-chev" style="--i:5" d="M-110 -160 L 55 0 L -110 160" transform="translate(13072 10766) rotate(-111.9)"/>
+    <path class="cf-chev" style="--i:6" d="M-110 -160 L 55 0 L -110 160" transform="translate(12934 10396) rotate(-124.6)"/>
+    <path class="cf-chev" style="--i:7" d="M-110 -160 L 55 0 L -110 160" transform="translate(12639 10133) rotate(-150.3)"/>
+    <path class="cf-chev" style="--i:8" d="M-110 -160 L 55 0 L -110 160" transform="translate(12260 10018) rotate(-174.7)"/>
+    <path class="cf-chev" style="--i:9" d="M-110 -160 L 55 0 L -110 160" transform="translate(11861 10022) rotate(178.2)"/>
+    <path class="cf-chev" style="--i:10" d="M-110 -160 L 55 0 L -110 160" transform="translate(11469 9977) rotate(-165.6)"/>
+    <path class="cf-chev" style="--i:11" d="M-110 -160 L 55 0 L -110 160" transform="translate(11091 9852) rotate(-157.3)"/>
+    <path class="cf-chev" style="--i:12" d="M-110 -160 L 55 0 L -110 160" transform="translate(10723 9696) rotate(-155.7)"/>
+    <path class="cf-chev" style="--i:13" d="M-110 -160 L 55 0 L -110 160" transform="translate(10359 9531) rotate(-161.4)"/>
+    <path class="cf-chev" style="--i:14" d="M-110 -160 L 55 0 L -110 160" transform="translate(9976 9417) rotate(-160.7)"/>
+    <path class="cf-chev" style="--i:15" d="M-110 -160 L 55 0 L -110 160" transform="translate(9600 9282) rotate(-159.3)"/>
+    <path class="cf-chev" style="--i:16" d="M-110 -160 L 55 0 L -110 160" transform="translate(9236 9121) rotate(-148.0)"/>
+    <path class="cf-chev" style="--i:17" d="M-110 -160 L 55 0 L -110 160" transform="translate(8918 8879) rotate(-141.1)"/>
+    <path class="cf-chev" style="--i:18" d="M-110 -160 L 55 0 L -110 160" transform="translate(8608 8626) rotate(-141.0)"/>
+    <path class="cf-chev" style="--i:19" d="M-110 -160 L 55 0 L -110 160" transform="translate(8311 8360) rotate(-143.1)"/>
+    <path class="cf-chev" style="--i:20" d="M-110 -160 L 55 0 L -110 160" transform="translate(7982 8142) rotate(-141.6)"/>
+    <path class="cf-chev" style="--i:21" d="M-110 -160 L 55 0 L -110 160" transform="translate(7668 7894) rotate(-145.4)"/>
+    <path class="cf-chev" style="--i:22" d="M-110 -160 L 55 0 L -110 160" transform="translate(7330 7680) rotate(-149.5)"/>
+    <path class="cf-chev" style="--i:23" d="M-110 -160 L 55 0 L -110 160" transform="translate(6978 7491) rotate(-151.7)"/>
+    <path class="cf-chev" style="--i:24" d="M-110 -160 L 55 0 L -110 160" transform="translate(6628 7297) rotate(-151.1)"/>
+    <path class="cf-chev" style="--i:25" d="M-110 -160 L 55 0 L -110 160" transform="translate(6276 7107) rotate(-151.9)"/>
+    <path class="cf-chev" style="--i:26" d="M-110 -160 L 55 0 L -110 160" transform="translate(5924 6917) rotate(-151.3)"/>
+    <path class="cf-chev" style="--i:27" d="M-110 -160 L 55 0 L -110 160" transform="translate(5573 6725) rotate(-151.3)"/>
+    <path class="cf-chev" style="--i:28" d="M-110 -160 L 55 0 L -110 160" transform="translate(5224 6531) rotate(-148.6)"/>
+    <path class="cf-chev" style="--i:29" d="M-110 -160 L 55 0 L -110 160" transform="translate(4909 6288) rotate(-134.9)"/>
+    <path class="cf-chev" style="--i:30" d="M-110 -160 L 55 0 L -110 160" transform="translate(4615 6021) rotate(-148.0)"/>
+    <path class="cf-chev" style="--i:31" d="M-110 -160 L 55 0 L -110 160" transform="translate(4265 5829) rotate(-147.6)"/>
+    <path class="cf-chev" style="--i:32" d="M-110 -160 L 55 0 L -110 160" transform="translate(3937 5600) rotate(-145.0)"/>
+    <path class="cf-chev" style="--i:33" d="M-110 -160 L 55 0 L -110 160" transform="translate(3610 5370) rotate(-145.0)"/>
+    <path class="cf-chev" style="--i:34" d="M-110 -160 L 55 0 L -110 160" transform="translate(3282 5141) rotate(-145.0)"/>
+    <path class="cf-chev" style="--i:35" d="M-110 -160 L 55 0 L -110 160" transform="translate(2954 4911) rotate(-145.0)"/>
+    <path class="cf-chev" style="--i:36" d="M-110 -160 L 55 0 L -110 160" transform="translate(2626 4682) rotate(-145.0)"/>
+    <path class="cf-chev" style="--i:37" d="M-110 -160 L 55 0 L -110 160" transform="translate(2299 4453) rotate(-145.0)"/>
+    <path class="cf-chev" style="--i:38" d="M-110 -160 L 55 0 L -110 160" transform="translate(1971 4223) rotate(-145.0)"/>
+    <path class="cf-chev" style="--i:39" d="M-110 -160 L 55 0 L -110 160" transform="translate(1643 3994) rotate(-145.0)"/>
+    <path class="cf-chev" style="--i:40" d="M-110 -160 L 55 0 L -110 160" transform="translate(1316 3764) rotate(-145.0)"/>
+    <path class="cf-chev" style="--i:41" d="M-110 -160 L 55 0 L -110 160" transform="translate(988 3535) rotate(-145.0)"/>
+    <path class="cf-chev" style="--i:42" d="M-110 -160 L 55 0 L -110 160" transform="translate(660 3306) rotate(-145.0)"/>
   </svg>
   <img class="layer layer-delta" src="figures/bay_delta.webp" alt="Puyallup River delta fan in Commencement Bay">
   <img class="layer layer-change wash" src="figures/orting_change_wash.webp" alt="">

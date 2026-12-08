@@ -7,7 +7,7 @@ Everything in this project is built from public data. These are the datasets, hi
 
 ## Elevation Data
 
-- **USGS 3D Elevation Program (3DEP).** 2020 Pierce County LiDAR point cloud and 1 m elevation tiles for Pierce County (2020) and King County (2021). Gaps were filled from the USGS 10 m DEM. [usgs.gov/3d-elevation-program](https://www.usgs.gov/3d-elevation-program)
+- **USGS 3D Elevation Program (3DEP).** 2020 Pierce County LiDAR point cloud and 1m elevation tiles for Pierce County (2020) and King County (2021). Gaps were filled from the USGS 10m DEM. [usgs.gov/3d-elevation-program](https://www.usgs.gov/3d-elevation-program)
 - **Washington DNR Lidar Portal.** 2011 Pierce County LiDAR, the "before" surface for the 2011–2020 change map. [lidarportal.dnr.wa.gov](https://lidarportal.dnr.wa.gov/)
 - **NOAA NCEI Continuously Updated DEM (CUDEM).** Topobathy for Commencement Bay and the Puyallup delta front. [ncei.noaa.gov](https://www.ncei.noaa.gov/products/coastal-elevation-models)
 
@@ -16,15 +16,15 @@ Everything in this project is built from public data. These are the datasets, hi
 - **USGS National Hydrography Dataset (NHD).** Centerlines for the Puyallup, White and Carbon Rivers. [usgs.gov/national-hydrography](https://www.usgs.gov/national-hydrography/national-hydrography-dataset)
 - **Pierce County Open GeoSpatial Data.** Port of Tacoma and Orting city boundaries. [gisdata-piercecowa.opendata.arcgis.com](https://gisdata-piercecowa.opendata.arcgis.com/)
 - **WSDOT GIS data.** City limits for Pacific. [gisdata-wsdot.opendata.arcgis.com](https://gisdata-wsdot.opendata.arcgis.com/)
-- **Washington DNR Volcanic Hazards.** Mount Rainier lahar hazard zones, based on USGS mapping. [dnr.wa.gov](https://www.dnr.wa.gov/programs-and-services/geology/geologic-hazards/volcanoes-and-lahars)
+- **Washington DNR Volcanic Hazards.** Mount Rainier lahar hazard zones, based on USGS mapping. [dnr.wa.gov](https://dnr.wa.gov/washington-geological-survey/geologic-hazards-and-environment/volcanoes-and-lahars)
 - **USGS Mount Rainier lahar hazard map.** [usgs.gov](https://www.usgs.gov/media/images/mt-rainier-lahar-hazard-map)
 
 ## History
 
 - **Port of Tacoma, "Our History."** Created by Pierce County voters on November 5, 1918; the first ship, the *Edmore*, arrived March 25, 1921. [portoftacoma.com/about/history](https://portoftacoma.com/about/history)
-- **HistoryLink, "Pierce County voters create Port of Tacoma on November 5, 1918."** [historylink.org/File/9759](https://www.historylink.org/file/9759)
+- **HistoryLink, "Development plan for Port of Tacoma is approved on May 31, 1919."** Covers the November 1918 vote that created the Port and its first ship in 1921. [historylink.org/File/9759](https://www.historylink.org/file/9759)
 - **Pierce County, "Flood Protection History."** The 1906 flood that sent the White River into the Puyallup, and the joint King–Pierce flood control work that followed. [piercecountywa.gov/7038/History](https://www.piercecountywa.gov/7038/History)
-- **HistoryLink, White River diversion.** [historylink.org/File/3583](https://historylink.org/file/3583)
+- **HistoryLink, "White River Valley (King County) -- Thumbnail History."** The November 1906 flood and logjam that turned the White River south into the Stuck River channel. [historylink.org/File/3583](https://historylink.org/file/3583)
 - **USGS Water-Resources Investigations Report 87-4129.** Flood-carrying capacities and channel changes of the lower Puyallup, White and Carbon Rivers. [pubs.usgs.gov](https://pubs.usgs.gov/publication/wri874129)
 
 ## Methods
@@ -34,4 +34,4 @@ Everything in this project is built from public data. These are the datasets, hi
 
 ## Software
 
-Python (rasterio, NumPy, GeoPandas, matplotlib), R (lidR), PDAL, [Quarto](https://quarto.org) and the [Closeread](https://closeread.dev) extension. All code is in the [GitHub repository](https://github.com/JDoit0611/puyallup_rem).
+Python (rasterio, NumPy, SciPy, GeoPandas, matplotlib, Pillow), R (lidR, terra, sf, tmap), PDAL, [Quarto](https://quarto.org) and the [Closeread](https://closeread.dev) extension. All code is in the [GitHub repository](https://github.com/JDoit0611/puyallup_rem).
