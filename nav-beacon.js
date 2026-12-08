@@ -1,6 +1,40 @@
 // Phones only: when the reader reaches the end of this page, a pulsing beacon (no words) marks the
 // menu button, then the next page's tab once the menu is open. Next page = data-next on #explore-end.
 // Desktop screens are left alone (they keep their own "Explore Next" arrow).
+// On every page: when the menu is open, a tap or click anywhere outside it closes it (no need to press the
+// menu button again). That tap only closes the menu; it doesn't also press whatever was underneath.
+document.addEventListener("DOMContentLoaded", () => {
+  const menu = document.getElementById("navbarCollapse"), header = document.getElementById("quarto-header");
+  if (!menu) return;
+  const isOpen = () => menu.classList.contains("show") || menu.classList.contains("collapsing");
+  const close = () => {
+    if (window.bootstrap && bootstrap.Collapse) bootstrap.Collapse.getOrCreateInstance(menu, { toggle: false }).hide();
+    else { const t = document.querySelector(".navbar-toggler"); if (t) t.click(); }
+  };
+  let swallow = false;
+  const outside = e => isOpen() && !(header && header.contains(e.target)) && !menu.contains(e.target);
+  document.addEventListener("pointerdown", e => { if (outside(e)) { swallow = true; e.preventDefault(); close(); } }, true);
+  document.addEventListener("touchstart", e => { if (outside(e)) { swallow = true; close(); } }, { capture: true, passive: true });
+  document.addEventListener("click", e => { if (swallow) { swallow = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener("touchend", () => setTimeout(() => { swallow = false; }, 400), true);
+});
+
+// Search: once it's open it stays open until Cancel (or Esc) is pressed, so a tap beside the results, or a
+// scroll that starts there, doesn't throw them away. The results list scrolls inside the panel.
+(() => {
+  const style = document.createElement("style");
+  style.textContent = `.aa-DetachedContainer { max-height: calc(100dvh - 24px); display: flex; flex-direction: column; }
+    .aa-DetachedContainer .aa-Panel { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .aa-DetachedOverlay { overscroll-behavior: contain; touch-action: none; }
+    .aa-DetachedContainer { touch-action: pan-y; }`;
+  document.head.append(style);
+  const beside = e => document.body.classList.contains("aa-Detached") && e.target.closest &&
+    e.target.closest(".aa-DetachedOverlay") && !e.target.closest(".aa-DetachedContainer");
+  ["pointerdown", "mousedown", "touchstart", "click", "mouseup", "pointerup", "touchend"].forEach(t =>
+    document.addEventListener(t, e => { if (beside(e)) { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); } },
+      { capture: true, passive: false }));
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
   const end = document.getElementById("explore-end");
   const toggler = document.querySelector(".navbar-toggler");
