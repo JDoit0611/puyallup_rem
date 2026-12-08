@@ -358,6 +358,9 @@ format:
     opacity: 0; transform: translateX(-6px); transition: opacity .2s ease, transform .2s ease; }
   #scrubber .tip b { color: #86c1d1; font-weight: 600; margin-right: .5em; }
   #scrubber button:hover .tip, #scrubber button:focus-visible .tip { opacity: 1; transform: none; }
+  #scrubber .tick { transform: scale(var(--mag, 1)); transform-origin: 50% 50%; transition: transform .2s cubic-bezier(.2, .8, .3, 1); }
+  #scrubber.mag .tick { transition-duration: .08s; }
+  @media (prefers-reduced-motion: reduce) { #scrubber .tick { transition: none; } }
   @media (max-width: 800px) { #scrubber { display: none; } }
 
   /* north arrow + scale bar */
@@ -798,13 +801,32 @@ format:
     new MutationObserver(() => markDot(cards.findIndex(c => c.classList.contains("is-active"))))
       .observe(section, { subtree: true, attributes: true, attributeFilter: ["class"] });
 
+    // ---- dock-style magnifier: dots near the mouse swell like the Mac dock (desktop mouse only;
+    // the phone copy has its own touch version) ----
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      let ys = [];
+      const swell = y => dots.forEach((d, i) => {
+        const g = Math.exp(-(((y - ys[i]) / 30) ** 2));          // 1 at the pointer, fading out over about 2 dots
+        d.style.setProperty("--mag", (1 + 1.2 * g).toFixed(3));
+      });
+      scrub.addEventListener("mouseenter", () => {
+        ys = dots.map(d => { const r = d.getBoundingClientRect(); return r.top + r.height / 2; });
+        scrub.classList.add("mag");
+      });
+      scrub.addEventListener("mousemove", e => { if (ys.length) swell(e.clientY); });
+      scrub.addEventListener("mouseleave", () => {
+        scrub.classList.remove("mag"); ys = [];
+        dots.forEach(d => d.style.removeProperty("--mag"));
+      });
+    }
+
     // ---- welcome card and guided tour --------------------------------------------------------
     const tour = document.getElementById("tour"), help = document.getElementById("help-btn");
     document.body.append(tour, help);
     const tcard = tour.querySelector(".card"), spot = tour.querySelector(".spot"), arrow = tour.querySelector("path.arrow");
     const rectOf = el => { const r = el && el.getBoundingClientRect(); return r && r.width && r.height ? r : null; };
     const STEPS = [
-      { title: "Jump to any stop", text: "Each dot is one stop in the story. Hover a dot to see its name, and click to fly straight there.",
+      { title: "Jump to any stop", text: "Each dot is one stop in the story. Hover your cursor over dots to browse slides.",
         target: () => rectOf(scrub) },
       { title: "Move one stop at a time", text: "Scroll, press the ↑ ↓ arrow keys / space bar, or swipe on a phone. The map flies to the next place and a new card slides in.",
         target: () => rectOf(cards[current()].querySelector(".narrative")) },

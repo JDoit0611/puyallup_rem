@@ -136,13 +136,13 @@ ul.task-list li input[type="checkbox"] {
       <style>
         :root {
           --cr-section-background-color: transparent;
---cr-narrative-text-color-overlay: #d6e6ec;
---cr-narrative-background-color-overlay: rgba(8, 27, 44, 0.25);
---cr-narrative-overlay-max-width: min(34vw, 860px);
 --cr-narrative-border-radius: 6px;
+--cr-narrative-outer-margin: 5vw;
+--cr-narrative-text-color-overlay: #d6e6ec;
 --cr-narrative-font-family: Inter, “Segoe UI”, system-ui, sans-serif;
 --cr-narrative-font-size: 1rem;
---cr-narrative-outer-margin: 5vw;
+--cr-narrative-background-color-overlay: rgba(8, 27, 44, 0.25);
+--cr-narrative-overlay-max-width: min(34vw, 860px);
         }
       </style>
     
@@ -497,6 +497,9 @@ ul.task-list li input[type="checkbox"] {
     opacity: 0; transform: translateX(-6px); transition: opacity .2s ease, transform .2s ease; }
   #scrubber .tip b { color: #86c1d1; font-weight: 600; margin-right: .5em; }
   #scrubber button:hover .tip, #scrubber button:focus-visible .tip { opacity: 1; transform: none; }
+  #scrubber .tick { transform: scale(var(--mag, 1)); transform-origin: 50% 50%; transition: transform .2s cubic-bezier(.2, .8, .3, 1); }
+  #scrubber.mag .tick { transition-duration: .08s; }
+  @media (prefers-reduced-motion: reduce) { #scrubber .tick { transition: none; } }
   @media (max-width: 800px) { #scrubber { display: none; } }
 
   /* north arrow + scale bar */
@@ -755,6 +758,39 @@ ul.task-list li input[type="checkbox"] {
 @media (orientation: landscape) {
   #scrubber .tick { transform-origin: 50% 50%; }
 }
+
+/* menu open: the compass, scale bar, dot strip and map pop-ups step out of the way, and come back when it closes */
+#hud, #scrubber, #callouts { transition: opacity .25s ease, visibility .25s; }
+body.menu-open #hud, body.menu-open #scrubber, body.menu-open #scrub-bubble, body.menu-open #callouts { opacity: 0 !important; visibility: hidden; pointer-events: none; }
+
+/* the fingertip in the dot strip demo (tour step "Jump to any stop") */
+#scrub-finger { position: fixed; z-index: 2100; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+#scrub-finger.on.down, #scrub-finger.on.slide { opacity: 1; }
+#scrub-finger.on.lift { opacity: 0; transition-duration: .5s; }
+#scrub-finger i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 249, 251, .55) 0 40%, rgba(242, 249, 251, .18) 62%, rgba(242, 249, 251, 0) 72%);
+  border: 1.5px solid rgba(242, 249, 251, .7); box-shadow: 0 0 14px rgba(134, 193, 209, .6);
+  transform: scale(1.35); transition: transform .35s cubic-bezier(.2, .8, .3, 1); }
+#scrub-finger.down i, #scrub-finger.slide i { transform: scale(1); }
+#scrub-finger.lift i { transform: scale(1.6); }
+
+/* while the tour is open the strip is only a demonstration: no taps on it */
+body.tour-open #scrubber, body.tour-open #scrubber button { pointer-events: none !important; }
+
+/* the fingertip in the "Swipe to move" demo */
+#swipe-finger { position: fixed; z-index: 2100; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+#swipe-finger.on.down, #swipe-finger.on.slide { opacity: 1; }
+#swipe-finger.on.lift { opacity: 0; transition-duration: .3s; }
+#swipe-finger i { position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 249, 251, .55) 0 40%, rgba(242, 249, 251, .18) 62%, rgba(242, 249, 251, 0) 72%);
+  border: 1.5px solid rgba(242, 249, 251, .7); box-shadow: 0 0 14px rgba(134, 193, 209, .6);
+  transform: scale(1.35); transition: transform .25s cubic-bezier(.2, .8, .3, 1); }
+#swipe-finger.down i, #swipe-finger.slide i { transform: scale(1); }
+#swipe-finger.lift i { transform: scale(1.5); }
+/* the fading trail the fingertip leaves behind */
+#swipe-finger s { position: absolute; left: 0; top: 0; width: 14px; margin-left: -7px; border-radius: 5px; }
+#swipe-finger.up s { background: linear-gradient(to bottom, rgba(134, 193, 209, .8), rgba(134, 193, 209, 0)); }
+#swipe-finger.dn s { background: linear-gradient(to top, rgba(134, 193, 209, .8), rgba(134, 193, 209, 0)); }
 </style>
 
 <div id="rotate" role="dialog" aria-label="Turn your phone sideways"><div>
@@ -945,6 +981,9 @@ ul.task-list li input[type="checkbox"] {
     window.addEventListener("resize", welcomeWhenReady);
     window.addEventListener("orientationchange", () => setTimeout(welcomeWhenReady, 300));
     welcomeWhenReady();
+    // coming back with the browser's Back button (or reopening the tab) restores the old page without
+    // loading it again, so open the welcome again then too
+    window.addEventListener("pageshow", e => { if (e.persisted && !document.body.classList.contains("tour-open")) { welcomed = false; welcomeWhenReady(); } });
     // the menu bar's height, for the side card when the phone is held sideways
     const setNavH = () => document.documentElement.style.setProperty("--nav-h", navB() + "px");
     setNavH(); window.addEventListener("resize", setNavH);
@@ -1066,7 +1105,8 @@ ul.task-list li input[type="checkbox"] {
     const menuEl = document.getElementById("navbarCollapse");
     let menuY = null;
     if (menuEl) {
-      menuEl.addEventListener("show.bs.collapse", () => { menuY = scrollY; });
+      menuEl.addEventListener("show.bs.collapse", () => { menuY = scrollY; document.body.classList.add("menu-open"); });
+      menuEl.addEventListener("hide.bs.collapse", () => document.body.classList.remove("menu-open"));
       menuEl.addEventListener("hidden.bs.collapse", () => { if (menuY != null) scrollTo(0, menuY); menuY = null; });
       window.addEventListener("scroll", () => { if (menuY != null && Math.abs(scrollY - menuY) > 1) scrollTo(0, menuY); });
     }
@@ -1139,7 +1179,7 @@ ul.task-list li input[type="checkbox"] {
         bub.style.top = (isLand() ? r.top - bub.offsetHeight - 30 : r.bottom + 30) + "px";
       };
       const start = e => {
-        if (promptOpen() || e.touches.length > 1) return;
+        if (promptOpen() || document.body.classList.contains("tour-open") || e.touches.length > 1) return;
         e.preventDefault(); e.stopPropagation();
         sdots = [...strip.querySelectorAll("button")]; if (!sdots.length) return;
         centres = sdots.map(d => { const b = d.getBoundingClientRect(); return b.left + b.width / 2; });
@@ -1155,6 +1195,90 @@ ul.task-list li input[type="checkbox"] {
         if (e.type === "touchend" && pick >= 0 && window.phoneJump) window.phoneJump(pick);
         pick = -1;
       };
+      // ---- wordless demo during the tour's "Jump to any stop" step: a fingertip presses the strip,
+      // slides along it with the dots swelling under it, then lifts ----
+      const finger = document.createElement("div"); finger.id = "scrub-finger"; finger.setAttribute("aria-hidden", "true");
+      finger.innerHTML = "<i></i>"; document.body.append(finger);
+      let demoRaf = 0, demoT0 = 0;
+      const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      const demoStep = () => {
+        const card = document.querySelector("#tour .card h3");
+        return document.body.classList.contains("tour-open") && card && card.textContent.trim() === "Jump to any stop";
+      };
+      const demoClear = () => {
+        cancelAnimationFrame(demoRaf); demoRaf = 0; finger.className = "";
+        sdots.forEach(d => { d.style.removeProperty("--mag"); d.classList.remove("pick"); });
+      };
+      const demoFrame = now => {
+        if (!demoStep() || strip.classList.contains("mag")) { demoClear(); return; }
+        sdots = [...strip.querySelectorAll("button")];
+        const n = sdots.length; if (!n) { demoRaf = requestAnimationFrame(demoFrame); return; }
+        centres = sdots.map(d => { const b = d.getBoundingClientRect(); return b.left + b.width / 2; });
+        const cy = (r => r.top + r.height / 2)(strip.getBoundingClientRect());
+        const xAt = k => centres[Math.max(0, Math.min(n - 1, Math.round(k)))];
+        // 0-0.5s press at stop 3, slide to stop 14 by 2.3s, back to stop 8 by 3.4s, hold, lift at 4s, rest until 5.2s
+        const t = ((now - demoT0) / 1000) % 5.2;
+        let x, phase;
+        if (t < .5) { x = xAt(2); phase = "down"; }
+        else if (t < 2.3) { x = xAt(2) + (xAt(13) - xAt(2)) * ease((t - .5) / 1.8); phase = "slide"; }
+        else if (t < 3.4) { x = xAt(13) + (xAt(7) - xAt(13)) * ease((t - 2.3) / 1.1); phase = "slide"; }
+        else if (t < 4) { x = xAt(7); phase = "slide"; }
+        else { x = xAt(7); phase = t < 4.5 ? "lift" : "rest"; }
+        finger.style.left = x + "px"; finger.style.top = cy + "px";
+        finger.className = "on " + phase;
+        const grow = phase === "down" ? t / .5 : phase === "slide" ? 1 : phase === "lift" ? 1 - (t - 4) / .5 : 0;
+        let best = 0, bd = 1e9;
+        sdots.forEach((d, i) => {
+          const dist = Math.abs(x - centres[i]);
+          d.style.setProperty("--mag", (1 + 2.3 * grow * Math.exp(-((dist / 34) ** 2))).toFixed(3));
+          if (dist < bd) { bd = dist; best = i; }
+        });
+        sdots.forEach((d, i) => d.classList.toggle("pick", grow > .5 && i === best));
+        demoRaf = requestAnimationFrame(demoFrame);
+      };
+      const demoCheck = () => {
+        if (demoStep() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          if (!demoRaf) { demoT0 = performance.now(); demoRaf = requestAnimationFrame(demoFrame); }
+        } else if (demoRaf) demoClear();
+        if (swStep() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          if (!swRaf) { swT0 = performance.now(); swRaf = requestAnimationFrame(swFrame); }
+        } else if (swRaf) swClear();
+      };
+      // ---- wordless demo during the tour's "Swipe to move" step: a fingertip swipes up twice, then down once,
+      // inside the highlighted area ----
+      const swiper = document.createElement("div"); swiper.id = "swipe-finger"; swiper.setAttribute("aria-hidden", "true");
+      swiper.innerHTML = "<s></s><i></i>"; document.body.append(swiper);
+      let swRaf = 0, swT0 = 0;
+      const swStep = () => {
+        const card = document.querySelector("#tour .card h3");
+        return document.body.classList.contains("tour-open") && card && card.textContent.trim() === "Swipe to move";
+      };
+      const swClear = () => { cancelAnimationFrame(swRaf); swRaf = 0; swiper.className = ""; };
+      const swFrame = now => {
+        if (!swStep()) { swClear(); return; }
+        const sp = document.querySelector("#tour .spot"), r = sp && sp.getBoundingClientRect();
+        if (!r || !r.width) { swRaf = requestAnimationFrame(swFrame); return; }
+        const span = Math.min(r.height * .55, 170), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        // each swipe: 0.25s press, 0.6s glide, 0.3s lift, 0.45s rest; up, up, down, then a longer pause
+        const t = ((now - swT0) / 1000) % 6;
+        const k = Math.min(2, Math.floor(t / 1.6)), s = t - k * 1.6, up = k < 2;
+        if (t >= 4.8) { swiper.className = ""; swRaf = requestAnimationFrame(swFrame); return; }
+        let f, phase;
+        if (s < .25) { f = 0; phase = "down"; }
+        else if (s < .85) { f = ease((s - .25) / .6); phase = "slide"; }
+        else if (s < 1.15) { f = 1; phase = "lift"; }
+        else { f = 1; phase = "rest"; }
+        const y0 = cy + (up ? 1 : -1) * span / 2, y = y0 - (up ? 1 : -1) * span * f;
+        swiper.style.left = cx + "px"; swiper.style.top = y + "px";
+        const trail = swiper.querySelector("s");
+        trail.style.height = (span * f) + "px"; trail.style.transform = up ? "none" : "translateY(-100%)";
+        trail.style.top = up ? "0" : "0";
+        swiper.className = "on " + phase + (up ? " up" : " dn");
+        swRaf = requestAnimationFrame(swFrame);
+      };
+      const tourEl = document.getElementById("tour");
+      if (tourEl) new MutationObserver(demoCheck).observe(tourEl, { subtree: true, childList: true });
+      new MutationObserver(demoCheck).observe(document.body, { attributes: true, attributeFilter: ["class"] });
       strip.addEventListener("touchstart", start, { passive: false });
       strip.addEventListener("touchmove", move, { passive: false });
       strip.addEventListener("touchend", end, { passive: false });
@@ -1472,6 +1596,25 @@ ul.task-list li input[type="checkbox"] {
     new MutationObserver(() => markDot(cards.findIndex(c => c.classList.contains("is-active"))))
       .observe(section, { subtree: true, attributes: true, attributeFilter: ["class"] });
 
+    // ---- dock-style magnifier: dots near the mouse swell like the Mac dock (desktop mouse only;
+    // the phone copy has its own touch version) ----
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      let ys = [];
+      const swell = y => dots.forEach((d, i) => {
+        const g = Math.exp(-(((y - ys[i]) / 30) ** 2));          // 1 at the pointer, fading out over about 2 dots
+        d.style.setProperty("--mag", (1 + 1.2 * g).toFixed(3));
+      });
+      scrub.addEventListener("mouseenter", () => {
+        ys = dots.map(d => { const r = d.getBoundingClientRect(); return r.top + r.height / 2; });
+        scrub.classList.add("mag");
+      });
+      scrub.addEventListener("mousemove", e => { if (ys.length) swell(e.clientY); });
+      scrub.addEventListener("mouseleave", () => {
+        scrub.classList.remove("mag"); ys = [];
+        dots.forEach(d => d.style.removeProperty("--mag"));
+      });
+    }
+
     // ---- welcome card and guided tour --------------------------------------------------------
     const tour = document.getElementById("tour"), help = document.getElementById("help-btn");
     document.body.append(tour, help);
@@ -1589,7 +1732,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 <div class="cr-section cr-column-screen overlay-left">
 <div class="narrative-col">
-<div class="trigger new-trigger" style="--x: 0.078; --cy: 0.613; --w: 0.34" data-pan-to="-30%,0%" data-scale-by="1.3" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.078; --cy: 0.613; --w: 0.34" data-pan-to="-30%,0%" data-scale-by="1.3">
 <div class="hero narrative">
 <div class="kicker">
 <p>A LiDAR story</p>
@@ -1606,7 +1749,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: 0.162; --cy: 0.536; --w: 0.34" data-pan-to="-55%,-30.8%" data-scale-by="2.2" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.162; --cy: 0.536; --w: 0.34" data-pan-to="-55%,-30.8%" data-scale-by="2.2">
 <div class="narrative">
 <div class="kicker">
 <p>How to read the map</p>
@@ -1626,7 +1769,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: 0.101; --cy: 0.5; --w: 0.56; --maxw: 4000px" data-pan-to="-27.6%,-37.4%" data-scale-by="2.37" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.101; --cy: 0.5; --w: 0.56; --maxw: 4000px" data-pan-to="-27.6%,-37.4%" data-scale-by="2.37">
 <div class="diagram-card wide-dg narrative">
 <div class="kicker">
 <p>How to read the map</p>
@@ -1657,7 +1800,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-pan-to="-108%,-86.4%" data-scale-by="3.6" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-pan-to="-108%,-86.4%" data-scale-by="3.6">
 <div class="big narrative">
 <div class="kicker">
 <p>Upstream · Orting</p>
@@ -1671,7 +1814,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-108%,-86.4%" data-scale-by="3.6" data-layer="change" data-focus-on="cr-map" style="--x: 0.0485; --cy: 0.483; --w: 0.37">
+<div class="trigger new-trigger" data-scale-by="3.6" data-layer="change" data-focus-on="cr-map" data-pan-to="-108%,-86.4%" style="--x: 0.0485; --cy: 0.483; --w: 0.37">
 <div class="big narrative">
 <div class="kicker">
 <p>Upstream · Orting · 2011 to 2020</p>
@@ -1686,7 +1829,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-92%,-86.4%" data-scale-by="3.6" data-layer="change" data-focus-on="cr-map" style="--x: 0.04; --cy: 0.5; --w: 0.42">
+<div class="trigger new-trigger" data-scale-by="3.6" data-layer="change" data-focus-on="cr-map" data-pan-to="-92%,-86.4%" style="--x: 0.04; --cy: 0.5; --w: 0.42">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Upstream · Orting · reading the change</p>
@@ -1714,7 +1857,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-92%,-86.4%" data-scale-by="3.6" data-layer="change" data-focus-on="cr-map" style="--x: 0.04; --cy: 0.5; --w: 0.42">
+<div class="trigger new-trigger" data-scale-by="3.6" data-layer="change" data-focus-on="cr-map" data-pan-to="-92%,-86.4%" style="--x: 0.04; --cy: 0.5; --w: 0.42">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Upstream · Orting · for scale</p>
@@ -1766,7 +1909,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: 0.189; --cy: 0.553; --w: 0.34" data-pan-to="-96%,-12%" data-scale-by="4.0" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.189; --cy: 0.553; --w: 0.34" data-pan-to="-96%,-12%" data-scale-by="4.0">
 <div class="narrative">
 <div class="kicker">
 <p>The middle valley</p>
@@ -1780,7 +1923,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: 0.042; --cy: 0.5; --w: 0.593; --maxw: 4000px" data-pan-to="-173.8%,-91.9%" data-scale-by="9" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.042; --cy: 0.5; --w: 0.593; --maxw: 4000px" data-pan-to="-173.8%,-91.9%" data-scale-by="9">
 <div class="diagram-card wide-dg narrative">
 <div class="kicker">
 <p>The middle valley · up close</p>
@@ -1819,7 +1962,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: 0.031; --cy: 0.6; --w: 0.34" data-pan-to="-69%,74%" data-scale-by="2.3" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.031; --cy: 0.6; --w: 0.34" data-pan-to="-69%,74%" data-scale-by="2.3">
 <div class="narrative">
 <div class="kicker">
 <p>Sumner · 1906</p>
@@ -1834,7 +1977,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: 0.031; --cy: 0.728; --w: 0.34" data-pan-to="-44.8%,22.4%" data-scale-by="2.8" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.031; --cy: 0.728; --w: 0.34" data-pan-to="-44.8%,22.4%" data-scale-by="2.8">
 <div class="narrative">
 <div class="kicker">
 <p>Sumner</p>
@@ -1848,7 +1991,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-pan-to="-44.8%,22.4%" data-scale-by="2.8" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-pan-to="-44.8%,22.4%" data-scale-by="2.8">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Sumner · for scale</p>
@@ -1895,7 +2038,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: 0.237; --cy: 0.147; --w: 0.34" data-pan-to="-47.6%,115.6%" data-scale-by="3.4" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.237; --cy: 0.147; --w: 0.34" data-pan-to="-47.6%,115.6%" data-scale-by="3.4">
 <div class="narrative">
 <div class="kicker">
 <p>Pacific</p>
@@ -1911,7 +2054,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: 0.089; --cy: 0.615; --w: 0.34" data-pan-to="32.4%,64.8%" data-scale-by="3.24" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.089; --cy: 0.615; --w: 0.34" data-pan-to="32.4%,64.8%" data-scale-by="3.24">
 <div class="narrative">
 <div class="kicker">
 <p>Puyallup and Fife</p>
@@ -1925,7 +2068,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: 0.053; --cy: 0.643; --w: 0.34" data-pan-to="151.5%,174.4%" data-scale-by="4.59" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.053; --cy: 0.643; --w: 0.34" data-pan-to="151.5%,174.4%" data-scale-by="4.59">
 <div class="narrative">
 <div class="kicker">
 <p>Commencement Bay</p>
@@ -1939,7 +2082,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="18%,0%" data-scale-by="1" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="18%,0%" data-scale-by="1">
 <div class="made narrative">
 <div class="kicker">
 <p>The takeaway</p>
@@ -1970,7 +2113,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="18%,0%" data-scale-by="1" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="18%,0%" data-scale-by="1">
 <div class="made narrative">
 <div class="kicker">
 <p>The crucial takeaway</p>
@@ -2001,7 +2144,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: 0.06; --cy: 0.5; --w: 0.5" data-pan-to="14.5%,0%" data-scale-by="1.18" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.06; --cy: 0.5; --w: 0.5" data-pan-to="14.5%,0%" data-scale-by="1.18">
 <div class="closing narrative">
 <div class="kicker">
 <p>In the end</p>
@@ -2018,7 +2161,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="14.5%,0%" data-scale-by="1.18" data-focus-on="cr-map">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="14.5%,0%" data-scale-by="1.18">
 <div class="made narrative">
 <div class="kicker">
 <p>Behind the map</p>
