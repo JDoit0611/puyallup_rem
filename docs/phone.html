@@ -135,14 +135,14 @@ ul.task-list li input[type="checkbox"] {
       <!-- user-provided yaml closeread style options -->
       <style>
         :root {
-          --cr-narrative-overlay-max-width: min(34vw, 860px);
---cr-narrative-border-radius: 6px;
---cr-section-background-color: transparent;
+          --cr-narrative-border-radius: 6px;
 --cr-narrative-font-size: 1rem;
---cr-narrative-text-color-overlay: #d6e6ec;
+--cr-narrative-overlay-max-width: min(34vw, 860px);
 --cr-narrative-font-family: Inter, “Segoe UI”, system-ui, sans-serif;
 --cr-narrative-background-color-overlay: rgba(8, 27, 44, 0.25);
 --cr-narrative-outer-margin: 5vw;
+--cr-narrative-text-color-overlay: #d6e6ec;
+--cr-section-background-color: transparent;
         }
       </style>
     
@@ -168,6 +168,7 @@ ul.task-list li input[type="checkbox"] {
 
 <script>
   if (!matchMedia("(pointer: coarse)").matches && innerWidth > 800) location.replace("index.html");
+  try { if (localStorage.getItem("puyallup-landscape-skip") !== "1") document.documentElement.classList.add("ask-turn"); } catch (e) {}
 </script>
 <style>
   /* the map: as tall as the screen, centered at 68% across: the middle of the open space right of the cards */
@@ -574,6 +575,7 @@ ul.task-list li input[type="checkbox"] {
   /* the menu bar stays put on a phone, so the dot strip and map have a fixed top */
   #quarto-header, #quarto-header.headroom--unpinned { transform: none !important; top: 0 !important; }
   #cr-map { margin: 0 !important; }
+  #cr-map .map-stack { width: max-content; }   /* map layers line up with the map image, whatever the screen shape */
   /* cards are panels along the bottom of the screen; one with more to read scrolls inside itself */
   .cr-section .narrative-col .trigger .narrative {
     left: 8px !important; width: calc(100vw - 16px) !important; top: auto !important;
@@ -594,7 +596,7 @@ ul.task-list li input[type="checkbox"] {
   .narrative.diagram-card { --ph-max: calc(100dvh - 150px); }
   .narrative.diagram-card .dg svg, .narrative.wide-dg .dg svg,
   .narrative.diagram-card .dg.needle svg, .narrative.diagram-card .dg.pool svg { max-height: 40dvh !important; }
-  .narrative.wide-dg { height: auto !important; }
+  .narrative.wide-dg { height: auto !important; display: block !important; }
   /* Seeing Through The Trees: leave room above for the 1 m close-up */
   .narrative.diagram-card.wide-dg:has(.dg) { --ph-max: 60dvh; }
   /* the findings and closing cards keep the whole valley visible above them */
@@ -634,8 +636,7 @@ ul.task-list li input[type="checkbox"] {
   #hud .rose { width: 34px; height: 37px; }
   #hud .lab { font-size: 9.5px; }
   /* the ? button sits in the menu bar, out of the way of the cards */
-  .quarto-navbar-tools, #quarto-search { display: none !important; }
-  #help-btn { top: 13px; bottom: auto; right: 12px; width: 36px; height: 36px; font-size: 1rem; z-index: 1100; }
+  #help-btn { top: 13px; bottom: auto; right: 74px; width: 36px; height: 36px; font-size: 1rem; z-index: 1100; }
   /* the welcome card and tour fit the screen */
   #tour .card { width: min(400px, calc(100vw - 24px)); padding: 1rem 1.1rem .9rem; font-size: .9rem; line-height: 1.5;
     max-height: calc(100dvh - 24px); overflow-y: auto; }
@@ -646,27 +647,70 @@ ul.task-list li input[type="checkbox"] {
   #tour .card a { color: #86c1d1; }
   #tour .row { flex-wrap: wrap; gap: .5rem; }
   .scroll-tip.nav-arrow { font-size: .8rem; margin-top: 30px; transform: translateX(-22px); text-align: left; }
-  .navbar-brand .navbar-title { font-size: 1rem; }
+  /* menu bar: the title sits right beside the menu button; search stays on the right */
+  .navbar-toggler { order: -1; }
+  .navbar-brand-container { margin-left: .5rem !important; margin-right: auto !important; }
+  .navbar-brand .navbar-title { font-size: 1.05rem; }
 
-  /* ---- turn-to-portrait screen ---- */
+  /* ==== PHONE VERSION: landscape layout (sideways phone) ========================================= */
+  @media (orientation: landscape) {
+    .navbar { padding-top: 0 !important; padding-bottom: 0 !important; }
+    #help-btn { top: 8px; width: 32px; height: 32px; }
+    /* the card is a panel down the left side; the map fills the right */
+    .cr-section .narrative-col .trigger .narrative, .narrative.diagram-card, .narrative.made, .narrative.closing {
+      width: 46vw !important; left: calc(8px + env(safe-area-inset-left, 0px)) !important;
+      bottom: 8px !important; max-height: calc(100dvh - var(--nav-h, 56px) - 16px) !important; }
+    .cr-section .narrative-col .trigger .narrative { transform: translateX(-18px) !important; padding: .8rem 1rem .7rem !important; font-size: .92rem; }
+    .cr-section .narrative-col .trigger.is-active .narrative { transform: none !important; }
+    .narrative h2, .narrative.made h2 { font-size: 1.3rem !important; }
+    .narrative.closing h2 { font-size: 1.4rem !important; }
+    .hero h1 { font-size: 2rem; }
+    .narrative p { margin-bottom: .55rem; }
+    .narrative.diagram-card .dg svg, .narrative.wide-dg .dg svg,
+    .narrative.diagram-card .dg.needle svg, .narrative.diagram-card .dg.pool svg { max-height: 44dvh !important; }
+    /* the stop dots run along the bottom of the map */
+    #scrubber { top: auto; bottom: 8px; left: calc(46vw + 16px); right: 0; }
+    #scrubber button { width: min(19px, calc((54vw - 60px) / 19)); }
+    .callout-label.note { max-width: 34vw; }
+    .callout-label.why { max-width: min(46vw, 26rem); }
+    .callout-label.stats { width: min(17em, 44vw); }
+    #tour .card { width: min(400px, 60vw); font-size: .85rem; }
+    #tour .card.welcome { width: min(600px, calc(100vw - 24px)); }
+    #tour .card.welcome h3 { font-size: 1.3rem; }
+    #tour .card p { margin-bottom: .5rem; }
+    #tour .row { margin-top: .5rem; }
+    .scroll-tip.nav-arrow { display: none; }   /* no room under the menu button; the button glows instead */
+  }
+
+  /* ---- turn-sideways screen: only on a phone held upright, until Skip is pressed ---- */
   #rotate { display: none; position: fixed; inset: 0; z-index: 5000; background: #081b2c; color: #d6e6ec;
     align-items: center; justify-content: center; text-align: center; padding: 1.5rem;
     font-family: Inter, "Segoe UI", system-ui, sans-serif; }
-  #rotate > div { max-width: 26rem; }
-  #rotate svg { width: 120px; height: 80px; margin-bottom: .6rem; }
-  #rotate svg .ph { transform-origin: 60px 40px; animation: tilt 2.6s ease-in-out infinite; }
-  @keyframes tilt { 0%, 25% { transform: rotate(-90deg); } 55%, 100% { transform: rotate(0deg); } }
-  #rotate .rh { font-family: Lora, Georgia, serif; color: #f2f9fb; font-size: 1.5rem; margin: 0 0 .5rem; border: none; }
-  #rotate p { margin: 0; color: #9dbfcc; font-size: 1rem; line-height: 1.5; }
-  @media (orientation: landscape) and (max-height: 600px) {
-    #rotate { display: flex; }
-    body { overflow: hidden; } }
+  #rotate > div { max-width: 24rem; }
+  #rotate svg.phone { width: 120px; height: 120px; margin-bottom: .4rem; }
+  #rotate svg .ph { transform-origin: 60px 60px; animation: tilt 2.8s ease-in-out infinite; }
+  @keyframes tilt { 0%, 25% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
+  #rotate .rh { font-family: Lora, Georgia, serif; color: #f2f9fb; font-size: 1.6rem; margin: 0 0 .7rem; }
+  #rotate p { margin: 0; color: #c9dde5; font-size: 1.02rem; line-height: 1.55; }
+  #rotate svg.skip-arrow { display: block; width: 70px; height: 64px; margin: .6rem auto .1rem; overflow: visible; }
+  #rotate svg.skip-arrow path { fill: none; stroke: #86c1d1; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px rgba(134, 193, 209, .6)); }
+  #rotate svg.skip-arrow { animation: skipbob 1.8s ease-in-out infinite; }
+  @keyframes skipbob { 50% { transform: translateY(5px); } }
+  #rotate-skip { border-radius: 999px; padding: .6em 2.2em; font: 600 1rem Inter, "Segoe UI", system-ui, sans-serif; cursor: pointer;
+    background: #86c1d1; color: #081b2c; border: 1px solid #86c1d1; box-shadow: 0 0 18px rgba(134, 193, 209, .45); }
+  @media (orientation: portrait) {
+    html.ask-turn #rotate { display: flex; }
+    html.ask-turn body { overflow: hidden; } }
+  @media (prefers-reduced-motion: reduce) { #rotate svg .ph, #rotate svg.skip-arrow { animation: none; } }
 </style>
 
-<div id="rotate" role="alert"><div>
-  <svg viewbox="0 0 120 80" aria-hidden="true"><g class="ph"><rect x="38" y="6" width="44" height="68" rx="7" fill="none" stroke="#86c1d1" stroke-width="3"></rect><circle cx="60" cy="66" r="2.6" fill="#86c1d1"></circle></g><path class="turn" d="M98 30 A 30 30 0 0 1 98 54" fill="none" stroke="#f2f9fb" stroke-width="2.6" stroke-linecap="round"></path><path class="turn" d="M93 51 L98 56 L103 50" fill="none" stroke="#f2f9fb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-  <div class="rh">Please Turn Your Phone Upright</div>
-  <p>This story is made for portrait mode. Turn your phone and it picks up right where you left off.</p>
+<div id="rotate" role="dialog" aria-label="Turn your phone sideways"><div>
+  <svg class="phone" viewbox="0 0 120 120" aria-hidden="true"><g class="ph"><rect x="38" y="26" width="44" height="68" rx="7" fill="none" stroke="#86c1d1" stroke-width="3"></rect><circle cx="60" cy="86" r="2.6" fill="#86c1d1"></circle></g></svg>
+  <div class="rh">Turn Your Phone Sideways</div>
+  <p>This story map is optimized for landscape mode, and we recommend it for the best experience. If you wish to view it in portrait mode, feel free to press Skip.</p>
+  <svg class="skip-arrow" viewbox="0 0 70 64" aria-hidden="true"><path d="M14 4 C 4 24, 18 46, 36 56"></path><path d="M26 56 L37 57 L33 46"></path></svg>
+  <button type="button" id="rotate-skip">Skip</button>
 </div></div>
 
 <div id="callouts"><svg></svg></div>
@@ -783,19 +827,49 @@ ul.task-list li input[type="checkbox"] {
     17: { 0: [.5, .5] },
     18: { 1: [.5, .55] },
   };
+  // held sideways, a few stops need their own spots (same format; the open map is right of the card)
+  const PHONE_POS_LAND = {
+    14: { 0: [.75, .32], 1: [.72, .68], 2: [.5, .88], 3: [.3, .04] },
+  };
   Object.entries(PHONE_POS).forEach(([i, m]) => Object.entries(m).forEach(([n, xy]) => {
     const c = CALLOUTS[i] && CALLOUTS[i][n]; if (c) c.phone = xy;
+  }));
+  Object.entries(PHONE_POS_LAND).forEach(([i, m]) => Object.entries(m).forEach(([n, xy]) => {
+    const c = CALLOUTS[i] && CALLOUTS[i][n]; if (c) c.phoneLand = xy;
   }));
   // How It Was Made: the menu is folded into the ☰ button on a phone, so the arrow points there
   if (CALLOUTS[18]) CALLOUTS[18][0] = { el: ".navbar-toggler", arrow: "More Pages", t: 2.5 };
 
-  // the open map runs from under the dot strip down to the top of the current card
-  const topBar = () => { const sb = document.getElementById("scrubber"); return sb ? sb.getBoundingClientRect().bottom : 60; };
+  // the open map: held upright, it runs from under the dot strip down to the top of the card;
+  // held sideways, from the card's right edge to the screen's edge, and from the menu bar down to the dot strip
+  const isLand = () => innerWidth > innerHeight;
+  const navB = () => { const h = document.getElementById("quarto-header"); return h ? Math.max(h.getBoundingClientRect().bottom, 0) : 56; };
+  const activeCard = () => document.querySelector(".cr-section .trigger.is-active .narrative");
   const cardTop = n => n ? innerHeight - 10 - n.offsetHeight : innerHeight;
-  const bandBottom = () => cardTop(document.querySelector(".cr-section .trigger.is-active .narrative"));
+  const topBar = () => { if (isLand()) return navB() + 4;
+    const sb = document.getElementById("scrubber"); return sb ? sb.getBoundingClientRect().bottom : 60; };
+  const band = (n = activeCard()) => {
+    if (isLand()) {
+      const sb = document.getElementById("scrubber");
+      return { l: 8 + (n ? n.offsetWidth : innerWidth * .46) + 8, r: innerWidth, t: topBar(), b: sb ? sb.getBoundingClientRect().top - 4 : innerHeight };
+    }
+    return { l: 0, r: innerWidth, t: topBar(), b: cardTop(n) };
+  };
+  const bandL = () => band().l, bandR = () => band().r, bandBottom = () => band().b;
+  const promptOpen = () => document.documentElement.classList.contains("ask-turn") && !isLand();
 
   document.addEventListener("DOMContentLoaded", () => {
-    const rot = document.getElementById("rotate"); if (rot) document.body.appendChild(rot);   // above everything, menu bar included
+    const rot = document.getElementById("rotate");
+    if (rot) {
+      document.body.appendChild(rot);                     // above everything, menu bar included
+      rot.querySelector("#rotate-skip").addEventListener("click", () => {
+        document.documentElement.classList.remove("ask-turn");
+        try { localStorage.setItem("puyallup-landscape-skip", "1"); } catch (e) {}
+      });
+    }
+    // the menu bar's height, for the side card when the phone is held sideways
+    const setNavH = () => document.documentElement.style.setProperty("--nav-h", navB() + "px");
+    setNavH(); window.addEventListener("resize", setNavH);
     const sticky = document.querySelector("#cr-map") && document.querySelector("#cr-map").closest(".sticky");
     const triggers = [...document.querySelectorAll(".cr-section .new-trigger")];
     if (!sticky || !triggers.length) return;
@@ -803,21 +877,28 @@ ul.task-list li input[type="checkbox"] {
       // the map's size and place before any camera move
       const tf = sticky.style.transform;
       sticky.style.setProperty("transition", "none", "important"); sticky.style.transform = "none";
-      const r = sticky.getBoundingClientRect();
+      const r = sticky.getBoundingClientRect(), base = sticky.querySelector("img.base");
+      const m = base ? base.getBoundingClientRect() : r;        // the map image itself (the box around it can be wider)
       sticky.style.transform = tf; sticky.getBoundingClientRect(); sticky.style.removeProperty("transition");
       // once the story starts, the map is pinned at the top of the screen (its CSS top), not where it sits now
       const stack = sticky.closest(".sticky-col-stack") || sticky;
       const rTop = (parseFloat(getComputedStyle(stack).top) || 0) + r.top - stack.getBoundingClientRect().top;
-      const cx = r.left + r.width / 2, cy = rTop + r.height / 2, top = topBar() + 6;
+      const mTop = rTop + (m.top - r.top);
+      const cx = r.left + r.width / 2, cy = rTop + r.height / 2, land = isLand();
       let active = null;
       triggers.forEach((t, i) => {
         const cam = PHONE_CAM[i]; if (!cam) return;
-        const bottom = cardTop(t.querySelector(".narrative")) - 6;
-        const X = innerWidth / 2, Y = (top + bottom) / 2;
+        const bd = band(t.querySelector(".narrative")), top = bd.t + 6, bottom = bd.b - 6;
+        const bw = bd.r - bd.l, bh = bottom - top;
+        const X = (bd.l + bd.r) / 2, Y = (top + bottom) / 2;
         let u, v, k;
-        if (cam === "fit") { u = .5; v = .5; k = Math.min((innerWidth - 8) / r.width, (bottom - top) / r.height); }
-        else { [u, v, k] = cam; k = k * innerHeight / r.height; }
-        const px = r.left + u * r.width, py = rTop + v * r.height;
+        if (cam === "fit") { u = .5; v = .5; k = Math.min((bw - 8) / m.width, bh / m.height); }
+        else {
+          [u, v, k] = cam;
+          // upright: zoom = screen-heights; sideways: show the same stretch of map that an upright phone shows
+          k = land ? k * 844 * Math.min(bw / 390, bh / 380) / m.height : k * innerHeight / m.height;
+        }
+        const px = m.left + u * m.width, py = mTop + v * m.height;
         const tx = (X - cx - k * (px - cx)) / r.width * 100, ty = (Y - cy - k * (py - cy)) / r.height * 100;
         t.setAttribute("data-pan-to", tx.toFixed(2) + "%," + ty.toFixed(2) + "%");
         t.setAttribute("data-scale-by", k.toFixed(3));
@@ -943,7 +1024,8 @@ ul.task-list li input[type="checkbox"] {
       }
       let lx = c.sx != null ? c.sx * innerWidth : r.left + c.lu * r.width;      // sx, sy = a spot on the screen
       let ly = c.sy != null ? c.sy * innerHeight : r.top + c.lv * r.height;
-      if (c.phone) { lx = c.phone[0] * innerWidth; ly = topBar() + c.phone[1] * (bandBottom() - topBar()); }
+      const pp = (isLand() && c.phoneLand) || c.phone;
+      if (pp) { lx = bandL() + pp[0] * (bandR() - bandL()); ly = topBar() + pp[1] * (bandBottom() - topBar()); }
       const lab = document.createElement("div");
       lab.className = "callout-label " + c.kind + (c.tone ? " tone-" + c.tone : "");
       if (c.html) lab.innerHTML = c.html;               // a small panel of our own markup (last two stops)
@@ -957,7 +1039,7 @@ ul.task-list li input[type="checkbox"] {
       } else lab.textContent = c.text;
       if (!c.from) layer.append(lab);
       const w = c.from ? 0 : lab.offsetWidth / 2 + 6, h = c.from ? 0 : lab.offsetHeight / 2 + 6;
-      if (!c.from) lx = Math.min(Math.max(lx, w + 8), innerWidth - w - 8);   // keep the whole label on screen on smaller windows
+      if (!c.from) lx = Math.min(Math.max(lx, bandL() + w + 8), bandR() - w - 8);   // keep the whole label on screen on smaller windows
       if (!c.from) ly = Math.max(Math.min(ly, bandBottom() - h - 6), topBar() + h + 4);   // and clear of the menu bar and bottom edge
       lab.style.left = lx + "px"; lab.style.top = ly + "px";
       const g = document.createElementNS(NS, "g");
@@ -1105,7 +1187,7 @@ ul.task-list li input[type="checkbox"] {
     const scrollerOf = el => { const n = el && el.closest ? el.closest(".narrative, #tour .card") : null;
       return n && n.scrollHeight > n.clientHeight + 2 ? n : null; };
     window.addEventListener("touchstart", e => {
-      y0 = e.touches[0].clientY; sc = scrollerOf(e.target); sc0 = sc ? sc.scrollTop : 0;
+      y0 = promptOpen() ? null : e.touches[0].clientY; sc = scrollerOf(e.target); sc0 = sc ? sc.scrollTop : 0;
       room = sc ? { 1: sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2, "-1": sc.scrollTop > 2 } : {};
     }, { passive: true });
     window.addEventListener("touchmove", e => {
@@ -1153,12 +1235,12 @@ ul.task-list li input[type="checkbox"] {
     const tcard = tour.querySelector(".card"), spot = tour.querySelector(".spot"), arrow = tour.querySelector("path.arrow");
     const rectOf = el => { const r = el && el.getBoundingClientRect(); return r && r.width && r.height ? r : null; };
     const STEPS = [
-      { title: "Jump to any stop", text: "Each dot along the top is one stop in the story. Tap a dot to fly straight there.",
+      { title: "Jump to any stop", text: "Each dot in this strip is one stop in the story. Tap a dot to fly straight there.",
         target: () => rectOf(scrub) },
       { title: "Swipe to move", text: "Swipe up for the next stop and down to go back. The map flies to the next place and a new card slides in. If a card has more to read, scroll it first.",
         target: () => rectOf(cards[current()].querySelector(".narrative")) },
       { title: "Give each stop a moment", text: "After the map lands, labels, definitions and map layers pop in one at a time. Wait a few seconds before moving on.",
-        target: () => ({ left: 12, top: topBar() + 8, width: innerWidth - 24, height: Math.max(80, bandBottom() - topBar() - 20) }) },
+        target: () => ({ left: bandL() + 8, top: topBar() + 8, width: bandR() - bandL() - 16, height: Math.max(80, bandBottom() - topBar() - 20) }) },
       { title: "Four pages", text: "Tap the menu for the other pages. <b>The Story</b> is this tour of the valley. <b>Orting Study</b> has the detailed maps and numbers for the reach around Orting. <b>Methods</b> explains, step by step, how the maps were made. <b>Sources</b> lists the data and history behind it all.",
         target: () => rectOf(document.querySelector(".navbar-toggler")) || rectOf(document.querySelector(".navbar .navbar-nav")) },
       { title: "Need this again?", text: "Tap <b>?</b> any time to replay this guide.", target: () => rectOf(help) },
@@ -1237,7 +1319,7 @@ ul.task-list li input[type="checkbox"] {
     });
     const closeTour = () => {
       document.body.classList.remove("tour-open"); tour.classList.remove("stepping");
-      try { localStorage.setItem("puyallup-intro-seen", "1"); } catch (e) {}
+      try { localStorage.setItem("puyallup-intro-seen-phone", "1"); } catch (e) {}
     };
     tour.addEventListener("click", e => {
       const a = e.target.closest("[data-a]"); if (!a) return;
@@ -1258,13 +1340,13 @@ ul.task-list li input[type="checkbox"] {
     window.addEventListener("resize", () => { if (document.body.classList.contains("tour-open")) step === -1 ? welcome() : step === -2 ? mission() : showStep(step); });
     help.addEventListener("click", openTour);
     let seen = false;
-    try { seen = localStorage.getItem("puyallup-intro-seen") === "1"; } catch (e) {}
+    try { seen = localStorage.getItem("puyallup-intro-seen-phone") === "1"; } catch (e) {}
     if (!seen && new URLSearchParams(location.search).get("intro") !== "0") setTimeout(openTour, 600);
   });
 </script>
 <div class="cr-section cr-column-screen overlay-left">
 <div class="narrative-col">
-<div class="trigger new-trigger" data-pan-to="-30%,0%" style="--x: 0.078; --cy: 0.613; --w: 0.34" data-focus-on="cr-map" data-scale-by="1.3">
+<div class="trigger new-trigger" style="--x: 0.078; --cy: 0.613; --w: 0.34" data-scale-by="1.3" data-focus-on="cr-map" data-pan-to="-30%,0%">
 <div class="hero narrative">
 <div class="kicker">
 <p>A LiDAR story</p>
@@ -1281,7 +1363,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-55%,-30.8%" style="--x: 0.162; --cy: 0.536; --w: 0.34" data-focus-on="cr-map" data-scale-by="2.2">
+<div class="trigger new-trigger" style="--x: 0.162; --cy: 0.536; --w: 0.34" data-scale-by="2.2" data-focus-on="cr-map" data-pan-to="-55%,-30.8%">
 <div class="narrative">
 <div class="kicker">
 <p>How to read the map</p>
@@ -1301,7 +1383,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-27.6%,-37.4%" style="--x: 0.101; --cy: 0.5; --w: 0.56; --maxw: 4000px" data-focus-on="cr-map" data-scale-by="2.37">
+<div class="trigger new-trigger" style="--x: 0.101; --cy: 0.5; --w: 0.56; --maxw: 4000px" data-scale-by="2.37" data-focus-on="cr-map" data-pan-to="-27.6%,-37.4%">
 <div class="diagram-card wide-dg narrative">
 <div class="kicker">
 <p>How to read the map</p>
@@ -1332,7 +1414,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-108%,-86.4%" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-focus-on="cr-map" data-scale-by="3.6">
+<div class="trigger new-trigger" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-scale-by="3.6" data-focus-on="cr-map" data-pan-to="-108%,-86.4%">
 <div class="big narrative">
 <div class="kicker">
 <p>Upstream · Orting</p>
@@ -1346,7 +1428,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-scale-by="3.6" data-layer="change" data-focus-on="cr-map" data-pan-to="-108%,-86.4%" style="--x: 0.0485; --cy: 0.483; --w: 0.37">
+<div class="trigger new-trigger" data-scale-by="3.6" data-layer="change" data-pan-to="-108%,-86.4%" data-focus-on="cr-map" style="--x: 0.0485; --cy: 0.483; --w: 0.37">
 <div class="big narrative">
 <div class="kicker">
 <p>Upstream · Orting · 2011 to 2020</p>
@@ -1361,7 +1443,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-scale-by="3.6" data-layer="change" data-focus-on="cr-map" data-pan-to="-92%,-86.4%" style="--x: 0.04; --cy: 0.5; --w: 0.42">
+<div class="trigger new-trigger" data-scale-by="3.6" data-layer="change" data-pan-to="-92%,-86.4%" data-focus-on="cr-map" style="--x: 0.04; --cy: 0.5; --w: 0.42">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Upstream · Orting · reading the change</p>
@@ -1389,7 +1471,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-scale-by="3.6" data-layer="change" data-focus-on="cr-map" data-pan-to="-92%,-86.4%" style="--x: 0.04; --cy: 0.5; --w: 0.42">
+<div class="trigger new-trigger" data-scale-by="3.6" data-layer="change" data-pan-to="-92%,-86.4%" data-focus-on="cr-map" style="--x: 0.04; --cy: 0.5; --w: 0.42">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Upstream · Orting · for scale</p>
@@ -1441,7 +1523,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-96%,-12%" style="--x: 0.189; --cy: 0.553; --w: 0.34" data-focus-on="cr-map" data-scale-by="4.0">
+<div class="trigger new-trigger" style="--x: 0.189; --cy: 0.553; --w: 0.34" data-scale-by="4.0" data-focus-on="cr-map" data-pan-to="-96%,-12%">
 <div class="narrative">
 <div class="kicker">
 <p>The middle valley</p>
@@ -1455,7 +1537,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-173.8%,-91.9%" style="--x: 0.042; --cy: 0.5; --w: 0.593; --maxw: 4000px" data-focus-on="cr-map" data-scale-by="9">
+<div class="trigger new-trigger" style="--x: 0.042; --cy: 0.5; --w: 0.593; --maxw: 4000px" data-scale-by="9" data-focus-on="cr-map" data-pan-to="-173.8%,-91.9%">
 <div class="diagram-card wide-dg narrative">
 <div class="kicker">
 <p>The middle valley · up close</p>
@@ -1494,7 +1576,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-69%,74%" style="--x: 0.031; --cy: 0.6; --w: 0.34" data-focus-on="cr-map" data-scale-by="2.3">
+<div class="trigger new-trigger" style="--x: 0.031; --cy: 0.6; --w: 0.34" data-scale-by="2.3" data-focus-on="cr-map" data-pan-to="-69%,74%">
 <div class="narrative">
 <div class="kicker">
 <p>Sumner · 1906</p>
@@ -1509,7 +1591,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-44.8%,22.4%" style="--x: 0.031; --cy: 0.728; --w: 0.34" data-focus-on="cr-map" data-scale-by="2.8">
+<div class="trigger new-trigger" style="--x: 0.031; --cy: 0.728; --w: 0.34" data-scale-by="2.8" data-focus-on="cr-map" data-pan-to="-44.8%,22.4%">
 <div class="narrative">
 <div class="kicker">
 <p>Sumner</p>
@@ -1523,7 +1605,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-44.8%,22.4%" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-focus-on="cr-map" data-scale-by="2.8">
+<div class="trigger new-trigger" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-scale-by="2.8" data-focus-on="cr-map" data-pan-to="-44.8%,22.4%">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Sumner · for scale</p>
@@ -1570,7 +1652,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="-47.6%,115.6%" style="--x: 0.237; --cy: 0.147; --w: 0.34" data-focus-on="cr-map" data-scale-by="3.4">
+<div class="trigger new-trigger" style="--x: 0.237; --cy: 0.147; --w: 0.34" data-scale-by="3.4" data-focus-on="cr-map" data-pan-to="-47.6%,115.6%">
 <div class="narrative">
 <div class="kicker">
 <p>Pacific</p>
@@ -1586,7 +1668,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="32.4%,64.8%" style="--x: 0.089; --cy: 0.615; --w: 0.34" data-focus-on="cr-map" data-scale-by="3.24">
+<div class="trigger new-trigger" style="--x: 0.089; --cy: 0.615; --w: 0.34" data-scale-by="3.24" data-focus-on="cr-map" data-pan-to="32.4%,64.8%">
 <div class="narrative">
 <div class="kicker">
 <p>Puyallup and Fife</p>
@@ -1600,7 +1682,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="151.5%,174.4%" style="--x: 0.053; --cy: 0.643; --w: 0.34" data-focus-on="cr-map" data-scale-by="4.59">
+<div class="trigger new-trigger" style="--x: 0.053; --cy: 0.643; --w: 0.34" data-scale-by="4.59" data-focus-on="cr-map" data-pan-to="151.5%,174.4%">
 <div class="narrative">
 <div class="kicker">
 <p>Commencement Bay</p>
@@ -1614,7 +1696,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="18%,0%" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-focus-on="cr-map" data-scale-by="1">
+<div class="trigger new-trigger" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-scale-by="1" data-focus-on="cr-map" data-pan-to="18%,0%">
 <div class="made narrative">
 <div class="kicker">
 <p>The takeaway</p>
@@ -1645,7 +1727,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="18%,0%" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-focus-on="cr-map" data-scale-by="1">
+<div class="trigger new-trigger" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-scale-by="1" data-focus-on="cr-map" data-pan-to="18%,0%">
 <div class="made narrative">
 <div class="kicker">
 <p>The crucial takeaway</p>
@@ -1676,7 +1758,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="14.5%,0%" style="--x: 0.06; --cy: 0.5; --w: 0.5" data-focus-on="cr-map" data-scale-by="1.18">
+<div class="trigger new-trigger" style="--x: 0.06; --cy: 0.5; --w: 0.5" data-scale-by="1.18" data-focus-on="cr-map" data-pan-to="14.5%,0%">
 <div class="closing narrative">
 <div class="kicker">
 <p>In the end</p>
@@ -1693,7 +1775,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-pan-to="14.5%,0%" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-focus-on="cr-map" data-scale-by="1.18">
+<div class="trigger new-trigger" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-scale-by="1.18" data-focus-on="cr-map" data-pan-to="14.5%,0%">
 <div class="made narrative">
 <div class="kicker">
 <p>Behind the map</p>

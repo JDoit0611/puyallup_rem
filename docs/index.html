@@ -142,14 +142,14 @@ ul.task-list li input[type="checkbox"] {
       <!-- user-provided yaml closeread style options -->
       <style>
         :root {
-          --cr-narrative-outer-margin: 5vw;
---cr-section-background-color: transparent;
---cr-narrative-text-color-overlay: #d6e6ec;
---cr-narrative-font-family: Inter, “Segoe UI”, system-ui, sans-serif;
---cr-narrative-overlay-max-width: min(34vw, 860px);
---cr-narrative-font-size: clamp(1.15rem, 0.5rem + 0.95vw, 2rem);
---cr-narrative-background-color-overlay: rgba(8, 27, 44, 0.25);
+          --cr-section-background-color: transparent;
 --cr-narrative-border-radius: 6px;
+--cr-narrative-font-size: clamp(1.15rem, 0.5rem + 0.95vw, 2rem);
+--cr-narrative-overlay-max-width: min(34vw, 860px);
+--cr-narrative-text-color-overlay: #d6e6ec;
+--cr-narrative-background-color-overlay: rgba(8, 27, 44, 0.25);
+--cr-narrative-outer-margin: 5vw;
+--cr-narrative-font-family: Inter, “Segoe UI”, system-ui, sans-serif;
         }
       </style>
     
@@ -1057,7 +1057,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 <div class="cr-section cr-column-screen overlay-left">
 <div class="narrative-col">
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="1.3" style="--x: 0.078; --cy: 0.613; --w: 0.34" data-pan-to="-30%,0%">
+<div class="trigger new-trigger" data-pan-to="-30%,0%" data-focus-on="cr-map" data-scale-by="1.3" style="--x: 0.078; --cy: 0.613; --w: 0.34">
 <div class="hero narrative">
 <div class="kicker">
 <p>A LiDAR story</p>
@@ -1074,7 +1074,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="2.2" style="--x: 0.162; --cy: 0.536; --w: 0.34" data-pan-to="-55%,-30.8%">
+<div class="trigger new-trigger" data-pan-to="-55%,-30.8%" data-focus-on="cr-map" data-scale-by="2.2" style="--x: 0.162; --cy: 0.536; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>How to read the map</p>
@@ -1094,7 +1094,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="2.37" style="--x: 0.101; --cy: 0.5; --w: 0.56; --maxw: 4000px" data-pan-to="-27.6%,-37.4%">
+<div class="trigger new-trigger" data-pan-to="-27.6%,-37.4%" data-focus-on="cr-map" data-scale-by="2.37" style="--x: 0.101; --cy: 0.5; --w: 0.56; --maxw: 4000px">
 <div class="diagram-card wide-dg narrative">
 <div class="kicker">
 <p>How to read the map</p>
@@ -1125,7 +1125,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="3.6" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-pan-to="-108%,-86.4%">
+<div class="trigger new-trigger" data-pan-to="-108%,-86.4%" data-focus-on="cr-map" data-scale-by="3.6" style="--x: 0.0485; --cy: 0.483; --w: 0.37">
 <div class="big narrative">
 <div class="kicker">
 <p>Upstream · Orting</p>
@@ -1139,7 +1139,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="3.6" data-layer="change" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-pan-to="-108%,-86.4%">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.0485; --cy: 0.483; --w: 0.37" data-pan-to="-108%,-86.4%" data-scale-by="3.6" data-layer="change">
 <div class="big narrative">
 <div class="kicker">
 <p>Upstream · Orting · 2011 to 2020</p>
@@ -1154,7 +1154,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="3.6" data-layer="change" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-pan-to="-92%,-86.4%">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-pan-to="-92%,-86.4%" data-scale-by="3.6" data-layer="change">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Upstream · Orting · reading the change</p>
@@ -1182,7 +1182,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="3.6" data-layer="change" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-pan-to="-92%,-86.4%">
+<div class="trigger new-trigger" data-focus-on="cr-map" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-pan-to="-92%,-86.4%" data-scale-by="3.6" data-layer="change">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Upstream · Orting · for scale</p>
@@ -1234,7 +1234,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="4.0" style="--x: 0.189; --cy: 0.553; --w: 0.34" data-pan-to="-96%,-12%">
+<div class="trigger new-trigger" data-pan-to="-96%,-12%" data-focus-on="cr-map" data-scale-by="4.0" style="--x: 0.189; --cy: 0.553; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>The middle valley</p>
@@ -1248,7 +1248,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="9" style="--x: 0.042; --cy: 0.5; --w: 0.593; --maxw: 4000px" data-pan-to="-173.8%,-91.9%">
+<div class="trigger new-trigger" data-pan-to="-173.8%,-91.9%" data-focus-on="cr-map" data-scale-by="9" style="--x: 0.042; --cy: 0.5; --w: 0.593; --maxw: 4000px">
 <div class="diagram-card wide-dg narrative">
 <div class="kicker">
 <p>The middle valley · up close</p>
@@ -1287,7 +1287,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="2.3" style="--x: 0.031; --cy: 0.6; --w: 0.34" data-pan-to="-69%,74%">
+<div class="trigger new-trigger" data-pan-to="-69%,74%" data-focus-on="cr-map" data-scale-by="2.3" style="--x: 0.031; --cy: 0.6; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>Sumner · 1906</p>
@@ -1302,7 +1302,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="2.8" style="--x: 0.031; --cy: 0.728; --w: 0.34" data-pan-to="-44.8%,22.4%">
+<div class="trigger new-trigger" data-pan-to="-44.8%,22.4%" data-focus-on="cr-map" data-scale-by="2.8" style="--x: 0.031; --cy: 0.728; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>Sumner</p>
@@ -1316,7 +1316,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="2.8" style="--x: 0.04; --cy: 0.5; --w: 0.42" data-pan-to="-44.8%,22.4%">
+<div class="trigger new-trigger" data-pan-to="-44.8%,22.4%" data-focus-on="cr-map" data-scale-by="2.8" style="--x: 0.04; --cy: 0.5; --w: 0.42">
 <div class="diagram-card narrative">
 <div class="kicker">
 <p>Sumner · for scale</p>
@@ -1363,7 +1363,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="3.4" style="--x: 0.237; --cy: 0.147; --w: 0.34" data-pan-to="-47.6%,115.6%">
+<div class="trigger new-trigger" data-pan-to="-47.6%,115.6%" data-focus-on="cr-map" data-scale-by="3.4" style="--x: 0.237; --cy: 0.147; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>Pacific</p>
@@ -1379,7 +1379,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="3.24" style="--x: 0.089; --cy: 0.615; --w: 0.34" data-pan-to="32.4%,64.8%">
+<div class="trigger new-trigger" data-pan-to="32.4%,64.8%" data-focus-on="cr-map" data-scale-by="3.24" style="--x: 0.089; --cy: 0.615; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>Puyallup and Fife</p>
@@ -1393,7 +1393,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="4.59" style="--x: 0.053; --cy: 0.643; --w: 0.34" data-pan-to="151.5%,174.4%">
+<div class="trigger new-trigger" data-pan-to="151.5%,174.4%" data-focus-on="cr-map" data-scale-by="4.59" style="--x: 0.053; --cy: 0.643; --w: 0.34">
 <div class="narrative">
 <div class="kicker">
 <p>Commencement Bay</p>
@@ -1407,7 +1407,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="1" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="18%,0%">
+<div class="trigger new-trigger" data-pan-to="18%,0%" data-focus-on="cr-map" data-scale-by="1" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px">
 <div class="made narrative">
 <div class="kicker">
 <p>The takeaway</p>
@@ -1438,7 +1438,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="1" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="18%,0%">
+<div class="trigger new-trigger" data-pan-to="18%,0%" data-focus-on="cr-map" data-scale-by="1" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px">
 <div class="made narrative">
 <div class="kicker">
 <p>The crucial takeaway</p>
@@ -1469,7 +1469,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="1.18" style="--x: 0.06; --cy: 0.5; --w: 0.5" data-pan-to="14.5%,0%">
+<div class="trigger new-trigger" data-pan-to="14.5%,0%" data-focus-on="cr-map" data-scale-by="1.18" style="--x: 0.06; --cy: 0.5; --w: 0.5">
 <div class="closing narrative">
 <div class="kicker">
 <p>In the end</p>
@@ -1486,7 +1486,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 </div>
 </div>
-<div class="trigger new-trigger" data-focus-on="cr-map" data-scale-by="1.18" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px" data-pan-to="14.5%,0%">
+<div class="trigger new-trigger" data-pan-to="14.5%,0%" data-focus-on="cr-map" data-scale-by="1.18" style="--x: .03; --cy: .5; --w: .49; --maxw: 4000px">
 <div class="made narrative">
 <div class="kicker">
 <p>Behind the map</p>
