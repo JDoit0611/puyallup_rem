@@ -26,6 +26,7 @@ project:
     - figures/orting_bend_2011.jpg
     - figures/orting_bend_2020.jpg
     - figures/flyby/*
+    - figures/phone/*
     - nav-beacon.js
 
 website:

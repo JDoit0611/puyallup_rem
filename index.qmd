@@ -1051,7 +1051,7 @@ format:
     // White River bend, and back down to Orting, then round again. The phone version flies the same route ----
     (() => {
       if (/phone/.test(location.pathname)) return;             // the phone copy runs its own flight
-      const DRONE = { stops: [17, 18], zoom: 4.8, speed: 305,   // zoom = map height in screen heights; speed = metres of ground a second
+      const DRONE = { stops: [17, 18], zoom: 4.8, speed: 457.5,   // zoom = map height in screen heights; speed = metres of ground a second
         path: [[.87,.853],[.832,.822],[.792,.785],[.759,.737],[.739,.652],[.729,.555],[.723,.47],[.7,.408],[.653,.371],
                [.574,.363],[.502,.329],[.396,.249],[.277,.181],[.165,.108],[.073,.051],[.036,.027],                 // out to the bay
                [.092,.079],[.185,.159],[.31,.232],[.429,.306],[.528,.351],[.634,.374],                               // and back to Sumner
@@ -1142,6 +1142,8 @@ format:
       // It starts downloading a few stops early, and the live camera flight above is only a backup ----
       const vid = document.createElement("video");
       vid.className = "flyvid"; vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.playsInline = true;
+      const RATE = 1.5; vid.defaultPlaybackRate = RATE; vid.playbackRate = RATE;   // fly-by plays 1.5x faster
+      vid.addEventListener("loadedmetadata", () => { vid.playbackRate = RATE; });
       vid.setAttribute("muted", ""); vid.setAttribute("playsinline", ""); vid.setAttribute("aria-hidden", "true");
       vid.preload = "none"; vid.poster = "figures/flyby/flyby_poster.jpg";
       // full HD as WebM (VP9, half the size) where the browser plays it, otherwise the 720p MP4
@@ -1178,7 +1180,7 @@ format:
               if (hires) { hires.classList.add("on"); hlab.classList.add("on"); } raf = requestAnimationFrame(frame); };
             if (!useVid) return backup();
             try { vid.currentTime = 0; } catch (e) {}
-            const p = vid.play();
+            vid.playbackRate = RATE; const p = vid.play();
             const show = () => { if (on) vid.classList.add("on"); };
             if (p && p.then) p.then(() => { if (vid.readyState >= 2) show(); else vid.addEventListener("playing", show, { once: true }); }).catch(backup);
             else show();
