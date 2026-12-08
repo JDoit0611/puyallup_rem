@@ -8,3 +8,15 @@ body {
 }
 .navbar { background: rgba(8, 27, 44, 0.80) !important; backdrop-filter: blur(6px);
           border-bottom: 1px solid rgba(134, 193, 209, 0.15); }
+
+/* ---- menu tabs magnify on hover, like the story's dot strip (desktop mouse only) ---- */
+@media (hover: hover) and (pointer: fine) and (min-width: 992px) {
+  .navbar .navbar-nav .nav-link { border-radius: 999px; transform-origin: 50% 50%;
+    transition: transform .22s cubic-bezier(.2, .8, .3, 1), background-color .2s ease, box-shadow .2s ease, color .2s ease; }
+  .navbar .navbar-nav .nav-item:hover .nav-link { transform: scale(1.18); color: #f2f9fb !important;
+    background: rgba(134, 193, 209, .16); box-shadow: 0 0 0 1px rgba(134, 193, 209, .55), 0 0 14px rgba(134, 193, 209, .35); }
+  /* the tabs on either side swell a little and lean away, so nothing overlaps */
+  .navbar .navbar-nav .nav-item:has(+ .nav-item:hover) .nav-link { transform: translateX(-6px) scale(1.06); }
+  .navbar .navbar-nav .nav-item:hover + .nav-item .nav-link { transform: translateX(6px) scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) { .navbar .navbar-nav .nav-link { transform: none !important; } }
