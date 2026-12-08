@@ -16,6 +16,7 @@ Everything in this project is built from public data. These are the datasets, hi
 - **USGS National Hydrography Dataset (NHD).** Centerlines for the Puyallup, White and Carbon Rivers. [usgs.gov/national-hydrography](https://www.usgs.gov/national-hydrography/national-hydrography-dataset)
 - **Pierce County Open GeoSpatial Data.** Port of Tacoma and Orting city boundaries. [gisdata-piercecowa.opendata.arcgis.com](https://gisdata-piercecowa.opendata.arcgis.com/)
 - **WSDOT GIS data.** City limits for Pacific. [gisdata-wsdot.opendata.arcgis.com](https://gisdata-wsdot.opendata.arcgis.com/)
+- **USGS Water Data for the Nation.** Average stream flows, 2010 to 2024, from the USGS gauges on the White and Puyallup Rivers, used for the flow numbers in The Story and Methods. [waterdata.usgs.gov](https://waterdata.usgs.gov/)
 - **Washington DNR Volcanic Hazards.** Mount Rainier lahar hazard zones, based on USGS mapping. [dnr.wa.gov](https://dnr.wa.gov/washington-geological-survey/geologic-hazards-and-environment/volcanoes-and-lahars)
 - **USGS Mount Rainier lahar hazard map.** [usgs.gov](https://www.usgs.gov/media/images/mt-rainier-lahar-hazard-map)
 
