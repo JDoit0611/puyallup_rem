@@ -3,6 +3,7 @@ project:
   output-dir: docs
   render:
     - index.qmd
+    - phone.qmd
     - orting.qmd
     - methods.qmd
     - sources.qmd

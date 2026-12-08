@@ -8,6 +8,15 @@ format:
     css: styles.css
     fontsize: 1.1em
     remove-header-space: true
+    include-in-header:       # phones go to the phone version of the story (phone.qmd); ?full=1 keeps this one
+      text: |
+        <script>
+          try {
+            if (/[?&]full=1/.test(location.search)) sessionStorage.setItem("puyallup-full", "1");
+            if (sessionStorage.getItem("puyallup-full") !== "1" && matchMedia("(pointer: coarse)").matches
+                && Math.min(screen.width, screen.height) < 600) location.replace("phone.html" + location.hash);
+          } catch (e) {}
+        </script>
     cr-section:
       layout: overlay-left
     cr-style:
