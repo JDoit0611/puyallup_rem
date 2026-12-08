@@ -22,7 +22,7 @@ format:
 
 ```{=html}
 <script>
-  if (!matchMedia("(pointer: coarse)").matches && innerWidth > 800) location.replace("index.html");
+  if (!matchMedia("(pointer: coarse)").matches && matchMedia("(hover: hover)").matches && innerWidth > 800) location.replace("index.html");
   try { if (localStorage.getItem("puyallup-landscape-skip") !== "1") document.documentElement.classList.add("ask-turn"); } catch (e) {}
 </script>
 <style>
@@ -415,6 +415,9 @@ format:
     50% { box-shadow: 0 0 0 4px rgba(134, 193, 209, .18), 0 0 24px rgba(134, 193, 209, .6); } }
   @media (prefers-reduced-motion: reduce) { #tour button[data-a=mission] { animation: none; box-shadow: 0 0 18px rgba(134, 193, 209, .5); } }
   #tour button.link { background: none; border: 0; color: #9dbfcc; text-decoration: underline; cursor: pointer; font: inherit; font-size: .88em; }
+  #tour .never-row { margin-top: .9rem; padding-top: .7rem; border-top: 1px solid rgba(134, 193, 209, .18); text-align: center; }
+  #tour button.link.never { font-size: .8em; color: #7f9dab; }
+  #tour button.link.never:hover { color: #c9dde5; }
 
   /* the findings stop: a wide card with four short answers */
   .find-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.6vh clamp(1rem, 1.8vw, 3rem); }
@@ -646,6 +649,18 @@ body.tour-open #scrubber, body.tour-open #scrubber button { pointer-events: none
 #swipe-finger s { position: absolute; left: 0; top: 0; width: 14px; margin-left: -7px; border-radius: 5px; }
 #swipe-finger.up s { background: linear-gradient(to bottom, rgba(134, 193, 209, .8), rgba(134, 193, 209, 0)); }
 #swipe-finger.dn s { background: linear-gradient(to top, rgba(134, 193, 209, .8), rgba(134, 193, 209, 0)); }
+
+/* phone: map layers don't hold their own GPU layer while hidden (saves memory on iPhones) */
+#cr-map .layer, #cr-map img.skirt { will-change: auto !important; }
+
+/* "Don't show me this again" row: tighter on a phone, and the welcome card uses the full width sideways so it fits */
+#tour .never-row { margin-top: .5rem !important; padding-top: .45rem !important; }
+#tour .card.welcome { max-height: calc(100dvh - 16px); overflow-y: auto; }
+@media (orientation: landscape) {
+  #tour .card.welcome { width: calc(100vw - 32px); padding: .9rem 1.3rem .7rem; }
+  #tour .card.welcome .kick { margin-bottom: 0; }
+  #tour .card.welcome h3 { margin-bottom: .35rem; }
+}
 </style>
 
 <div id="rotate" role="dialog" aria-label="Turn your phone sideways"><div>
@@ -720,10 +735,10 @@ body.tour-open #scrubber, body.tour-open #scrubber button { pointer-events: none
           { points: [[.7419, .4689], [.7204, .5928]], sx: .67, sy: .56, text: "Old meanders", kind: "note", tone: "yellow", t: 7.4 },
           { u: .0600, v: .0650, sx: .63, sy: .32, text: "Delta front · 6m to 130m", kind: "note", tone: "yellow", t: 11.3, layer: "find-delta" } ],
     // How It Was Made: point at the Orting Study tab in the menu
-    17: [ { points: [], lu: .39, lv: .65, kind: "stats", t: 2.5,
+    17: [ { points: [], sx: .99, sy: .74, kind: "stats", t: 2.5,
             html: "<div class='st-h'>Where This Is</div><svg class='wa' viewBox='-4 -4 328 221' role='img' aria-label='Outline of Washington State with the story area marked between Tacoma and Mount Rainier'><path d='M310.8 5.8 L310.3 77.9 L310.6 155.8 L309.9 160.6 L315.1 170.8 L315.3 181.0 L233.5 180.7 L228.1 184.5 L212.3 185.8 L195.0 190.9 L185.3 196.6 L173.6 198.2 L168.4 195.3 L146.8 203.6 L145.5 199.8 L132.9 196.6 L122.1 197.6 L104.8 206.8 L84.5 200.4 L82.5 182.9 L78.8 175.9 L70.4 169.8 L66.7 170.4 L60.4 172.0 L53.5 165.3 L46.4 163.1 L40.5 166.6 L33.0 161.5 L34.5 153.5 L39.7 149.4 L31.7 137.3 L26.3 105.7 L23.0 101.5 L18.7 79.2 L10.9 70.6 L7.6 53.4 L12.0 41.9 L20.0 47.3 L36.2 54.6 L47.2 54.3 L58.3 57.2 L68.7 54.3 L73.6 59.4 L82.9 59.1 L89.4 71.9 L94.2 70.9 L95.1 88.1 L97.9 103.8 L101.8 102.2 L97.9 88.8 L99.0 75.7 L105.4 62.3 L100.2 56.9 L99.8 47.3 L95.9 36.8 L97.9 29.1 L95.3 20.2 L89.0 18.9 L83.2 12.2 L84.7 5.8 L310.8 5.8Z M86.2 46.0 L91.4 43.5 L90.5 55.3 L84.2 50.8 L86.2 46.0Z M74.1 30.1 L78.4 22.4 L84.2 31.7 L82.5 39.6 L73.4 37.4 L74.1 30.1Z' fill='rgba(134,193,209,.12)' stroke='#86c1d1' stroke-width='1.5' stroke-linejoin='round'/><rect x='96.4' y='105.3' width='12.6' height='14.6' fill='rgba(255,210,74,.35)' stroke='#ffd24a' stroke-width='2'/><circle cx='101.4' cy='87' r='3.2' fill='#f2f9fb'/><text x='108' y='84' class='t'>Seattle</text><path d='M124 124.5 L130 135 L118 135 Z' fill='#f2f9fb'/><text x='134' y='146' class='t'>Mount Rainier</text><text x='113' y='112' class='t y'>This story</text><text x='250' y='170' class='t s' text-anchor='middle'>WASHINGTON</text></svg><div class='st-c'>Its rivers carry water from Mount Rainier to Puget Sound at Tacoma, about 50km south of Seattle.</div>" } ],
     18: [ { el: ".navbar .nav-link", elText: "Orting Study", arrow: "Explore Next", t: 2.5 },
-          { points: [], lu: .39, lv: .65, kind: "stats", t: 3.2,
+          { points: [], sx: .99, sy: .74, kind: "stats", t: 3.2,
             html: "<div class='st-h'>Credits</div><div class='st'><b>Jordan Machtolff</b>Map, analysis and story</div><div class='st'><b>GIS 510 (Python &amp; R)</b>Final project, December 2026</div><div class='st'><b>Live site</b><a href='https://jdoit0611.github.io/puyallup_rem/'>jdoit0611.github.io/puyallup_rem</a></div><div class='st'><b>Code</b><a href='https://github.com/JDoit0611/puyallup_rem'>github.com/JDoit0611/puyallup_rem</a></div>" } ],
     // Where's The Danger?: the red layers fade in here, with their labels
     16: [ { points: [[.6434, .1003], [.7254, .7980]], sx: .92, sy: .45, text: "Below the river · 4.3km²", kind: "note", tone: "red", t: 2.0, layer: "find-below" },
@@ -828,6 +843,7 @@ body.tour-open #scrubber, body.tour-open #scrubber button { pointer-events: none
     let welcomed = new URLSearchParams(location.search).get("intro") === "0";
     const welcomeWhenReady = () => {
       if (welcomed || promptOpen()) return;
+      try { if (localStorage.getItem("puyallup-intro-off-phone") === "1") return; } catch (e) {}   // "Don't show me this again"
       welcomed = true;
       const go = () => window.phoneOpenTour ? window.phoneOpenTour() : setTimeout(go, 100);
       setTimeout(go, 700);
@@ -1139,6 +1155,30 @@ body.tour-open #scrubber, body.tour-open #scrubber button { pointer-events: none
       strip.addEventListener("touchend", end, { passive: false });
       strip.addEventListener("touchcancel", end, { passive: false });
     }
+    // ---- big map layers load only when a nearby stop needs them, and far-away ones are let go, so an
+    // iPhone never has to hold all of them in memory at once (too many made Safari reload the page) ----
+    const lazy = [...document.querySelectorAll("#cr-map img.layer[data-src]")];
+    const trigs = [...document.querySelectorAll(".cr-section .new-trigger")];
+    const layerName = img => (img.className.match(/layer-([\w-]+)/) || [])[1];
+    const usedAt = i => {
+      const s = new Set();
+      (CALLOUTS[i] || []).forEach(c => c.layer && s.add(c.layer));
+      (KEEP[i] || []).forEach(k => s.add(k));
+      if (trigs[i] && trigs[i].dataset.layer) s.add(trigs[i].dataset.layer);
+      return s;
+    };
+    const near = (i, a, b) => { const s = new Set(); for (let k = i - a; k <= i + b; k++) usedAt(k).forEach(n => s.add(n)); return s; };
+    const loadLayers = () => {
+      const i = Math.max(0, trigs.findIndex(t => t.classList.contains("is-active")));
+      const need = near(i, 1, 2), keepIt = near(i, 3, 3);
+      lazy.forEach(img => {
+        const n = layerName(img);
+        if (need.has(n)) { if (!img.getAttribute("src")) img.src = img.dataset.src; }
+        else if (!keepIt.has(n) && img.getAttribute("src")) img.removeAttribute("src");
+      });
+    };
+    trigs.forEach(t => new MutationObserver(loadLayers).observe(t, { attributes: true, attributeFilter: ["class"] }));
+    loadLayers();
     window.addEventListener("load", setCams);
     window.addEventListener("resize", setCams);
     if (document.fonts) document.fonts.ready.then(setCams);
@@ -1451,6 +1491,80 @@ body.tour-open #scrubber, body.tour-open #scrubber button { pointer-events: none
     new MutationObserver(() => markDot(cards.findIndex(c => c.classList.contains("is-active"))))
       .observe(section, { subtree: true, attributes: true, attributeFilter: ["class"] });
 
+    // ---- the closing fly-by (desktop): on the last two stops the camera drifts down the Puyallup River
+    // from Orting to the bay and back, like the phone version's drone ----
+    (() => {
+      if (/phone/.test(location.pathname)) return;             // the phone copy runs its own flight
+      const DRONE = { stops: [17, 18], zoom: 2.4, secs: 120,    // zoom = map height in screen heights; secs = one way
+        path: [[.79, .80], [.775, .68], [.745, .55], [.725, .45], [.69, .39], [.62, .365], [.54, .355],
+               [.46, .31], [.38, .255], [.29, .19], [.2, .13], [.12, .085]] };
+      const sticky = document.querySelector("#cr-map") && document.querySelector("#cr-map").closest(".sticky");
+      if (!sticky || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const orig = DRONE.stops.map(i => cards[i] && [cards[i].dataset.panTo, cards[i].dataset.scaleBy]);
+      let geo = null;
+      const measure = () => {
+        const tf = sticky.style.transform, tr = sticky.style.getPropertyValue("transition"), pr = sticky.style.getPropertyPriority("transition");
+        sticky.style.setProperty("transition", "none", "important"); sticky.style.transform = "none";
+        const r = sticky.getBoundingClientRect(), base = sticky.querySelector("img.base"), m = base ? base.getBoundingClientRect() : r;
+        sticky.style.transform = tf; sticky.getBoundingClientRect();
+        if (tr) sticky.style.setProperty("transition", tr, pr); else sticky.style.removeProperty("transition");
+        const stack = sticky.closest(".sticky-col-stack") || sticky;
+        const rTop = (parseFloat(getComputedStyle(stack).top) || 0) + r.top - stack.getBoundingClientRect().top;
+        geo = { r, m, mTop: rTop + (m.top - r.top), cx: r.left + r.width / 2, cy: rTop + r.height / 2 };
+      };
+      const camAt = (u, v, k, X, Y) => {                       // the camera that puts map spot (u, v) at screen point (X, Y)
+        const { r, m, mTop, cx, cy } = geo, px = m.left + u * m.width, py = mTop + v * m.height;
+        return { pan: ((X - cx - k * (px - cx)) / r.width * 100).toFixed(2) + "%," + ((Y - cy - k * (py - cy)) / r.height * 100).toFixed(2) + "%", scale: k.toFixed(4) };
+      };
+      const at = p => {                                          // a smooth curve through the path; p = 0 Orting, 1 the bay
+        const P = DRONE.path, n = P.length - 1, s = Math.min(Math.max(p, 0), 1) * n, i = Math.min(Math.floor(s), n - 1), t = s - i;
+        const a = P[Math.max(i - 1, 0)], b = P[i], c = P[i + 1], d = P[Math.min(i + 2, n)];
+        const cr = q => .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t);
+        return [cr(0), cr(1)];
+      };
+      const view = () => {                                       // the middle of the open map: between the card and the side panel
+        const n = document.querySelector(".cr-section .trigger.is-active .narrative"), p = document.querySelector(".callout-label.stats");
+        const l = n ? n.getBoundingClientRect().right : innerWidth * .45, rr = p ? p.getBoundingClientRect().left : innerWidth - edgeR();
+        return { X: (l + Math.max(rr, l + 200)) / 2, Y: innerHeight / 2 };
+      };
+      let on = false, wait = 0, raf = 0, p = 0, dir = 1, last = 0, cx = null, cy = null;
+      const frame = now => {
+        const dt = last ? Math.min(now - last, 100) / 1000 : 0; last = now;
+        p += dt / DRONE.secs * dir;
+        if (p >= 1) { p = 1; dir = -1; } else if (p <= 0) { p = 0; dir = 1; }
+        const vw = view(); cx = cx == null ? vw.X : cx + (vw.X - cx) * .04; cy = cy == null ? vw.Y : cy + (vw.Y - cy) * .04;
+        const k = DRONE.zoom * innerHeight / geo.m.height, hu = innerWidth / 2 / (k * geo.m.width), hv = innerHeight / 2 / (k * geo.m.height);
+        let [u, v] = at(p); u = Math.min(Math.max(u, hu * .5), 1 - hu * .5); v = Math.min(Math.max(v, hv), 1 - hv);
+        const c = camAt(u, v, k, cx, cy);
+        sticky.style.transform = `translate(${c.pan}) scale(${c.scale})`;
+        DRONE.stops.forEach(i => { if (cards[i]) { cards[i].setAttribute("data-pan-to", c.pan); cards[i].setAttribute("data-scale-by", c.scale); } });
+        raf = requestAnimationFrame(frame);
+      };
+      const start = () => {
+        if (on || wait) return;
+        wait = setTimeout(() => {                                // let the camera fly in first
+          wait = 0; on = true; last = 0; cx = cy = null; p = 0; dir = 1; measure();
+          const c = camAt(...at(0), DRONE.zoom * innerHeight / geo.m.height, view().X, view().Y);
+          sticky.style.setProperty("transition", "transform 2.4s cubic-bezier(.4, 0, .2, 1)", "important");
+          sticky.style.transform = `translate(${c.pan}) scale(${c.scale})`;    // glide down to Orting, then start drifting
+          setTimeout(() => { if (!on) return; sticky.style.setProperty("transition", "opacity .8s linear", "important"); raf = requestAnimationFrame(frame);
+            placeHud(activeIndex); }, 2400);                     // the scale bar re-measures at the new zoom
+        }, 2600);
+      };
+      const stop = () => {
+        clearTimeout(wait); wait = 0;
+        if (!on) return;
+        on = false; cancelAnimationFrame(raf);
+        DRONE.stops.forEach((i, n) => { if (cards[i] && orig[n]) { cards[i].setAttribute("data-pan-to", orig[n][0]); cards[i].setAttribute("data-scale-by", orig[n][1]); } });
+        sticky.style.removeProperty("transition");
+        const t = cards.find(t => t.classList.contains("is-active"));
+        if (t) sticky.style.transform = `translate(${t.dataset.panTo}) scale(${t.dataset.scaleBy})`;
+      };
+      const watch = () => DRONE.stops.includes(cards.findIndex(c => c.classList.contains("is-active"))) ? start() : stop();
+      new MutationObserver(watch).observe(section, { subtree: true, attributes: true, attributeFilter: ["class"] });
+      addEventListener("resize", () => { if (on) measure(); });
+    })();
+
     // ---- dock-style magnifier: dots near the mouse swell like the Mac dock (desktop mouse only;
     // the phone copy has its own touch version) ----
     if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -1534,7 +1648,8 @@ body.tour-open #scrubber, body.tour-open #scrubber button { pointer-events: none
         <p>This powerful mapping technique reveals how the surrounding Carbon and Puyallup Rivers have shaped the land, and offers a new perspective on it to better understand the effect these powerful forces have on those of us living nearby.</p>
         <p class="meta">${cards.length} stops · about 5 minutes · <a href="index.html?full=1">Full version</a></p>
         <div class="row"><span class="count">1 / 2</span><button class="link" data-a="close" style="margin-right: 12px">Skip</button>
-        <button class="tb primary" data-a="mission">Our mission</button></div>`;
+        <button class="tb primary" data-a="mission">Our mission</button></div>
+        <div class="never-row"><button class="link never" data-a="never">Don't show me this again</button></div>`;
       centreCard();
       tcard.querySelector("[data-a=mission]").focus({ preventScroll: true });
     };
@@ -1545,7 +1660,8 @@ body.tour-open #scrubber, body.tour-open #scrubber button { pointer-events: none
         <p>LiDAR data usually lives in technical reports that few people ever open. This project turns it into a short visual story, so anyone can see how the valley floor sits against its rivers and why that matters.</p>
         <p><b>Who it's for:</b> people who live, work or are thinking of moving in the Puyallup valley; students and teachers curious about how rivers shape land; and local planners and emergency managers who want a quick, plain-language view of the floodplain.</p>
         <div class="row"><span class="count">2 / 2</span><button class="tb" data-a="welcome">Back</button><button class="link" data-a="close">Skip</button>
-        <button class="tb primary" data-a="tour">Show me how it works</button></div>`;
+        <button class="tb primary" data-a="tour">Show me how it works</button></div>
+        <div class="never-row"><button class="link never" data-a="never">Don't show me this again</button></div>`;
       centreCard();
       tcard.querySelector("[data-a=tour]").focus({ preventScroll: true });
     };
@@ -1566,6 +1682,7 @@ body.tour-open #scrubber, body.tour-open #scrubber button { pointer-events: none
       const a = e.target.closest("[data-a]"); if (!a) return;
       const act = a.dataset.a;
       if (act === "close") closeTour();
+      if (act === "never") { try { localStorage.setItem("puyallup-intro-off-phone", "1"); } catch (e) {} closeTour(); }
       if (act === "tour") showStep(0);
       if (act === "mission") mission();
       if (act === "welcome") welcome();
@@ -1582,6 +1699,10 @@ body.tour-open #scrubber, body.tour-open #scrubber button { pointer-events: none
     help.addEventListener("click", openTour);
     let seen = false;
     try { seen = localStorage.getItem("puyallup-intro-seen-phone") === "1"; } catch (e) {}
+    // the welcome card opens on every visit (Jordan, Dec 8) unless the reader pressed "Don't show me this again";
+    // the ? button still brings it back. ?intro=0 turns it off for testing
+    let off = false;
+    try { off = localStorage.getItem("puyallup-intro-off-phone") === "1"; } catch (e) {}
     window.phoneOpenTour = openTour;
   });
 </script>
@@ -2081,13 +2202,13 @@ Python with rasterio, NumPy and matplotlib. Scrollytelling with the Closeread ex
   <img class="skirt" src="figures/story_skirt.jpg" alt="">
   <img class="base" src="figures/valley_story_edge.jpg"
        alt="Relative elevation map of the Puyallup, White and Carbon river valleys from Orting to Commencement Bay">
-  <img class="layer layer-find-lahar" src="figures/find_lahar.webp" alt="USGS lahar hazard zone from Mount Rainier" onerror="this.remove()">
-  <img class="layer layer-find-below" src="figures/find_below.webp" alt="Valley floor that sits below the river beside it" onerror="this.remove()">
-  <img class="layer layer-find-delta" src="figures/find_delta.webp" alt="The steep delta front under Commencement Bay" onerror="this.remove()">
-  <img class="layer layer-orting" src="figures/orting_overlay.webp" alt="City of Orting today, its ground from the 3 m lidar DEM" onerror="this.remove()">
-  <img class="layer layer-pacific" src="figures/pacific_outline.webp" alt="Pacific city limits" onerror="this.remove()">
-  <img class="layer layer-port" src="figures/port_overlay.webp" alt="Port of Tacoma today, its ground from the 3 m lidar DEM" onerror="this.remove()">
-  <img class="layer layer-detail" src="figures/oxbow_detail.webp" alt="Close-up of old river channels south of Sumner, from 1 m lidar" decoding="async" onerror="this.remove()">
+  <img class="layer layer-find-lahar" data-src="figures/find_lahar.webp" alt="USGS lahar hazard zone from Mount Rainier" onerror="this.remove()">
+  <img class="layer layer-find-below" data-src="figures/find_below.webp" alt="Valley floor that sits below the river beside it" onerror="this.remove()">
+  <img class="layer layer-find-delta" data-src="figures/find_delta.webp" alt="The steep delta front under Commencement Bay" onerror="this.remove()">
+  <img class="layer layer-orting" data-src="figures/orting_overlay.webp" alt="City of Orting today, its ground from the 3 m lidar DEM" onerror="this.remove()">
+  <img class="layer layer-pacific" data-src="figures/pacific_outline.webp" alt="Pacific city limits" onerror="this.remove()">
+  <img class="layer layer-port" data-src="figures/port_overlay.webp" alt="Port of Tacoma today, its ground from the 3 m lidar DEM" onerror="this.remove()">
+  <img class="layer layer-detail" data-src="figures/oxbow_detail.webp" alt="Close-up of old river channels south of Sumner, from 1 m lidar" decoding="async" onerror="this.remove()">
   <svg class="layer layer-whitehist" viewBox="0 0 24000 28000" preserveAspectRatio="none" aria-hidden="true">
     <defs><linearGradient id="whIn" gradientUnits="userSpaceOnUse" x1="23672" y1="3587" x2="22200" y2="1650">
       <stop offset="0" stop-color="#5cc8f0" stop-opacity="0"/><stop offset="1" stop-color="#5cc8f0"/></linearGradient>
@@ -2158,9 +2279,9 @@ Python with rasterio, NumPy and matplotlib. Scrollytelling with the Closeread ex
     <path class="cf-chev" style="--i:41" d="M-110 -160 L 55 0 L -110 160" transform="translate(988 3535) rotate(-145.0)"/>
     <path class="cf-chev" style="--i:42" d="M-110 -160 L 55 0 L -110 160" transform="translate(660 3306) rotate(-145.0)"/>
   </svg>
-  <img class="layer layer-delta" src="figures/bay_delta.webp" alt="Puyallup River delta fan in Commencement Bay">
-  <img class="layer layer-change wash" src="figures/orting_change_wash.webp" alt="">
-  <img class="layer layer-change lines" src="figures/orting_change_lines.webp"
+  <img class="layer layer-delta" data-src="figures/bay_delta.webp" alt="Puyallup River delta fan in Commencement Bay">
+  <img class="layer layer-change wash" data-src="figures/orting_change_wash.webp" alt="">
+  <img class="layer layer-change lines" data-src="figures/orting_change_lines.webp"
        alt="Erosion and deposition near Orting, 2011 to 2020">
 </div>
 ```
