@@ -23,7 +23,7 @@ format:
 ```{=html}
 <script>
   if (!matchMedia("(pointer: coarse)").matches && matchMedia("(hover: hover)").matches && innerWidth > 800) location.replace("index.html");
-  try { if (localStorage.getItem("puyallup-landscape-skip") !== "1") document.documentElement.classList.add("ask-turn"); } catch (e) {}
+  try { if (localStorage.getItem("puyallup-landscape-off") !== "1") document.documentElement.classList.add("ask-turn"); } catch (e) { document.documentElement.classList.add("ask-turn"); }
 </script>
 <style>
   /* the map: as tall as the screen, centered at 68% across: the middle of the open space right of the cards */
@@ -421,6 +421,7 @@ format:
     font: 500 12px Inter, "Segoe UI", system-ui, sans-serif; letter-spacing: .04em;
     filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)); }
   #hud.on { opacity: 1; }
+  #hud { transition: opacity .6s ease, top .3s ease, translate .3s ease; }
   #hud .rose { width: 54px; height: 58px; }
   #hud.row { flex-direction: row; gap: 14px; align-items: center; font-size: 14px; } #hud.row .rose { width: 50px; height: 54px; }
   #hud .bar { height: 6px; border: 1.2px solid #cfe3ea; display: flex; }
@@ -436,6 +437,18 @@ format:
     font: 600 1.15rem Inter, "Segoe UI", system-ui, sans-serif; cursor: pointer;
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background .2s ease; }
   #help-btn:hover { background: rgba(134, 193, 209, .25); }
+  /* hide / show pop-ups: same look as the ? button, just above it */
+  #pop-toggle { position: fixed; right: 20px; bottom: 72px; z-index: 1100; width: 42px; height: 42px; border-radius: 50%; padding: 0;
+    display: grid; place-items: center; border: 1px solid rgba(134, 193, 209, .6); background: rgba(8, 27, 44, .75); color: #e8f3f6;
+    cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background .2s ease, opacity .3s ease; }
+  #pop-toggle:hover { background: rgba(134, 193, 209, .25); }
+  #pop-toggle .slash { opacity: 0; transition: opacity .2s; }
+  body.hide-pops #pop-toggle { background: rgba(134, 193, 209, .3); }
+  body.hide-pops #pop-toggle .slash { opacity: 1; }
+  #pop-toggle.none { opacity: 0; pointer-events: none; }
+  body.tour-open #pop-toggle { opacity: 0; pointer-events: none; }
+  body.tour-open.tour-eye #pop-toggle { opacity: 1; }
+  body.hide-pops #callouts { opacity: 0 !important; visibility: hidden; transition: opacity .3s ease, visibility .3s; }
   #tour { position: fixed; inset: 0; z-index: 2000; display: none; font-family: Inter, "Segoe UI", system-ui, sans-serif; }
   body.tour-open #tour { display: block; }
   #tour .dim { position: absolute; inset: 0; background: rgba(3, 12, 21, .72); transition: opacity .4s ease; }
@@ -744,6 +757,10 @@ body.tour-open.tour-eye #pop-toggle { opacity: 1; }
 #eye-tap u { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #86c1d1; opacity: 0; }
 #eye-tap.press u { animation: tpRipple .7s ease-out; }
 body.hide-pops #callouts { opacity: 0 !important; visibility: hidden; transition: opacity .3s ease, visibility .3s; }
+
+/* "Don't show me this again" under Skip on the turn-sideways screen: small and quiet */
+#rotate-never { display: block; margin: 1.1rem auto 0; background: none; border: none; color: #7f9dab; font: .85rem Inter, "Segoe UI", system-ui, sans-serif;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: .3rem .6rem; }
 </style>
 
 <div id="rotate" role="dialog" aria-label="Turn your phone sideways"><div>
@@ -752,6 +769,7 @@ body.hide-pops #callouts { opacity: 0 !important; visibility: hidden; transition
   <p>This story map is optimized for landscape mode, and we recommend it for the best experience. If you wish to view it in portrait mode, feel free to press Skip.</p>
   <svg class="skip-arrow" viewBox="0 0 70 64" aria-hidden="true"><path d="M14 4 C 4 24, 18 46, 36 56"/><path d="M26 56 L37 57 L33 46"/></svg>
   <button type="button" id="rotate-skip">Skip</button>
+  <button type="button" id="rotate-never">Don't show me this again</button>
 </div></div>
 
 <div id="callouts"><svg></svg></div>
@@ -810,7 +828,7 @@ body.hide-pops #callouts { opacity: 0 !important; visibility: hidden; transition
            text: "Why levees? After the 1906 flood, the White River was turned into the Puyallup River, adding a second river's water and sediment. Levees kept the bigger river off the valley's farms." } ],
     14: [ { u: .0879, v: .0845, lu: .2070, lv: .0314, text: "Sediment build-up",    kind: "note", t: 2.3, layer: "delta" },
          { u: .2000, v: .1300, lu: .2680, lv: .0719, text: "Port of Tacoma",       kind: "note", t: 4.6, layer: "port" },
-         { points: [], lu: .2680, lv: .0585, text: "Created by voters, 1918 · first ship 1921", kind: "note", t: 5.8 },
+         { points: [], lu: .2680, lv: .0585, text: "Approved by a county vote, 1918 · first ship 1921", kind: "note", t: 5.8 },
          { u: .0040, v: .0558, lu: -.0560, lv: .0769, text: "Delta front drop-off · 6m to 130m deep", kind: "note", t: 7.0 } ],
     // What The Data Told Us: yellow for what stood out; the red danger pop-ups wait for the next stop
     15: [ { t: 2.0, box: "stood", tone: "yellow" },
@@ -916,9 +934,16 @@ body.hide-pops #callouts { opacity: 0 !important; visibility: hidden; transition
     const rot = document.getElementById("rotate");
     if (rot) {
       document.body.appendChild(rot);                     // above everything, menu bar included
+      // shows first, on every visit while the phone is upright (Jordan). Skip = just this time (it asks again next load);
+      // "Don't show me this again" = never again on this phone
       rot.querySelector("#rotate-skip").addEventListener("click", () => {
         document.documentElement.classList.remove("ask-turn");
-        try { localStorage.setItem("puyallup-landscape-skip", "1"); } catch (e) {}
+      });
+      const never = rot.querySelector("#rotate-never");
+      if (never) never.addEventListener("click", () => {
+        document.documentElement.classList.remove("ask-turn");
+        try { localStorage.setItem("puyallup-landscape-off", "1"); } catch (e) {}
+        welcomeWhenReady();
       });
     }
     // the welcome and guide open on every visit, as soon as the turn-sideways screen is out of the way
@@ -1533,6 +1558,50 @@ body.hide-pops #callouts { opacity: 0 !important; visibility: hidden; transition
       }, HUD[i] === "card" ? 2000 : 1750);   // a card-mounted arrow waits for its card to finish sliding in
     };
     window.addEventListener("resize", () => placeHud(activeIndex));
+
+    // ---- menu peek (desktop mouse only): move the mouse to the top of the map and the hidden menu bar slides
+    // back in; the compass, scale bar and any pop-up it would cover slide down out of its way, and everything
+    // goes back once the mouse moves away ----
+    if (!/phone/.test(location.pathname) && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const hdr = document.getElementById("quarto-header");
+      let peeking = false;
+      const navH = () => { const nb = document.querySelector(".navbar"); return nb ? nb.offsetHeight : 56; };
+      const movers = () => [hud, ...document.querySelectorAll("#callouts .callout-label")];
+      const shift = () => movers().forEach(el => {
+        const r = el.getBoundingClientRect(); if (!r.height) return;
+        const cur = parseFloat((el.style.translate || "0 0").split(" ")[1]) || 0;   // what it's already moved by
+        const top0 = el === hud ? parseFloat(hud.style.top) || r.top : r.top - cur;
+        const d = navH() + 10 - top0;
+        if (d > 0) {
+          if (!el.dataset.peekT) { el.dataset.peekT = "1"; const t = getComputedStyle(el).transition;
+            el.style.transition = (t && t !== "all 0s ease 0s" ? t + ", " : "") + "translate .3s ease"; }
+          el.style.translate = "0 " + d + "px";
+        } else el.style.translate = "";
+      });
+      const unshift = () => movers().forEach(el => { el.style.translate = ""; });
+      const show = () => {
+        if (peeking || !hdr || !hdr.classList.contains("headroom--unpinned")) return;
+        peeking = true; hdr.classList.remove("headroom--unpinned"); hdr.classList.add("headroom--pinned"); shift();
+        clearInterval(peekTick); peekTick = setInterval(shift, 300);    // keeps up if the compass re-places or a pop-up arrives
+      };
+      let peekTick = 0;
+      const hide = () => {
+        if (!peeking) return;
+        peeking = false; clearInterval(peekTick); unshift();
+        if (hdr && scrollY > 10) { hdr.classList.remove("headroom--pinned"); hdr.classList.add("headroom--unpinned"); }
+        // if the compass was re-placed under the menu meanwhile, slide it back up once the menu has gone
+        setTimeout(() => { if (!peeking && !hud.classList.contains("row")) hud.style.top = Math.max(navBottom(), 0) + 20 + "px"; }, 350);
+      };
+      document.addEventListener("mousemove", e => {
+        if (document.body.classList.contains("tour-open")) return;
+        if (e.clientY < 48) show();
+        else if (peeking && e.clientY > navH() + 70) hide();
+      }, { passive: true });
+      document.addEventListener("mouseleave", hide);
+      addEventListener("scroll", () => { if (peeking) shift(); }, { passive: true });   // new pop-ups that arrive meanwhile
+      const pops0 = document.getElementById("callouts");
+      if (pops0) new MutationObserver(() => { if (peeking) setTimeout(shift, 50); }).observe(pops0, { childList: true });
+    }
     const setActive = el => {
       const i = cards.indexOf(el);
       if (i === activeIndex) return;
@@ -1810,9 +1879,28 @@ body.hide-pops #callouts { opacity: 0 !important; visibility: hidden; transition
       const h = document.querySelector("#tour .card h3");
       return document.body.classList.contains("tour-open") && h && h.textContent.trim() === "Give each stop a moment";
     };
+    // the sample pop-ups sit on real places along the river (map u, v), kept inside the highlighted area
     const popPlace = () => {
-      const sp = document.querySelector("#tour .spot"), r = sp && sp.getBoundingClientRect();
-      if (r && r.width) Object.assign(popDemo.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+      const sp = document.querySelector("#tour .spot"), S = sp && sp.getBoundingClientRect();
+      const base = document.querySelector("#cr-map img.base"), R = base && base.getBoundingClientRect();
+      if (!S || !S.width || !R || !R.width) return;
+      Object.assign(popDemo.style, { left: "0px", top: "0px", width: innerWidth + "px", height: innerHeight + "px" });
+      const P = (u, v) => [R.left + u * R.width, R.top + v * R.height];
+      const clamp = ([x, y], mx, my) => [Math.min(Math.max(x, S.left + mx), S.right - mx), Math.min(Math.max(y, S.top + my), S.bottom - my)];
+      const pct = ([x, y]) => [x / innerWidth * 100, y / innerHeight * 100];
+      const put = (sel, p) => popDemo.querySelectorAll(sel).forEach(e => { const [x, y] = pct(p); e.style.left = x + "%"; e.style.top = y + "%"; });
+      const lift = Math.min(70, S.height * .14);
+      const dotA = clamp(P(.46, .31), 14, 14), dotB = clamp(P(.725, .45), 14, 14);         // the river at Puyallup and at Sumner
+      const labA = clamp([dotA[0] - 30, dotA[1] - lift], 50, 16), labB = clamp([dotB[0] + 30, dotB[1] - lift], 40, 16);
+      const box = clamp(P(.785, .74), 120, 40);                                                // a definition box beside Orting
+      const lay = clamp(P(.6, .37), 30, 30);                                                   // a layer over the floodplain
+      put(".pd-dot.pd-a", dotA); put(".pd-dot.pd-b", dotB); put(".pd-label.pd-a", labA); put(".pd-label.pd-b", labB); put(".pd-box", box);
+      const L = popDemo.querySelector(".pd-layer"), lw = Math.min(R.width * .22, S.width * .5), lh = Math.min(R.height * .12, S.height * .3);
+      Object.assign(L.style, { left: (lay[0] - lw / 2) / innerWidth * 100 + "%", top: (lay[1] - lh / 2) / innerHeight * 100 + "%",
+        width: lw / innerWidth * 100 + "%", height: lh / innerHeight * 100 + "%" });
+      const ln = popDemo.querySelectorAll(".pd-lines line"), a = pct(dotA), la = pct(labA), b = pct(dotB), lb = pct(labB);
+      ln[0].setAttribute("x1", a[0]); ln[0].setAttribute("y1", a[1]); ln[0].setAttribute("x2", la[0]); ln[0].setAttribute("y2", la[1]);
+      ln[1].setAttribute("x1", b[0]); ln[1].setAttribute("y1", b[1]); ln[1].setAttribute("x2", lb[0]); ln[1].setAttribute("y2", lb[1]);
     };
     const popRun = () => {
       popDemo.className = "on"; popPlace();
@@ -1849,7 +1937,9 @@ body.hide-pops #callouts { opacity: 0 !important; visibility: hidden; transition
       const h = document.querySelector("#tour .card h3");
       if (!document.body.classList.contains("tour-open") || !h) return "";
       const n = h.textContent.trim();
-      return ["Move one stop at a time", "Four pages", "Need this again?"].includes(n) ? n : "";
+      if (n !== "Hide pop-ups" && document.body.classList.contains("tour-eye")) document.body.classList.remove("tour-eye");
+      if (n === "Hide pop-ups" && onPhone) return "";
+      return ["Move one stop at a time", "Hide pop-ups", "Four pages", "Need this again?"].includes(n) ? n : "";
     };
     const tdEase = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
     const centreOf = el => { const r = el && el.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; };
@@ -1884,8 +1974,8 @@ body.hide-pops #callouts { opacity: 0 !important; visibility: hidden; transition
             tp.classList.toggle("on", k < per * pts.length + .4);
           }
         }
-      } else if (name === "Need this again?") {          // tap the ? button
-        const c = centreOf(document.getElementById("help-btn")), k = t % 2.4;
+      } else if (name === "Need this again?" || name === "Hide pop-ups") {   // tap the ? button / the eye
+        const c = centreOf(document.getElementById(name === "Hide pop-ups" ? "pop-toggle" : "help-btn")), k = t % 2.4;
         if (c) pointAt([c[0] + (onPhone ? 0 : 4), c[1] + (onPhone ? 0 : 6)], k > .5 && k < .8);
         tp.classList.toggle("on", k < 2.1);
       }
@@ -1898,6 +1988,24 @@ body.hide-pops #callouts { opacity: 0 !important; visibility: hidden; transition
     };
     new MutationObserver(tdCheck).observe(document.getElementById("tour"), { subtree: true, childList: true });
     new MutationObserver(tdCheck).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // ---- hide / show pop-ups (desktop): an eye button just above the ? button, from stop 4 on. One click clears
+    // the labels and boxes so the map underneath can be seen; the next click brings them back ----
+    if (!/phone/.test(location.pathname)) {
+      const eye = document.createElement("button");
+      eye.id = "pop-toggle"; eye.type = "button"; eye.title = "Hide pop-ups";
+      eye.setAttribute("aria-label", "Hide pop-ups"); eye.setAttribute("aria-pressed", "false");
+      eye.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>';
+      document.body.append(eye);
+      eye.addEventListener("click", () => {
+        const off = document.body.classList.toggle("hide-pops");
+        eye.setAttribute("aria-pressed", off ? "true" : "false");
+        eye.title = off ? "Show pop-ups" : "Hide pop-ups"; eye.setAttribute("aria-label", eye.title);
+      });
+      const eyeShow = () => eye.classList.toggle("none", cards.findIndex(c => c.classList.contains("is-active")) < 3);
+      eyeShow(); new MutationObserver(eyeShow).observe(section, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    }
 
     // ---- welcome card and guided tour --------------------------------------------------------
     const tour = document.getElementById("tour"), help = document.getElementById("help-btn");
@@ -1912,7 +2020,7 @@ body.hide-pops #callouts { opacity: 0 !important; visibility: hidden; transition
       { title: "Give each stop a moment", text: "After the map lands, labels, definitions and map layers pop in one at a time. Wait a few seconds before moving on.",
         target: () => ({ left: bandL() + 8, top: topBar() + 8, width: bandR() - bandL() - 16, height: Math.max(80, bandBottom() - topBar() - 20) }) },
       { title: "Hide pop-ups", text: "Tap the eye to clear the labels and boxes and see the map underneath. Tap it again to bring them back.",
-        target: () => { document.body.classList.add("tour-eye"); return rectOf(document.getElementById("pop-toggle")); } },
+        target: () => { if (!document.body.classList.contains("tour-eye")) document.body.classList.add("tour-eye"); return rectOf(document.getElementById("pop-toggle")); } },
       { title: "Four pages", text: "Tap the menu for the other pages. <b>The Story</b> is this tour of the valley. <b>Orting Study</b> has the detailed maps and numbers for the reach around Orting. <b>Methods</b> explains, step by step, how the maps were made. <b>Sources</b> lists the data and history behind it all.",
         target: () => rectOf(document.querySelector(".navbar-toggler")) || rectOf(document.querySelector(".navbar .navbar-nav")) },
       { title: "Need this again?", text: "Tap <b>?</b> any time to replay this guide.", target: () => rectOf(help) },
@@ -2105,7 +2213,7 @@ Upstream · Orting
 :::
 ## Between Two Rivers
 
-Orting sits between the Puyallup and the braided Carbon Rivers on ground built by mudflows from Mount Rainier. Nearly half of the Orting study area is within **3m** of the river and the ground southwest of town sits **below** the leveed Puyallup River next to it.
+Orting sits between the Puyallup and the braided Carbon Rivers on ground built by mudflows from Mount Rainier. Nearly half of the Orting study area is within **3m** of height to the river and the ground southwest of town sits **below** the leveed Puyallup River next to it.
 
 ::: scroll-hint
 Swipe Up ↑
