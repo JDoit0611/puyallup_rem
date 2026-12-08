@@ -29,6 +29,11 @@ subtitle: "From laser points to a story, one step at a time"
 
 This page explains how the maps in [The Story](index.qmd) and the [Orting Study](orting.qmd) were made, in plain language. You don't need a GIS background to follow it. The full code lives in the [GitHub repository](https://github.com/JDoit0611/puyallup_rem), one notebook per step.
 
+## Reference Documents
+
+- [Technical Definitions (PDF)](files/technical_definitions.pdf){target="_blank"}: every technical term used in this project, what it means and how it was used, with a clickable index.
+- [Technical Reference Sheet (PDF)](files/reference_sheet.pdf){target="_blank"}: every step from raw laser points to the live site, plus a Technical Deep Dive.
+
 ## The Big Picture
 
 <ol class="steps">

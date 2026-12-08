@@ -28,6 +28,7 @@ project:
     - figures/flyby/*
     - figures/phone/*
     - nav-beacon.js
+    - files/*.pdf
 
 website:
   title: "Puyallup River LiDAR"

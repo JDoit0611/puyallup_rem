@@ -224,6 +224,13 @@
     "text": "This page explains how the maps in The Story and the Orting Study were made, in plain language. You don’t need a GIS background to follow it. The full code lives in the GitHub repository, one notebook per step."
   },
   {
+    "objectID": "methods.html#reference-documents",
+    "href": "methods.html#reference-documents",
+    "title": "How the Maps Were Made",
+    "section": "Reference Documents",
+    "text": "Reference Documents\n\nTechnical Definitions (PDF): every technical term used in this project, what it means and how it was used, with a clickable index.\nTechnical Reference Sheet (PDF): every step from raw laser points to the live site, plus a Technical Deep Dive."
+  },
+  {
     "objectID": "methods.html#the-big-picture",
     "href": "methods.html#the-big-picture",
     "title": "How the Maps Were Made",
