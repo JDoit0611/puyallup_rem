@@ -34,6 +34,13 @@ Everything in this project is built from public data. These are the datasets, hi
 - **Daniel Coe, "Creating REMs in QGIS with the IDW Method."** The relative elevation approach this project follows. [dancoecarto.com](https://dancoecarto.com/creating-rems-in-qgis-the-idw-method)
 - **Daniel Coe, USGS Digital Mapping Techniques poster on REMs.** [ngmdb.usgs.gov](https://ngmdb.usgs.gov/Info/dmt/docs/DMT16_Coe.pdf)
 
+## Website Tools
+
+- **Closeread.** An open-source Quarto extension for scrollytelling by Andrew Bray and James Goldie (qmd-lab). It pins the map on screen and moves it with pan-to and scale-by as each card scrolls by, which is how The Story works. Custom JavaScript on top of it adds the timed pop-ups, fading layers, animations and phone version. [closeread.dev](https://closeread.dev) · [GitHub](https://github.com/qmd-lab/closeread)
+- **Quarto.** Open-source publishing system from Posit. It runs the Python and R notebooks and renders them, with the story pages, into this website. [quarto.org](https://quarto.org)
+- **Positron.** Posit's code editor, used to write and run the Python and R notebooks side by side. [positron.posit.co](https://positron.posit.co)
+- **GitHub Pages.** Hosts the rendered site from the docs folder. [pages.github.com](https://pages.github.com)
+
 ## Software
 
 Python (rasterio, NumPy, SciPy, GeoPandas, matplotlib, Pillow), R (lidR, terra, sf, tmap), PDAL, [ffmpeg](https://ffmpeg.org) (the fly-by video), [Quarto](https://quarto.org) and the [Closeread](https://closeread.dev) extension. All code is in the [GitHub repository](https://github.com/JDoit0611/puyallup_rem).

@@ -35,6 +35,13 @@
     "text": "Methods\n\nDaniel Coe, “Creating REMs in QGIS with the IDW Method.” The relative elevation approach this project follows. dancoecarto.com\nDaniel Coe, USGS Digital Mapping Techniques poster on REMs. ngmdb.usgs.gov"
   },
   {
+    "objectID": "sources.html#website-tools",
+    "href": "sources.html#website-tools",
+    "title": "Sources",
+    "section": "Website Tools",
+    "text": "Website Tools\n\nCloseread. An open-source Quarto extension for scrollytelling by Andrew Bray and James Goldie (qmd-lab). It pins the map on screen and moves it with pan-to and scale-by as each card scrolls by, which is how The Story works. Custom JavaScript on top of it adds the timed pop-ups, fading layers, animations and phone version. closeread.dev · GitHub\nQuarto. Open-source publishing system from Posit. It runs the Python and R notebooks and renders them, with the story pages, into this website. quarto.org\nPositron. Posit’s code editor, used to write and run the Python and R notebooks side by side. positron.posit.co\nGitHub Pages. Hosts the rendered site from the docs folder. pages.github.com"
+  },
+  {
     "objectID": "sources.html#software",
     "href": "sources.html#software",
     "title": "Sources",
