@@ -408,7 +408,7 @@ Where 2020 is lower than 2011 the bank wore away (red). Where it is higher, new 
 <section id="the-fly-by" class="level3">
 <h3 class="anchored" data-anchor-id="the-fly-by">The Fly-By</h3>
 <ul>
-<li>The last two stops fly low over the valley on a loop drawn over the map: up the Puyallup River from below Orting to Sumner, out to the bay and back, north to Pacific, round the White River bend and back to Orting, about 94km in all.</li>
+<li>The last two stops fly low over the valley on a loop drawn over the map: up the Puyallup River from below Orting to Sumner, out to the bay and back, north to Pacific, round the White River bend and back to Orting, about 94km in all. The loop is a set of waypoints placed by hand over the map and then smoothed in code. To build a route from data instead, join the river centerlines in order or run a least-cost path over the REM, then smooth it the same way.</li>
 <li>The map was redrawn at full detail, one pixel for every 3m square (8,000 × 9,333 pixels). Moving an image that big in a browser stutters, so the flight is a <strong>pre-rendered video</strong> instead.</li>
 <li>The loop’s corners were rounded off and a camera was walked along it at an even speed, averaged over 2.5km of track so it glides instead of turning sharply. Each of the 9,258 frames was cut straight from the big map and joined into a video with <strong>ffmpeg</strong>.</li>
 <li>The loop lasts 309 seconds and plays at 1.5x speed. Computers get a 1080p WebM video, and phones get smaller MP4s cut for sideways or upright screens. If a video can’t play, the map flies live instead, loading 64 sharp map tiles only as they come into view.</li>
