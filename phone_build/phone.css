@@ -68,6 +68,16 @@
   .callout-label.why { max-width: 84vw; font-size: .78rem; padding: .55em .8em; }
   .callout-label.stats { width: min(17em, 78vw); font-size: .8rem; padding: .8em 1em; }
   #callouts .ring { display: none; }
+  /* numbered timeline pop-ups (PHONE_STEPS in phone.js): a gold number badge in the label, the same number on its map
+     marker; a replaced pop-up's label and line fade away and its numbered marker stays */
+  .callout-label.note.numbered { max-width: 46vw; display: flex; align-items: center; gap: .55em; text-align: left; padding-left: .45em; }
+  .callout-label .pnum { flex: none; width: 1.75em; height: 1.75em; border-radius: 50%; background: #ffd24a; color: #081b2c;
+    font-weight: 700; letter-spacing: 0; display: grid; place-items: center; font-size: 1.05em; }
+  #callouts .dot.numdot { fill: #ffd24a; stroke: #081b2c; stroke-width: 2; }
+  #callouts .numtx { font: 700 11px Inter, "Segoe UI", system-ui, sans-serif; fill: #081b2c; text-anchor: middle;
+    dominant-baseline: central; opacity: 0; transition: opacity .3s ease; }
+  #callouts g.on .numtx { opacity: 1; }
+  #callouts g.past line { opacity: 0; transition: opacity .4s ease; }
   /* In The End: the Where This Is box sits inside the card, below the text */
   .narrative .callout-label.stats.in-card { position: static; transform: none; opacity: 1; width: auto; max-width: 26rem;
     margin: 1.1rem 0 .3rem; backdrop-filter: none; -webkit-backdrop-filter: none; font-size: .85rem; }
@@ -86,7 +96,7 @@
   /* a small north arrow and scale bar in the top-right corner */
   #hud { display: flex !important; font-size: 10px; gap: 2px; }
   #hud .rose { width: 34px; height: 37px; }
-  #hud .lab { font-size: 9.5px; }
+  #hud .lab, #hud .imp { font-size: 9.5px; }
   /* the ? button sits in the menu bar, out of the way of the cards */
   #help-btn { top: 13px; bottom: auto; right: 74px; width: 36px; height: 36px; font-size: 1rem; z-index: 1100; }
   /* the welcome card and tour fit the screen */
@@ -124,6 +134,7 @@
     #scrubber { top: auto; bottom: 8px; left: calc(46vw + 16px); right: 0; }
     #scrubber button { width: min(19px, calc((54vw - 60px) / 19)); }
     .callout-label.note { max-width: 34vw; }
+    .callout-label.note.numbered { max-width: 27vw; }
     .callout-label.why { max-width: min(46vw, 26rem); }
     .callout-label.stats { width: min(17em, 44vw); }
     #tour .card { width: min(400px, 60vw); font-size: .85rem; }
@@ -138,10 +149,10 @@
   #beacon { position: fixed; z-index: 1200; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
   #beacon.on { opacity: 1; }
   #beacon i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%;
-    border: 2px solid #86c1d1; box-shadow: 0 0 14px rgba(134, 193, 209, .55); animation: beaconPing 2s ease-out infinite; }
+    border: 2px solid #ffd24a; box-shadow: 0 0 14px rgba(255, 210, 74, .5); animation: beaconPing 2s ease-out infinite; }
   #beacon i:nth-child(2) { animation-delay: 1s; }
   #beacon b { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%;
-    box-shadow: 0 0 0 2px rgba(242, 249, 251, .85), 0 0 18px rgba(134, 193, 209, .7); animation: beaconGlow 2s ease-in-out infinite; }
+    box-shadow: 0 0 0 2px rgba(255, 210, 74, .9), 0 0 18px rgba(255, 210, 74, .6); animation: beaconGlow 2s ease-in-out infinite; }
   #beacon.wide i, #beacon.wide b { left: -70px; width: 140px; border-radius: 999px; }
   @keyframes beaconPing { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
   @keyframes beaconGlow { 50% { opacity: .45; } }

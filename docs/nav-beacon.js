@@ -48,10 +48,10 @@ document.addEventListener("DOMContentLoaded", () => {
     #beacon { position: fixed; z-index: 1200; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
     #beacon.on { opacity: 1; }
     #beacon i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%;
-      border: 2px solid #86c1d1; box-shadow: 0 0 14px rgba(134, 193, 209, .55); animation: beaconPing 2s ease-out infinite; }
+      border: 2px solid #ffd24a; box-shadow: 0 0 14px rgba(255, 210, 74, .5); animation: beaconPing 2s ease-out infinite; }
     #beacon i:nth-child(2) { animation-delay: 1s; }
     #beacon b { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%;
-      box-shadow: 0 0 0 2px rgba(242, 249, 251, .85), 0 0 18px rgba(134, 193, 209, .7); animation: beaconGlow 2s ease-in-out infinite; }
+      box-shadow: 0 0 0 2px rgba(255, 210, 74, .9), 0 0 18px rgba(255, 210, 74, .6); animation: beaconGlow 2s ease-in-out infinite; }
     #beacon.wide i, #beacon.wide b { left: -70px; width: 140px; border-radius: 999px; }
     @keyframes beaconPing { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
     @keyframes beaconGlow { 50% { opacity: .45; } }

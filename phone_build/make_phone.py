@@ -59,6 +59,29 @@ rep('bottom0 = innerHeight - EDGE, phone = innerWidth <= 800;', 'bottom0 = inner
 # phone spots for pop-ups (PHONE_POS in phone.js)
 rep('      const lab = document.createElement("div");\n      lab.className = "callout-label "',
     '      const pp = (isLand() && c.phoneLand) || c.phone;\n      if (pp) { lx = bandL() + pp[0] * (bandR() - bandL()); ly = topBar() + pp[1] * (bandBottom() - topBar()); }\n      const lab = document.createElement("div");\n      lab.className = "callout-label "')
+# numbered timeline pop-ups (PHONE_STEPS in phone.js): a shorter phone wording, a number badge in the label and the
+# same number on its map marker; each new one sends the last one's label and line away, so one shows at a time
+# while the numbered markers stay on the map
+rep('      } else lab.textContent = c.text;',
+    '      } else lab.textContent = c.ptext || c.text;\n'
+    '      if (c.num) {\n'
+    '        layer.querySelectorAll(".callout-label.numbered:not(.past)").forEach(o => {\n'
+    '          o.classList.add("past"); o.classList.remove("on"); if (o._g) o._g.classList.add("past"); setTimeout(() => o.remove(), 500); });\n'
+    '        const b = document.createElement("b"); b.className = "pnum"; b.textContent = c.num;\n'
+    '        lab.prepend(b); lab.classList.add("numbered");\n'
+    '      }')
+rep('const obs = [...layer.querySelectorAll(".callout-label")].filter(e => e !== lab && !e.classList.contains("river") && e.isConnected)',
+    'const obs = [...layer.querySelectorAll(".callout-label")].filter(e => e !== lab && !e.classList.contains("river") && !e.classList.contains("past") && e.isConnected)')
+rep('svg.querySelectorAll("line.line").forEach(l => {', 'svg.querySelectorAll("g:not(.past) line.line").forEach(l => {')
+rep('        g.append(ring, dot);',
+    '        g.append(ring, dot);\n'
+    '        if (c.num) {                                   // a numbered marker instead of a plain dot\n'
+    '          dot.setAttribute("r", 9); dot.classList.add("numdot");\n'
+    '          const tx = document.createElementNS(NS, "text"); tx.setAttribute("class", "numtx");\n'
+    '          tx.setAttribute("x", px); tx.setAttribute("y", py); tx.textContent = c.num;\n'
+    '          tx.style.transitionDelay = dot.style.transitionDelay; g.append(tx);\n'
+    '        }')
+rep('      svg.append(g);', '      svg.append(g); if (c.num) lab._g = g;')
 # pop-ups stay in the open map between the dot strip and the card
 rep('if (!c.from) lx = Math.min(Math.max(lx, w + 10), innerWidth - w - Math.max(10, edgeR()));',
     'if (!c.from) lx = Math.min(Math.max(lx, bandL() + w + 8), bandR() - w - 8);')

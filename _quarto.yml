@@ -28,6 +28,7 @@ project:
     - figures/flyby/*
     - figures/phone/*
     - nav-beacon.js
+    - scale-fix.js
     - files/*.pdf
     - files/bank/river_change_viewer.html
 
@@ -50,6 +51,8 @@ format:
   html:
     theme: [cosmo, theme.scss]
     css: styles.css
+    include-in-header:       # Windows display-scale fix: makes 125% / 150% screens look like 100%
+      text: '<script src="scale-fix.js"></script>'
     toc: true
     fontsize: 1.25em
     grid:

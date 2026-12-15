@@ -41,7 +41,7 @@
   // y = down the open map (0 = just under the dot strip, 1 = just above the card). Pop-ups are numbered from 0 within each stop.
   const PHONE_POS = {
     7: { 0: [.72, .22], 1: [.5, 1] },
-    9: { 1: [.42, .05], 2: [.6, .28], 3: [.6, .86], 4: [.42, .5] },
+    9: { 1: [.27, .12], 2: [.76, .55], 3: [.72, .82], 4: [.27, .3] },   // see PHONE_STEPS below
     10: { 3: [.3, .8], 4: [.5, 0], 5: [.5, 0] },
     11: { 1: [.5, 0] },
     13: { 0: [.3, .45], 1: [.65, .82], 2: [.5, 0] },
@@ -54,12 +54,26 @@
   // held sideways, a few stops need their own spots (same format; the open map is right of the card)
   const PHONE_POS_LAND = {
     14: { 0: [.75, .32], 1: [.72, .68], 2: [.5, .88], 3: [.3, .04] },
+    9: { 1: [.25, .28], 2: [.75, .62], 3: [.25, .82], 4: [.2, .5] },
   };
   Object.entries(PHONE_POS).forEach(([i, m]) => Object.entries(m).forEach(([n, xy]) => {
     const c = CALLOUTS[i] && CALLOUTS[i][n]; if (c) c.phone = xy;
   }));
   Object.entries(PHONE_POS_LAND).forEach(([i, m]) => Object.entries(m).forEach(([n, xy]) => {
     const c = CALLOUTS[i] && CALLOUTS[i][n]; if (c) c.phoneLand = xy;
+  }));
+  // A River That Changed Direction (Jordan, Dec 15): the four timeline pop-ups were stacked over the river and it was hard
+  // to tell which pointed where. On a phone they are numbered 1-4 in the order they appear, with shorter wording; the map
+  // marker carries the same number, and each new pop-up replaces the last one, so one shows at a time while the
+  // numbered markers stay. stop: { pop-up number: { num, ptext, u, v } } (u, v = optional new marker spot)
+  const PHONE_STEPS = {
+    9: { 1: { num: 1, ptext: "Before 1906 · flowed north to Seattle", v: .012 },   // marker moved onto the drawn route north
+         2: { num: 2, ptext: "1906 · flood and logjam at Auburn" },
+         3: { num: 3, ptext: "Since 1906 · south to the Puyallup River" },
+         4: { num: 4, ptext: "1914 · diversion dam keeps it south", u: .772, v: .052 } },   // left end of the red dam bar, clear of 2
+  };
+  Object.entries(PHONE_STEPS).forEach(([i, m]) => Object.entries(m).forEach(([n, o]) => {
+    const c = CALLOUTS[i] && CALLOUTS[i][n]; if (c) Object.assign(c, o);
   }));
   // How It Was Made: the menu is folded into the ☰ button on a phone, so the arrow points there
   // How It Was Made: no word arrow on a phone; a beacon leads to the menu button, then to the Orting Study tab (see BEACON)

@@ -74,6 +74,7 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="scale-fix.js"></script>
 
 
 <link rel="stylesheet" href="styles.css">
@@ -346,6 +347,7 @@ window.addEventListener('message', function (e) {
   </div>
   <figcaption>Where This Is<br><span class="ba-drag">Drag the gold box to move the slider</span>
     <span class="ba-coord" id="baCoord"></span></figcaption>
+  <div class="ba-tip" id="baTip" role="note"><button id="baTipB" type="button" aria-expanded="true" aria-label="Hide hint" title="Hide hint"><svg viewbox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffd24a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="rgba(255,210,74,.15)"></path></svg></button><div class="ba-tipt" id="baTipT"></div></div>
 </figure>
 <div class="ba-main">
 <div class="ba-slider" id="ba" style="--pos: 50%;">
@@ -390,11 +392,55 @@ window.addEventListener('message', function (e) {
 .ba-zoom button { min-width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(134,193,209,.45); background: rgba(8,27,44,.85); color: #f2f9fb; font: 600 18px Inter, sans-serif; cursor: pointer; padding: 0 8px; }
 .ba-zoom button.w { font-size: 13px; font-weight: 500; }
 .ba-zoom button:hover { background: rgba(134,193,209,.25); }
+/* hint box under the locator: same look as the river viewer's; the bulb folds it into the corner */
+.ba-tip { display: flex; align-items: center; width: fit-content; max-width: 100%; box-sizing: border-box; margin-top: .9rem; padding: 9px 14px 9px 11px; border: 1px solid rgba(255,210,74,.4); border-left: 3px solid #ffd24a; border-radius: 10px; background: rgba(8,27,44,.88); color: #d7e8ee; font: 500 clamp(.78rem, .55rem + .35vw, .95rem)/1.4 Inter, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+.ba-tip > button { flex: none; background: none; border: 0; padding: 3px; margin: -3px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; transition: background .2s, box-shadow .2s; }
+.ba-tip > button:hover, .ba-tip > button:focus-visible { background: rgba(255,210,74,.14); box-shadow: 0 0 0 3px rgba(255,210,74,.18); outline: none; }
+.ba-tip svg { display: block; width: 1.6em; height: 1.6em; }
+.ba-tipt { margin-left: 10px; overflow: hidden; max-width: 30em; max-height: 12em; transition: max-width .35s ease, max-height .35s ease, opacity .25s ease, margin .35s ease; }
+.ba-tipt span { display: block; text-wrap: balance; } .ba-tipt span + span { margin-top: 2px; } .ba-tipt span:first-child { color: #f2f9fb; font-weight: 600; }
+.ba-tip.shut { padding-right: 11px; }
+.ba-tip.inh { display: inline-flex; vertical-align: middle; margin: 0 0 0 .7rem; padding: 6px 8px 6px 7px; position: relative; top: -.1em; }
+.ba-tip.fly { transition: transform .5s cubic-bezier(.3,.7,.2,1); } .ba-tip.shut .ba-tipt { max-width: 0; max-height: 0; opacity: 0; margin-left: 0; }
+.ba-glow { animation: baglow 1s ease-in-out 3; border-color: #ffd24a !important; }
+.ba-line.ba-glow { animation: none; } .ba-line.ba-glow::after { animation: baglow 1s ease-in-out 3; }
+@keyframes baglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,210,74,0); } 50% { box-shadow: 0 0 0 3px rgba(255,210,74,.8), 0 0 16px 4px rgba(255,210,74,.45); } }
+@media (prefers-reduced-motion: reduce) { .ba-tipt { transition: none; } .ba-glow, .ba-line.ba-glow::after { animation: none; box-shadow: 0 0 0 3px rgba(255,210,74,.8); } }
 .ba-hint { position: absolute; left: 12px; bottom: 14px; padding: 3px 10px; border-radius: 999px; background: rgba(8,27,44,.8); color: #c9dde5; font-size: .8rem; pointer-events: none; }
 @media (max-width: 800px) { .ba-row { flex-direction: column-reverse; align-items: stretch; } figure.ba-loc { width: 100%; display: flex; gap: .8rem; align-items: flex-start; } .ba-loc .ba-locmap { width: 46%; max-width: 220px; flex: none; } .ba-loc figcaption { margin-top: 0; } .ba-hint { display: none; } .ba-scale { font-size: .8rem; gap: .5rem; } .ba-scale span { white-space: nowrap; } .ba-ramp { min-width: 70px; } }
 @media (pointer: coarse) { .ba-zoom button { min-width: 40px; min-height: 40px; } .ba-hint { display: none; } }
 </style>
 <script>
+// Hint box under the locator map: what to do with the slider. The bulb folds it away,
+// and the first time the slider comes into view its handle, gold box and zoom buttons glow.
+(function () {
+  var tip = document.getElementById('baTip'), b = document.getElementById('baTipB'), t = document.getElementById('baTipT'); if (!tip) return;
+  var touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+  t.innerHTML = (touch ? ['Drag the handle to compare years', 'Drag the map or gold box to move', 'Pinch or use on screen controls to zoom']
+                       : ['Drag the handle to compare years', 'Drag the map or gold box to move', 'Scroll or use on screen controls to zoom']).map(function (x) { return '<span>' + x + '</span>'; }).join('');
+  // Folded, the bulb sits just right of the "See A Bank Move" heading; open, the box sits under the
+  // locator. It starts folded. Moving between the two places glides (measure, move, then animate).
+  var home = tip.parentNode, head = [].slice.call(document.querySelectorAll('h3')).filter(function (h) { return /See A Bank Move/i.test(h.textContent); })[0];
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function shut(on, glide) {
+    var r0 = tip.getBoundingClientRect();
+    tip.classList.toggle('shut', on); b.setAttribute('aria-expanded', !on); b.title = on ? 'Show hint' : 'Hide hint'; b.setAttribute('aria-label', b.title);
+    if (head) { if (on) { head.appendChild(tip); tip.classList.add('inh'); } else { tip.classList.remove('inh'); home.appendChild(tip); } }
+    if (!glide || still) return;
+    var r1 = tip.getBoundingClientRect();
+    tip.classList.remove('fly'); tip.style.transform = 'translate(' + (r0.left - r1.left) + 'px,' + (r0.top - r1.top) + 'px)';
+    void tip.offsetWidth; tip.classList.add('fly'); tip.style.transform = '';
+    setTimeout(function () { tip.classList.remove('fly'); }, 550);
+  }
+  shut(true, false);
+  b.onclick = function () { var on = !tip.classList.contains('shut'); shut(on, true); };
+  var els = function () { return [].slice.call(document.querySelectorAll('#ba .ba-line, #baBox, #ba .ba-zoom button')); };
+  if (!('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (es, o) {
+    if (!es.some(function (e) { return e.isIntersecting; })) return; o.disconnect();
+    setTimeout(function () { var l = els(); l.forEach(function (e) { e.classList.add('ba-glow'); }); setTimeout(function () { l.forEach(function (e) { e.classList.remove('ba-glow'); }); }, 3000); }, 600);
+  }, { threshold: .5 }).observe(document.getElementById('ba'));
+})();
 // Before/after slider over the whole study area. Year pictures are 1024px tiles (1m per pixel,
 // plus a 4m level for zoomed-out views) in figures/bank_tiles/<year>/<level>/<row>_<col>.webp.
 // Drag near the yellow line to compare years; drag elsewhere, or drag the gold box on the small map, to move.
@@ -568,14 +614,14 @@ window.addEventListener('message', function (e) {
 </div>
 <script src="nav-beacon.js"></script>
 <style>
-.navbar .nav-link.nav-glow { color: #f2f9fb !important; border-radius: 999px;
-  box-shadow: 0 0 0 1px rgba(134, 193, 209, .8), 0 0 18px rgba(134, 193, 209, .55);
+.navbar .nav-link.nav-glow { color: #fff3c4 !important; border-radius: 999px;
+  box-shadow: 0 0 0 1px rgba(255, 210, 74, .85), 0 0 18px rgba(255, 210, 74, .5);
   animation: navglow 2.4s ease-in-out infinite; }
-@keyframes navglow { 50% { box-shadow: 0 0 0 1px rgba(134, 193, 209, .4), 0 0 6px rgba(134, 193, 209, .2); } }
+@keyframes navglow { 50% { box-shadow: 0 0 0 1px rgba(255, 210, 74, .45), 0 0 6px rgba(255, 210, 74, .2); } }
 .nav-arrow { position: fixed; z-index: 1040; transform: translateX(-50%); opacity: 0; pointer-events: none;
-  color: #86c1d1; text-align: center; line-height: 1.25; text-transform: uppercase; letter-spacing: .1em;
+  color: #ffd24a; text-align: center; line-height: 1.25; text-transform: uppercase; letter-spacing: .1em;
   font: 500 clamp(.85rem, .6rem + .4vw, 1.1rem) Inter, "Segoe UI", system-ui, sans-serif;
-  text-shadow: 0 0 10px rgba(134, 193, 209, .75), 0 0 22px rgba(134, 193, 209, .4); transition: opacity 1s ease; }
+  text-shadow: 0 0 10px rgba(255, 210, 74, .6), 0 0 22px rgba(255, 210, 74, .3); transition: opacity 1s ease; }
 .nav-arrow .up { display: block; font-size: 1.6em; line-height: 1; }
 .nav-arrow.on { opacity: 1; animation: navbob 2s ease-in-out infinite; }
 @keyframes navbob { 50% { translate: 0 -5px; opacity: .7; } }
