@@ -204,12 +204,12 @@ Phones open their own copy of the story automatically. It's built from the same 
 
 ### The River Change Viewer
 
-The four tools under Where Did The Rivers Change all read the same LiDAR at 3m, so they line up exactly.
+The four tools under Where Did The Rivers Change all read the same LiDAR at 3m, so they line up exactly. Each one has a gold lightbulb hint box with how-to tips, a click opens a details window for that area or band, and distances are given in meters or kilometers with feet or miles alongside.
 
 - **How Close Is The Floodplain** uses the same REM and colors as step 4. Hovering reads the height from a hidden copy of the map that stores each height as a number (to about 0.07m), plus the town or community from Census places and the coordinates.
 - **Elevation Change** uses the change map from step 5, with the same 0.23m level of detection. The colors are worked out in the browser, which is why the Erosion / Both / Deposition buttons and the Filter By Change slider update right away.
 - **The Ebb And Flow Of The Riverbanks** is a streamgraph. Each area of change was matched to the nearest point on a river line traced through the 2020 water, which gives its river and how far it is from where the rivers meet. Touching areas of change were grouped into patches, and the 83 patches of 2,500m³ or more each get their own shape. A shape's height is how much ground moved per 100m of river.
-- **Where The Banks Moved** paints the same patches on the map in the same colors, so hovering one lights it up in both places.
+- **Where The Banks Moved** paints the same patches on the map in the same colors, so hovering one lights it up in both places. Under the map, an Erosion / Both / Deposition toggle and a Filter By Change slider (smallest patch volume shown, in m³) hide patches right away, and a totals bar adds up the m³ washed away, built up and the net change for whatever is still showing.
 
 ::: example
 **Worked example.** A patch 300m long that moved 12,000m³ averages 12,000 ÷ 3 = **4,000m³** per 100m of river, so that is the average height of its shape.

@@ -51,9 +51,9 @@ A closer look at the Orting reach, where the Puyallup River and Carbon River mee
   1. **How Close Is The Floodplain:** height above the nearest river. Hover (or tap on a phone) to read the height, the town or community, and the coordinates.
   2. **Elevation Change:** 2011 to 2020 erosion (red) and deposition (blue) on a continuous scale, with an Erosion / Both / Deposition toggle and a Filter By Change slider.
   3. **The Ebb And Flow Of The Riverbanks:** a streamgraph of all 83 big patches of bank change, laid out by distance along each river from where they meet, with yellow stars on the 10 biggest.
-  4. **Where The Banks Moved:** the same patches painted on the map, with a Biggest Changes list.
+  4. **Where The Banks Moved:** the same patches painted on the map, with a Biggest Changes list. Under the map, an Erosion / Both / Deposition toggle and a Filter By Change slider (by patch volume) filter the map and the list, and a totals bar shows the m³ washed away, built up and net change for what's showing.
   
-  The mouse wheel zooms, dragging pans, and the house button resets. On a phone, pinch to zoom and swipe sideways to change tools. It's one self-contained file (`files/bank/river_change_viewer.html`) shown in a frame on the page.
+  The mouse wheel zooms, dragging pans, and the house button resets. On a phone, pinch to zoom and swipe sideways to change tools. Each tool opens with a gold lightbulb hint box, clicking (or tapping) an area or a band opens a details window, and every distance also shows feet or miles. It's one self-contained file (`files/bank/river_change_viewer.html`) shown in a frame on the page.
 - **By River:** erosion and deposition split between the two rivers.
 - **See A Bank Move:** a 2011/2020 before/after slider that covers the whole study area. Drag the gold box on the locator map (or the picture itself) to look anywhere, with the coordinates of the view shown under the map. It starts on a Carbon River bend, and works with pinch zoom on a phone.
 

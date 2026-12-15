@@ -202,6 +202,19 @@ body.clean #vhint,body.clean #tip,body.clean #mapCard,body.clean #remPin,body.cl
 #chgRead,.readout{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;min-height:70px;color:var(--ink2);font-size:.9rem}
 #chgRead b,.readout b{color:#f2f9fb;font-size:1.25rem}
 
+@media (min-width:1001px){#pMap .bigmap>.vp{grid-column:1;grid-row:1}#pMap .bigmap>.bm-side{grid-column:2;grid-row:1 / span 2}#pMap .bigmap>.p4ctl{grid-column:1;grid-row:2}}
+@media (min-width:701px) and (max-width:1000px){#pMap .bigmap>.vp{order:1}#pMap .bigmap>.p4ctl{order:2}#pMap .bigmap>.bm-side{order:3}}
+.p4ctl{order:3;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 36px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:rgba(8,27,44,.55);margin-top:12px}
+.p4ctl .rh:first-child{margin-top:0}
+.rng #p4E{left:0}.rng #p4D{right:0}
+.p4bar{background:linear-gradient(90deg,#ffb066,#ec7a45 20%,#c9533f 38%,#7b3b47 49.5%,#2b6279 50.5%,#2d97ab 62%,#4fbfca 80%,#9ae6e1)}
+.p4tot{display:grid;gap:10px;margin-top:8px;font-size:.86rem;color:var(--ink2)}
+.p4tot .tl{display:flex;justify-content:space-between;gap:10px}.p4tot b{color:#f2f9fb;font-size:1.05rem}
+.p4tot .tb2{height:12px;border-radius:3px;background:rgba(134,193,209,.12);overflow:hidden;margin-top:4px}.p4tot .tb2 i{display:block;height:100%;border-radius:3px;transition:width .25s}
+.p4tot .net{border-top:1px solid var(--line);padding-top:8px;display:flex;justify-content:space-between;gap:10px}
+#topList li.p4off{display:none}#topList .p4none{color:var(--ink3);font-size:.84rem;padding:7px 8px;cursor:default}#topList .p4none:hover{background:none}
+@media (max-width:1000px){.p4ctl{margin:0 0 12px}}
+@media (max-width:700px){body.p-all #pMap .bigmap .bm-side>.rh{order:4}}
 </style></head>
 <body class="p-all"><div class="wrap">
 <h1>River Change Near Orting, 2011 To 2020</h1>
@@ -285,9 +298,23 @@ body.clean #vhint,body.clean #tip,body.clean #mapCard,body.clean #remPin,body.cl
 <div class="panel" id="pMap">
 <div class="card bigmap">
   <div class="vp" id="vp"><div id="mapBig"></div></div>
+  <div class="p4ctl" id="p4ctl">
+    <div class="p4c">
+      <div class="rh">Show</div>
+      <div class="seg" id="p4Seg" role="group" aria-label="Show patches"><button data-m="ero" aria-pressed="false"><span class="ar dn">▼</span> Erosion</button><button data-m="both" class="on" aria-pressed="true">Both</button><button data-m="dep" aria-pressed="false"><span class="ar up">▲</span> Deposition</button></div>
+      <div class="rh" style="margin-top:14px">Filter By Change</div>
+      <div class="rng"><div class="rbar p4bar"></div><div class="rsh" id="p4shE"></div><div class="rsh" id="p4shD"></div><input type="range" id="p4E" min="-1" max="0" step="0.01" value="0" aria-label="Smallest washed away patch shown"><input type="range" id="p4D" min="0" max="1" step="0.01" value="0" aria-label="Smallest built up patch shown"></div>
+      <div class="dticks"><span><span class="ar dn">▼</span> biggest</span><span>all</span><span>biggest <span class="ar up">▲</span></span></div>
+      <div class="rngrow"><span id="p4Txt"></span><button id="p4Reset" class="rreset">Reset</button></div>
+    </div>
+    <div class="p4c">
+      <div class="rh">Totals For What's Shown</div>
+      <div class="p4tot" id="p4Tot"></div>
+    </div>
+  </div>
   <div class="bm-side">
     <h2>The Same Changes On The Map</h2>
-    <p class="ex">Every patch from the graph, painted in the same color where it sits on the ground. Bright orange is the most ground washed away, pale teal is the most built up. Hover a patch, or a row in the list, to see its numbers.</p>
+    <p class="ex">Every patch from the graph, painted in the same color where it sits on the ground. Bright orange is the most ground washed away, pale teal is the most built up. Hover a patch, or a row in the list, to see its numbers. Use the toggle and slider under the map to show only erosion, only deposition or just the bigger patches, and the totals update to match.</p>
     <div id="mapPin" class="readout rpcard spcard" aria-live="polite"><div class="bdh"><h3>Spot Details</h3><button class="bdx spx" type="button" aria-label="Close spot details" title="Close">×</button></div><div class="spbody"></div></div>
     <div class="ex"><div class="rh"><span class="ar dn">▼</span> Washed Away (Erosion)</div><div class="ramp" id="rampE2"></div><div class="rh"><span class="ar up">▲</span> Built Up (Deposition)</div><div class="ramp" id="rampD2"></div>
     <div class="rh">Smaller Patches</div><div style="display:flex;gap:14px;font-size:.82rem;margin-top:4px"><span><i class="sq" style="background:#7b3b47"></i> <span class="ar dn">▼</span></span><span><i class="sq" style="background:#2b6279"></i> <span class="ar up">▲</span></span><span><i class="sq" style="background:#3c6e8c"></i> River in 2020</span></div></div>
@@ -550,16 +577,49 @@ Promise.all([loadImg("data:image/webp;base64,UklGRrKbAQBXRUJQVlA4WAoAAAAQAAAAJQk
  x1.drawImage(li,0,0);const ld=x1.getImageData(0,0,W,H).data;LAB=new Uint8Array(W*H);for(let i=0;i<W*H;i++)LAB[i]=ld[i*4];
  COMP=document.createElement('canvas');COMP.width=W;COMP.height=H;const cx=COMP.getContext('2d');cx.drawImage(bi,0,0,W,H);
  const im=cx.getImageData(0,0,W,H),d=im.data;const RGB={},BB={};
+ P4.base=new Uint8ClampedArray(d);P4.ctx=cx;P4.rgb=RGB;
  for(let i=0;i<W*H;i++){const id=LAB[i];if(!id)continue;let c=RGB[id];if(c===undefined){const h=colorOf(id);c=RGB[id]=h?hexrgb(h):null;}if(!c)continue;
   const a=id>=200?.7:.92;d[i*4]=d[i*4]*(1-a)+c[0]*a;d[i*4+1]=d[i*4+1]*(1-a)+c[1]*a;d[i*4+2]=d[i*4+2]*(1-a)+c[2]*a;d[i*4+3]=255;
   const x=i%W,y=(i/W)|0;const b=BB[id]||(BB[id]=[x,y,x,y]);if(x<b[0])b[0]=x;if(x>b[2])b[2]=x;if(y<b[1])b[1]=y;if(y>b[3])b[3]=y;}
- cx.putImageData(im,0,0);
+ cx.putImageData(im,0,0);P4.ready=true;
  // one sprite per patch, for the hover highlight
  for(const id in BB){const b=BB[id],w=b[2]-b[0]+1,h=b[3]-b[1]+1;const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');const sd=g.createImageData(w,h);
   const c=id>=200?hexrgb(BYID[id].small?(BYID[id].kind==='ero'?'#ec7a45':'#4fbfca'):'#fff'):RGB[id];
   for(let y=b[1];y<=b[3];y++)for(let x=b[0];x<=b[2];x++){if(LAB[y*W+x]==id){const o=((y-b[1])*w+(x-b[0]))*4;sd.data[o]=c[0];sd.data[o+1]=c[1];sd.data[o+2]=c[2];sd.data[o+3]=255;}}
   g.putImageData(sd,0,0);SPR[id]={cv,x:b[0],y:b[1]};}
  VIEWS.forEach(v=>v.paint());});
+// ---- tool 4 filters: Erosion/Both/Deposition toggle, Filter By Change (patch size, m³) slider, live totals
+const P4={mode:'both',tE:0,tD:0,ready:false,raf:0};
+const P4MAX=Math.max(...F.feats.map(f=>f.vol));
+// slider position 0..1 (from the middle outward) -> smallest patch volume shown; 0 = everything, including the small grouped patches
+const p4Vol=t=>t<0.01?0:Math.round(2500*Math.pow(P4MAX/2500,t)/100)*100;
+function p4Shown(id){const s=BYID[id];if(!s)return true;if(P4.mode!=='both'&&s.kind!==P4.mode)return false;
+ const th=s.kind==='ero'?P4.tE:P4.tD;if(!th)return true;return !s.small&&s.vol>=th;}
+function p4Paint(){P4.raf=0;if(P4.ready){const W=MP.W,H=MP.H,im=P4.ctx.createImageData(W,H),d=im.data;d.set(P4.base);const ok={};
+  for(let i=0;i<W*H;i++){const id=LAB[i];if(!id)continue;let o=ok[id];if(o===undefined)o=ok[id]=p4Shown(id)?P4.rgb[id]||0:0;if(!o)continue;
+   const a=id>=200?.7:.92,j=i*4;d[j]=d[j]*(1-a)+o[0]*a;d[j+1]=d[j+1]*(1-a)+o[1]*a;d[j+2]=d[j+2]*(1-a)+o[2]*a;d[j+3]=255;}
+  P4.ctx.putImageData(im,0,0);VIEWS.forEach(v=>v.paint());}
+ document.querySelectorAll('#mapBig [data-pid]').forEach(g=>g.style.display=p4Shown(+g.dataset.pid)?'':'none');
+ const lis=[...document.querySelectorAll('#topList li[data-pid]')];lis.forEach(li=>li.classList.toggle('p4off',!p4Shown(+li.dataset.pid)));
+ let none=document.querySelector('#topList .p4none');if(!none&&lis.length){none=document.createElement('li');none.className='p4none';none.textContent='None of the 10 biggest changes match the filter.';document.getElementById('topList').appendChild(none);}
+ if(none)none.style.display=lis.some(li=>!li.classList.contains('p4off'))?'none':'';
+ p4Totals();}
+function p4Soon(){if(!P4.raf)P4.raf=requestAnimationFrame(p4Paint);}
+function p4Totals(){const el=document.getElementById('p4Tot');if(!el)return;let e=0,d=0,E=0,D=0,n=0;
+ Object.values(BYID).forEach(s=>{if(s.kind==='ero')E+=s.vol;else D+=s.vol;if(!p4Shown(s.mid))return;if(s.kind==='ero')e+=s.vol;else d+=s.vol;if(!s.small)n++;});
+ const r=v=>fmt(Math.round(v/1000)*1000),M=Math.max(E,D),net=d-e;
+ el.innerHTML=`<div><div class="tl"><span><span class="ar dn">▼</span> Washed away</span><b>${r(e)}m³</b></div><div class="tb2"><i style="width:${e/M*100}%;background:#ec7a45"></i></div></div>`+
+  `<div><div class="tl"><span><span class="ar up">▲</span> Built up</span><b>${r(d)}m³</b></div><div class="tb2"><i style="width:${d/M*100}%;background:#4fbfca"></i></div></div>`+
+  `<div class="net"><span>Net change</span><b>${net<0?'−':'+'}${r(Math.abs(net))}m³</b></div>`+
+  `<div style="font-size:.8rem;color:var(--ink3)">${n} of ${F.feats.length} big patches shown${P4.tE||P4.tD||P4.mode!=='both'?'':', plus all the smaller ones'}</div>`;}
+function p4Sync(){const l=document.getElementById('p4E'),r=document.getElementById('p4D');if(!l)return;
+ l.disabled=P4.mode==='dep';r.disabled=P4.mode==='ero';P4.tE=p4Vol(-l.value);P4.tD=p4Vol(+r.value);
+ const f=v=>fmt(v)+'m³';const parts=[];
+ if(P4.mode!=='dep')parts.push(`<span class="ar dn">▼</span> ${P4.tE?f(P4.tE)+' or more':'any amount'}`);
+ if(P4.mode!=='ero')parts.push(`<span class="ar up">▲</span> ${P4.tD?f(P4.tD)+' or more':'any amount'}`);
+ document.getElementById('p4Txt').innerHTML='Showing '+parts.join(' · ');
+ const eL=P4.mode==='dep'?0:50+l.value*50,dR=P4.mode==='ero'?100:50+r.value*50,sE=document.getElementById('p4shE'),sD=document.getElementById('p4shD');
+ sE.style.left=eL+'%';sE.style.width=(50-eL)+'%';sD.style.left='50%';sD.style.width=(dR-50)+'%';}
 function MapView(host,opt){
  host.classList.add('mapw');const res=opt.res;
  const base=document.createElement('canvas'),over=document.createElement('canvas');[base,over].forEach(c=>{c.width=MP.W*res;c.height=MP.H*res;host.appendChild(c);});over.className='over';
@@ -577,8 +637,8 @@ function MapView(host,opt){
    let side=1,tx=x+60;let box=[tx,y-28,tx+w,y+10];
    if(tx+w>MP.W-20||boxes.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3]))){side=-1;tx=x-60;box=[tx-w,y-28,tx,y+10];}
    boxes.push(box);
-   m('line',{x1:x+side*14,y1:y,x2:tx-side*6,y2:y-10,stroke:'#f2f9fb',class:'zl'});m('circle',{cx:x,cy:y,r:9,fill:'none',stroke:'#f2f9fb',class:'zc'});
-   const t=m('text',{x:tx,y:y,'text-anchor':side>0?'start':'end',class:'mlab'});t.textContent=txt;});
+   const gg=m('g',{'data-pid':f.mid});m('line',{x1:x+side*14,y1:y,x2:tx-side*6,y2:y-10,stroke:'#f2f9fb',class:'zl'},gg);m('circle',{cx:x,cy:y,r:9,fill:'none',stroke:'#f2f9fb',class:'zc'},gg);
+   const t=m('text',{x:tx,y:y,'text-anchor':side>0?'start':'end',class:'mlab'},gg);t.textContent=txt;});
  }
  this.paint=()=>{const im=opt.change==='chg'?CHGIMG:opt.change==='rem'?REMIMG:COMP;if(im)base.getContext('2d').drawImage(im,0,0,base.width,base.height);};
  this.hl=id=>{if(opt.change)return;const g=over.getContext('2d');g.clearRect(0,0,over.width,over.height);if(id==null||!SPR[id]){over.style.opacity=0;return;}
@@ -586,7 +646,7 @@ function MapView(host,opt){
   g.drawImage(sp.cv,sp.x*res,sp.y*res,sp.cv.width*res,sp.cv.height*res);g.drawImage(sp.cv,sp.x*res,sp.y*res,sp.cv.width*res,sp.cv.height*res);g.restore();over.style.opacity=1;};
  const onMove=e=>{if(opt.change){(opt.change==='rem'?remHover:chgHover)(host,e);return;}if(!LAB)return;const r=host.getBoundingClientRect();const u=Math.round((e.clientX-r.left)/r.width*MP.W),v=Math.round((e.clientY-r.top)/r.height*MP.H);
   const R=Math.round(MP.W/r.width*5);let best=null,bd=1e9;
-  for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const x=u+dx,y=v+dy;if(x<0||y<0||x>=MP.W||y>=MP.H)continue;const id=LAB[y*MP.W+x];if(!id)continue;const d=dx*dx+dy*dy+(id>=200?R*R:0);if(d<bd){bd=d;best=id;}}
+  for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const x=u+dx,y=v+dy;if(x<0||y<0||x>=MP.W||y>=MP.H)continue;const id=LAB[y*MP.W+x];if(!id||!p4Shown(id))continue;const d=dx*dx+dy*dy+(id>=200?R*R:0);if(d<bd){bd=d;best=id;}}
   hover(best?BYID[best]:null,e);};
  const onLeave=()=>{if(opt.change){(opt.change==='rem'?remHover:chgHover)(host,null);return;}hover(null);};
  host.addEventListener('mousemove',e=>{if(!TOUCH)onMove(e);});host.addEventListener('mouseleave',()=>{if(!TOUCH)onLeave();});host._insp=onMove;host._clear=onLeave;
@@ -737,7 +797,11 @@ function zoomer(vpid,hid,P){
 // biggest changes list
 (function(){const ol=document.getElementById('topList');F.feats.map((f,i)=>i+1).sort((a,b)=>BYID[b].vol-BYID[a].vol).slice(0,10).forEach(id=>{const s=BYID[id];
  const li=document.createElement('li');li.innerHTML=`<i style="background:${RAMP[s.kind][cidx(s.vol)]}"></i><span><span class="ar ${s.kind==='ero'?'dn':'up'}">${s.kind==='ero'?'▼':'▲'}</span> <b>${r100(s.vol)}m³</b><br><span class="mut">${s.river} River, ${near(s)}</span></span>`;
- li.addEventListener('mouseenter',e=>{const r=li.getBoundingClientRect();hover(s,{clientX:r.right,clientY:r.top+r.height/2});});li.addEventListener('mouseleave',()=>hover(null));ol.appendChild(li);});})();
+ li.dataset.pid=id;li.addEventListener('mouseenter',e=>{const r=li.getBoundingClientRect();hover(s,{clientX:r.right,clientY:r.top+r.height/2});});li.addEventListener('mouseleave',()=>hover(null));ol.appendChild(li);});})();
+document.querySelectorAll('#p4Seg button').forEach(b=>b.addEventListener('click',()=>{P4.mode=b.dataset.m;document.querySelectorAll('#p4Seg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});p4Sync();p4Soon();}));
+['p4E','p4D'].forEach(id=>document.getElementById(id)?.addEventListener('input',()=>{p4Sync();p4Soon();}));
+document.getElementById('p4Reset')?.addEventListener('click',()=>{p4E.value=0;p4D.value=0;p4Sync();p4Soon();});
+p4Sync();p4Totals();
 // ---- table
 document.getElementById('tblBtn').onclick=function(){const w=document.getElementById('tblWrap');const show=w.style.display!=='block';w.style.display=show?'block':'none';this.textContent=show?'Hide Table':'Show Table';
  if(show&&!w.innerHTML){const fs=F.feats.slice().sort((a,b)=>b.vol-a.vol);let h='<table><tr><th>River</th><th>Change</th><th>Volume</th><th>Where</th></tr>';
@@ -759,10 +823,10 @@ if(PAGE==='all'){let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTi
  strip.addEventListener('mouseleave',()=>{strip.classList.remove('mag');strip.querySelectorAll('.tick').forEach(t=>t.style.setProperty('--mag',1));});
  ['pGraph','pMap','pChg','pRem'].forEach(id=>new ResizeObserver(fitH).observe(document.getElementById(id)));
  // hint box left of the title: how to use the pane on screen (short; swaps with the pane)
- const HINTS=TOUCH?[['Tap an area to view its details and explore even further.','Pinch or use on screen controls to zoom','Drag to pan'],['Tap an area to read its change and explore even further.','Experiment with toggle & slider to filter the view'],['Tap a shaded band to view its details and explore even further.','Pinch or use on screen controls to zoom','Drag to pan'],['Tap any area to view its details and explore even further.','Pinch or use on screen controls to zoom','Drag to pan']]
-  :[['Hover over an area to view its details, or click to explore even further.','Scroll or use on screen controls to zoom','Drag with mouse to pan'],['Hover over an area to read its change, or click to explore even further.','Experiment with toggle & slider to filter the view'],['Hover over a shaded band to view its details, or click to explore even further.','Scroll or use on screen controls to zoom','Drag with mouse to pan'],['Hover mouse over any area to view its details, or click to explore even further.','Scroll or use on screen controls to zoom','Drag with mouse to pan']];
+ const HINTS=TOUCH?[['Tap an area to view its details and explore even further.','Pinch or use on screen controls to zoom','Drag to pan'],['Tap an area to read its change and explore even further.','Experiment with toggle & slider to filter the view'],['Tap a shaded band to view its details and explore even further.','Pinch or use on screen controls to zoom','Drag to pan'],['Tap any area to view its details and explore even further.','Pinch or use on screen controls to zoom','Drag to pan','Experiment with toggle & slider under the map to filter the patches']]
+  :[['Hover over an area to view its details, or click to explore even further.','Scroll or use on screen controls to zoom','Drag with mouse to pan'],['Hover over an area to read its change, or click to explore even further.','Experiment with toggle & slider to filter the view'],['Hover over a shaded band to view its details, or click to explore even further.','Scroll or use on screen controls to zoom','Drag with mouse to pan'],['Hover mouse over any area to view its details, or click to explore even further.','Scroll or use on screen controls to zoom','Drag with mouse to pan','Experiment with toggle & slider under the map to filter the patches']];
  // after a hint shows, the controls it mentions glow gold for a moment
- const HL=['#pRem .zbtns button','#chgSeg,#pChg .rng','#chartCard .czb button','#pMap .zbtns button'];let hlT=null,hlSeen=false;
+ const HL=['#pRem .zbtns button','#chgSeg,#pChg .rng','#chartCard .czb button','#pMap .zbtns button,#p4Seg,#p4ctl .rng'];let hlT=null,hlSeen=false;
  function glow(){clearTimeout(hlT);document.querySelectorAll('.hl-glow').forEach(e=>e.classList.remove('hl-glow'));if(!hlSeen)return;
   hlT=setTimeout(()=>{const els=[...document.querySelectorAll(HL[cur])];els.forEach(e=>{void e.offsetWidth;e.classList.add('hl-glow');});hlT=setTimeout(()=>els.forEach(e=>e.classList.remove('hl-glow')),3000);},800);}
  const vh=document.getElementById('vhint'),vhT=document.getElementById('vhintT'),vhead=document.getElementById('vhead');let hintShown=-1,hintT=null;
