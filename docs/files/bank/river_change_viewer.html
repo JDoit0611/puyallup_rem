@@ -136,6 +136,7 @@ button.tb{background:transparent;border:1px solid var(--line);color:var(--ink2);
 .dots{position:relative}
 body.clean #vhint,body.clean #tip,body.clean #mapCard,body.clean #remPin,body.clean .panel.nolab .side,body.clean .panel.nolab .bm-side,body.clean .panel.nolab .chint,body.clean .panel.nolab .vhint,body.clean .panel.nolab .how,body.clean .panel.nolab .tb,body.clean .panel.nolab #tblWrap{display:none!important}
 .spcard{display:none;border-color:rgba(255,210,74,.45);box-shadow:0 10px 30px rgba(0,0,0,.4);background:#0c2336;margin-top:12px}.spcard.open{display:block}
+.spcard.float{position:absolute;z-index:6;margin:0;cursor:default;box-sizing:border-box;padding:12px 14px;background:#0c2336;box-shadow:0 10px 34px rgba(0,0,0,.55)}.spcard.float.beside{left:0;right:0}.spcard.float.inside{right:66px;width:min(380px,55%)}
 
 .spcard .rph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spcard .rph .rfl{margin-top:0}.spcard .rnum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.spcard .rnum div{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:.78rem;color:var(--ink3)}.spcard .rnum b{display:block;font-size:.95rem!important;color:#f2f9fb}
 .spcard #bandInfoX h4{margin:4px 0 2px;font-size:.95rem;color:var(--ink);display:flex;align-items:center;gap:8px}.spcard #bandInfoX h4 i{width:12px;height:12px;border-radius:3px}.spcard #bandInfoX .big{font-size:1.2rem;font-weight:600;color:#f2f9fb}.spcard #bandInfoX dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 2px;font-size:.84rem;line-height:1.4}.spcard #bandInfoX dt{color:var(--ink3)}.spcard #bandInfoX dd{margin:0;color:var(--ink)}.spcard #bandInfoX .b10{margin-top:4px;color:#ffd24a;font-weight:600;font-size:.84rem}
@@ -752,6 +753,21 @@ function xsSvg(sg,L,s0,s1,pts,here,mode){
   <path d="M${X(0)},${H-mb-1} l-5,-9 h10z" fill="#5cc8f0"/><line x1="${ml}" x2="${W-mr}" y1="${H-mb}" y2="${H-mb}" stroke="rgba(134,193,209,.45)"/>${xt.map(t=>`<line x1="${X(t)}" x2="${X(t)}" y1="${H-mb}" y2="${H-mb+4}" stroke="rgba(134,193,209,.6)"/><text x="${X(t)}" y="${H-mb+13}" text-anchor="middle">${xl(t)}</text><text x="${X(t)}" y="${H-mb+24}" text-anchor="middle" style="font-size:9px;opacity:.75">${t?IMP(t):''}</text>`).join('')}<text x="${(ml+W-mr)/2}" y="${H-2}" text-anchor="middle" style="font-size:9px">Distance from the ${sg.r} River (negative = across the channel)</text>
   ${here!=null?`<line x1="${X(L)}" x2="${X(L)}" y1="${mt-6}" y2="${H-mb}" stroke="#ffd24a" stroke-width="1" stroke-dasharray="2 2"/><circle cx="${X(L)}" cy="${Y(here)}" r="4.5" fill="#ffd24a" stroke="#081b2c" stroke-width="1.5"/><text class="xt" x="${Math.min(W-mr-2,Math.max(ml+30,X(L)))}" y="${mt-4}" text-anchor="middle" style="fill:#ffd24a">This spot · ${xDist(L)}</text>`:''}
   <text x="2" y="9" style="font-size:9px">m</text></svg>`;}
+// Spot Details floats like tool 3's Band Details, so the page around it never moves:
+// two columns: over the right column, level with the click; one column: over the map's right side; phones: under the map as before
+function unfloatSpot(c){if(c._home&&c.classList.contains('float')){c._home.parentNode.insertBefore(c,c._home.nextSibling);c.classList.remove('float','beside','inside');c.style.top=c.style.height='';}}
+function placeSpot(card,host,x,y){const vp=host.closest('.vp'),bm=host.closest('.bigmap'),side=bm&&bm.querySelector('.bm-side');if(!vp||!side)return;
+ if(!card._home){card._home=document.createComment('spot details home');card.parentNode.insertBefore(card._home,card);}
+ const two=getComputedStyle(side).display!=='contents'&&getComputedStyle(bm).gridTemplateColumns.split(' ').length>1;
+ let H0;
+ if(two){if(card.parentNode!==side)side.appendChild(card);card.classList.add('float','beside');card.classList.remove('inside');}
+ else if(innerWidth>700){if(card.parentNode!==vp)vp.appendChild(card);card.classList.add('float','inside');card.classList.remove('beside');}
+ else{unfloatSpot(card);return;}
+ H0=card.offsetHeight;
+ if(two){const sr=side.getBoundingClientRect(),vr=vp.getBoundingClientRect(),lim=Math.max(sr.height,vr.bottom-sr.top);
+  card.style.top=Math.round(Math.max(0,Math.min(lim-H0,y-sr.top-H0/2)))+'px';}
+ else{if(H0>vp.clientHeight-20){unfloatSpot(card);return;}card.style.top='10px';}}
+addEventListener('resize',()=>{document.querySelectorAll('.spcard.float.open').forEach(c=>{const id=Object.keys(SPCARD).find(k=>SPCARD[k]===c.id),h=document.getElementById(id);unfloatSpot(c);if(h){const r=h.closest('.vp').getBoundingClientRect();placeSpot(c,h,r.left+r.width/2,r.top+r.height/2);}});});
 function spotPin(host,e){if(!REMQ)return;const id=host.id,cid=SPCARD[id],card=document.getElementById(cid);if(!card)return;
  const r=host.getBoundingClientRect(),u=Math.floor((e.clientX-r.left)/r.width*MP.W),v=Math.floor((e.clientY-r.top)/r.height*MP.H);
  const P=SPIN[id];if(P&&Math.hypot(u-P.u,v-P.v)*r.width/MP.W<8){closeSpot(id);return;}
@@ -776,7 +792,7 @@ function spotPin(host,e){if(!REMQ)return;const id=host.id,cid=SPCARD[id],card=do
   else{let best=null,bd=1e9;if(LAB){const RR=Math.round(MP.W/r.width*5);for(let y=-RR;y<=RR;y++)for(let x=-RR;x<=RR;x++){const uu=u+x,vv=v+y;if(uu<0||vv<0||uu>=MP.W||vv>=MP.H)continue;const k=LAB[vv*MP.W+uu];if(!k)continue;const d=x*x+y*y+(k>=200?RR*RR:0);if(d<bd){bd=d;best=k;}}}
    const s=best?BYID[best]:null;
    html=(s?`<div id="bandInfoX">${bandHtml(s)}</div>`:`<div class="rph"><b>No mapped patch here</b></div>`)+where+`<div class="rps">Height above the River here: ${rh<0?Math.abs(rh).toFixed(1)+'m below':rh.toFixed(1)+'m above'} · ${chgTxt}</div>`+prof;}}
- card.querySelector('.spbody').innerHTML=html;card.classList.add('open');
+ card.querySelector('.spbody').innerHTML=html;card.classList.add('open');placeSpot(card,host,e.clientX,e.clientY);
  requestAnimationFrame(()=>{const k=card.getBoundingClientRect();let vh=innerHeight,off=0;if(EMBED){try{const f=window.frameElement;if(f){vh=window.parent.innerHeight;off=f.getBoundingClientRect().top;}}catch(_){vh=VH();}}
   const TM=EMBED?80:10,b=k.top+off,a=k.bottom+off;if(a>vh-10||b<TM){const dy=b<TM?b-TM:Math.min(a-(vh-10),b-TM);const sm=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';try{(EMBED&&window.frameElement?window.parent:window).scrollBy({top:dy,behavior:sm});}catch(_){window.scrollBy({top:dy,behavior:sm});}}});}
 function closeSpot(id){delete SPIN[id];document.getElementById(SPCARD[id])?.classList.remove('open');document.getElementById(id)?.querySelector('.rpin')?.classList.remove('on');}
@@ -799,12 +815,12 @@ function zoomer(vpid,hid,P){
  // start close in: fill the width, centered on the changes near Orting
  function start(){size();z=1;tx=0;ty=vp.clientHeight/2-bh*0.42;apply();}
  start();
- vp.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*0.0015),e.clientX,e.clientY);},{passive:false});
+ vp.addEventListener('wheel',e=>{if(e.target.closest('.spcard'))return;e.preventDefault();zoomAt(Math.exp(-e.deltaY*0.0015),e.clientX,e.clientY);},{passive:false});
  let dr=null,hold=null,insp=false;let mk=null;if(TOUCH&&host.id!=='mapBig'){mk=document.createElement('div');mk.className='tapmk';host.appendChild(mk);}
  const read=p=>{host._insp(p);if(mk){const r=host.getBoundingClientRect();mk.style.left=((p.clientX-r.left)/r.width*100)+'%';mk.style.top=((p.clientY-r.top)/r.height*100)+'%';mk.style.display='block';}};
  const unread=()=>{host._clear();if(mk)mk.style.display='none';};vp.addEventListener('contextmenu',e=>{if(TOUCH)e.preventDefault();});
  const pts=new Map();let pinch=null;
- vp.addEventListener('pointerdown',e=>{if(e.target.closest('.zbtns'))return;if(e.pointerType==='touch'){pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){clearTimeout(hold);hold=null;insp=false;dr=null;const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])};return;}}dr={x:e.clientX,y:e.clientY,tx,ty};vp.classList.add('drag');
+ vp.addEventListener('pointerdown',e=>{if(e.target.closest('.zbtns,.spcard'))return;if(e.pointerType==='touch'){pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){clearTimeout(hold);hold=null;insp=false;dr=null;const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])};return;}}dr={x:e.clientX,y:e.clientY,tx,ty};vp.classList.add('drag');
   if(e.pointerType==='touch'){insp=false;clearTimeout(hold);const p={clientX:e.clientX,clientY:e.clientY};hold=setTimeout(()=>{hold=null;insp=true;tx=dr?dr.tx:tx;ty=dr?dr.ty:ty;apply();dr=null;vp.classList.remove('drag');read(p);if(navigator.vibrate)navigator.vibrate(8);},HOLD_MS);}});
  addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>10){zoomAt(d/pinch.d,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch.d=d;}return;}if(insp&&e.pointerType==='touch'){read(e);return;}if(!dr)return;if(hold&&Math.hypot(e.clientX-dr.x,e.clientY-dr.y)>8){clearTimeout(hold);hold=null;}tx=dr.tx+e.clientX-dr.x;ty=dr.ty+e.clientY-dr.y;apply();});
  addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;dr=null;clearTimeout(hold);hold=null;vp.classList.remove('drag');return;}if(SPCARD[host.id]&&dr&&Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<5&&(e.pointerType!=='touch'||hold))spotPin(host,e);if(hold&&e.pointerType==='touch'){read(e);}clearTimeout(hold);hold=null;insp=false;dr=null;vp.classList.remove('drag');});
