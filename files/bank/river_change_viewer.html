@@ -206,6 +206,12 @@ body.clean #vhint,body.clean #tip,body.clean #mapCard,body.clean #remPin,body.cl
 @media (min-width:701px) and (max-width:1000px){#pMap .bigmap>.vp{order:1}#pMap .bigmap>.p4ctl{order:2}#pMap .bigmap>.bm-side{order:3}}
 .p4ctl{order:3;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 36px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:rgba(8,27,44,.55);margin-top:12px}
 .p4ctl .rh:first-child{margin-top:0}
+.p4side{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(8,27,44,.55);max-width:460px}
+.p4side .rh:first-child{margin-top:0}
+#p4BigC{margin-top:8px;font-size:.88rem;color:var(--ink2);line-height:1.45}#p4BigC b{color:#f2f9fb;font-size:1.15rem}
+#p4BigC .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#p4Go{background:rgba(255,210,74,.12);color:#ffd24a;border:1px solid rgba(255,210,74,.55);border-radius:8px;font:600 .84rem Inter,sans-serif;padding:7px 12px;cursor:pointer;white-space:nowrap}#p4Go:hover{background:rgba(255,210,74,.22)}
+@media (pointer:coarse){#p4Go{padding:10px 14px}}
 .rng #p4E{left:0}.rng #p4D{right:0}
 .p4bar{background:linear-gradient(90deg,#ffb066,#ec7a45 20%,#c9533f 38%,#7b3b47 49.5%,#2b6279 50.5%,#2d97ab 62%,#4fbfca 80%,#9ae6e1)}
 .p4tot{display:grid;gap:10px;margin-top:8px;font-size:.86rem;color:var(--ink2)}
@@ -214,7 +220,7 @@ body.clean #vhint,body.clean #tip,body.clean #mapCard,body.clean #remPin,body.cl
 .p4tot .net{border-top:1px solid var(--line);padding-top:8px;display:flex;justify-content:space-between;gap:10px}
 #topList li.p4off{display:none}#topList .p4none{color:var(--ink3);font-size:.84rem;padding:7px 8px;cursor:default}#topList .p4none:hover{background:none}
 @media (max-width:1000px){.p4ctl{margin:0 0 12px}}
-@media (max-width:700px){body.p-all #pMap .bigmap .bm-side>.rh{order:4}}
+@media (max-width:700px){body.p-all #pMap .bigmap .bm-side>.rh{order:4}body.p-all #pMap .bigmap .bm-side>#p4side{order:3;max-width:none;margin:0 0 12px}}
 </style></head>
 <body class="p-all"><div class="wrap">
 <h1>River Change Near Orting, 2011 To 2020</h1>
@@ -314,11 +320,17 @@ body.clean #vhint,body.clean #tip,body.clean #mapCard,body.clean #remPin,body.cl
   </div>
   <div class="bm-side">
     <h2>The Same Changes On The Map</h2>
-    <p class="ex">Every patch from the graph, painted in the same color where it sits on the ground. Bright orange is the most ground washed away, pale teal is the most built up. Hover a patch, or a row in the list, to see its numbers. Use the toggle and slider under the map to show only erosion, only deposition or just the bigger patches, and the totals update to match.</p>
+    <p class="ex">Every patch from the graph, painted in the same color where it sits on the ground. Bright orange is the most ground washed away, pale teal is the most built up. Hover a patch, or a row in the list, to see its numbers. Use the toggle and slider under the map to show only erosion, only deposition or just the bigger patches, and use the River box to pick one River. The totals and the Biggest Change Shown card update to match, and Zoom To It takes the map to that patch.</p>
     <div id="mapPin" class="readout rpcard spcard" aria-live="polite"><div class="bdh"><h3>Spot Details</h3><button class="bdx spx" type="button" aria-label="Close spot details" title="Close">×</button></div><div class="spbody"></div></div>
     <div class="ex"><div class="rh"><span class="ar dn">▼</span> Washed Away (Erosion)</div><div class="ramp" id="rampE2"></div><div class="rh"><span class="ar up">▲</span> Built Up (Deposition)</div><div class="ramp" id="rampD2"></div>
     <div class="rh">Smaller Patches</div><div style="display:flex;gap:14px;font-size:.82rem;margin-top:4px"><span><i class="sq" style="background:#7b3b47"></i> <span class="ar dn">▼</span></span><span><i class="sq" style="background:#2b6279"></i> <span class="ar up">▲</span></span><span><i class="sq" style="background:#3c6e8c"></i> River in 2020</span></div></div>
     <div class="rh" style="margin-top:16px"><span style="color:#ffd24a;font-size:1.15em" aria-hidden="true">✱</span> Biggest Changes</div><div class="mut" style="font-size:.8rem;color:var(--ink3)">Distance is upstream of where the Rivers meet</div><ol id="topList"></ol>
+    <div class="p4side" id="p4side">
+      <div class="rh">River</div>
+      <div class="seg" id="p4Riv" role="group" aria-label="Show river"><button data-r="Puyallup" aria-pressed="false">Puyallup</button><button data-r="both" class="on" aria-pressed="true">Both</button><button data-r="Carbon" aria-pressed="false">Carbon</button></div>
+      <div class="rh" style="margin-top:16px">Biggest Change Shown</div>
+      <div id="p4BigC"></div>
+    </div>
   </div>
 </div>
 
@@ -589,11 +601,11 @@ Promise.all([loadImg("data:image/webp;base64,UklGRrKbAQBXRUJQVlA4WAoAAAAQAAAAJQk
   g.putImageData(sd,0,0);SPR[id]={cv,x:b[0],y:b[1]};}
  VIEWS.forEach(v=>v.paint());});
 // ---- tool 4 filters: Erosion/Both/Deposition toggle, Filter By Change (patch size, m³) slider, live totals
-const P4={mode:'both',tE:0,tD:0,ready:false,raf:0};
+const P4={riv:'both',mode:'both',tE:0,tD:0,ready:false,raf:0};
 const P4MAX=Math.max(...F.feats.map(f=>f.vol));
 // slider position 0..1 (from the middle outward) -> smallest patch volume shown; 0 = everything, including the small grouped patches
 const p4Vol=t=>t<0.01?0:Math.round(2500*Math.pow(P4MAX/2500,t)/100)*100;
-function p4Shown(id){const s=BYID[id];if(!s)return true;if(P4.mode!=='both'&&s.kind!==P4.mode)return false;
+function p4Shown(id){const s=BYID[id];if(!s)return true;if(P4.riv!=='both'&&s.river!==P4.riv)return false;if(P4.mode!=='both'&&s.kind!==P4.mode)return false;
  const th=s.kind==='ero'?P4.tE:P4.tD;if(!th)return true;return !s.small&&s.vol>=th;}
 function p4Paint(){P4.raf=0;if(P4.ready){const W=MP.W,H=MP.H,im=P4.ctx.createImageData(W,H),d=im.data;d.set(P4.base);const ok={};
   for(let i=0;i<W*H;i++){const id=LAB[i];if(!id)continue;let o=ok[id];if(o===undefined)o=ok[id]=p4Shown(id)?P4.rgb[id]||0:0;if(!o)continue;
@@ -603,7 +615,15 @@ function p4Paint(){P4.raf=0;if(P4.ready){const W=MP.W,H=MP.H,im=P4.ctx.createIma
  const lis=[...document.querySelectorAll('#topList li[data-pid]')];lis.forEach(li=>li.classList.toggle('p4off',!p4Shown(+li.dataset.pid)));
  let none=document.querySelector('#topList .p4none');if(!none&&lis.length){none=document.createElement('li');none.className='p4none';none.textContent='None of the 10 biggest changes match the filter.';document.getElementById('topList').appendChild(none);}
  if(none)none.style.display=lis.some(li=>!li.classList.contains('p4off'))?'none':'';
- p4Totals();}
+ p4Totals();p4Big();}
+// the largest big patch still showing, with a button that flies the map to it
+function p4Big(){const el=document.getElementById("p4BigC");if(!el)return;let best=null;
+ F.feats.forEach((f,i)=>{if(p4Shown(i+1)&&(!best||f.vol>best.vol))best=BYID[i+1];});
+ if(!best){el.innerHTML='Nothing matches the filters.';return;}const s=best;
+ el.innerHTML=`<div class="row"><div><span class="ar ${s.kind==='ero'?'dn':'up'}">${s.kind==='ero'?'▼':'▲'}</span> <b>${r100(s.vol)}m³</b> ${s.kind==='ero'?'washed away':'built up'}<br><span style="color:var(--ink3);font-size:.82rem">${s.river} River, ${near(s)}</span></div><button id="p4Go" type="button">Zoom To It</button></div>`;
+ document.getElementById('p4Go').onclick=()=>{const vp=document.getElementById('vp');if(!vp.__goto)return;
+  vp.__goto((s.cx-MP.L)/MP.s/MP.W,(MP.T-s.cy)/MP.s/MP.H,Math.max(240,s.r*4));
+  if(innerWidth<=1000)vp.scrollIntoView({behavior:'smooth',block:'center'});VIEWS.forEach(v=>v.hl&&v.hl(s.mid));clearTimeout(P4.hlT);P4.hlT=setTimeout(()=>VIEWS.forEach(v=>v.hl&&v.hl(null)),2600);};}
 function p4Soon(){if(!P4.raf)P4.raf=requestAnimationFrame(p4Paint);}
 function p4Totals(){const el=document.getElementById('p4Tot');if(!el)return;let e=0,d=0,E=0,D=0,n=0;
  Object.values(BYID).forEach(s=>{if(s.kind==='ero')E+=s.vol;else D+=s.vol;if(!p4Shown(s.mid))return;if(s.kind==='ero')e+=s.vol;else d+=s.vol;if(!s.small)n++;});
@@ -793,15 +813,16 @@ function zoomer(vpid,hid,P){
  document.getElementById(P+'zin').onclick=()=>zoomAt(1.5,...c());document.getElementById(P+'zout').onclick=()=>zoomAt(1/1.5,...c());
  document.getElementById(P+'zall').onclick=()=>{z=zmin();apply();};
  addEventListener('resize',()=>{size();apply();});
- vp.__reset=start;window.__zoom=(f,cx,cy)=>zoomAt(f,cx,cy);}
+ vp.__reset=start;vp.__goto=(u,v,m)=>{const nz=Math.max(zmin(),Math.min(8,vp.clientWidth*MP.W*MP.s/(m*bw)));z=nz;tx=vp.clientWidth/2-u*bw*z;ty=vp.clientHeight/2-v*bh*z;apply();};window.__zoom=(f,cx,cy)=>zoomAt(f,cx,cy);}
 // biggest changes list
 (function(){const ol=document.getElementById('topList');F.feats.map((f,i)=>i+1).sort((a,b)=>BYID[b].vol-BYID[a].vol).slice(0,10).forEach(id=>{const s=BYID[id];
  const li=document.createElement('li');li.innerHTML=`<i style="background:${RAMP[s.kind][cidx(s.vol)]}"></i><span><span class="ar ${s.kind==='ero'?'dn':'up'}">${s.kind==='ero'?'▼':'▲'}</span> <b>${r100(s.vol)}m³</b><br><span class="mut">${s.river} River, ${near(s)}</span></span>`;
  li.dataset.pid=id;li.addEventListener('mouseenter',e=>{const r=li.getBoundingClientRect();hover(s,{clientX:r.right,clientY:r.top+r.height/2});});li.addEventListener('mouseleave',()=>hover(null));ol.appendChild(li);});})();
 document.querySelectorAll('#p4Seg button').forEach(b=>b.addEventListener('click',()=>{P4.mode=b.dataset.m;document.querySelectorAll('#p4Seg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});p4Sync();p4Soon();}));
+document.querySelectorAll('#p4Riv button').forEach(b=>b.addEventListener('click',()=>{P4.riv=b.dataset.r;document.querySelectorAll('#p4Riv button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});p4Soon();}));
 ['p4E','p4D'].forEach(id=>document.getElementById(id)?.addEventListener('input',()=>{p4Sync();p4Soon();}));
 document.getElementById('p4Reset')?.addEventListener('click',()=>{p4E.value=0;p4D.value=0;p4Sync();p4Soon();});
-p4Sync();p4Totals();
+p4Sync();p4Totals();p4Big();
 // ---- table
 document.getElementById('tblBtn').onclick=function(){const w=document.getElementById('tblWrap');const show=w.style.display!=='block';w.style.display=show?'block':'none';this.textContent=show?'Hide Table':'Show Table';
  if(show&&!w.innerHTML){const fs=F.feats.slice().sort((a,b)=>b.vol-a.vol);let h='<table><tr><th>River</th><th>Change</th><th>Volume</th><th>Where</th></tr>';
@@ -823,10 +844,10 @@ if(PAGE==='all'){let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTi
  strip.addEventListener('mouseleave',()=>{strip.classList.remove('mag');strip.querySelectorAll('.tick').forEach(t=>t.style.setProperty('--mag',1));});
  ['pGraph','pMap','pChg','pRem'].forEach(id=>new ResizeObserver(fitH).observe(document.getElementById(id)));
  // hint box left of the title: how to use the pane on screen (short; swaps with the pane)
- const HINTS=TOUCH?[['Tap an area to view its details and explore even further.','Pinch or use on screen controls to zoom','Drag to pan'],['Tap an area to read its change and explore even further.','Experiment with toggle & slider to filter the view'],['Tap a shaded band to view its details and explore even further.','Pinch or use on screen controls to zoom','Drag to pan'],['Tap any area to view its details and explore even further.','Pinch or use on screen controls to zoom','Drag to pan','Experiment with toggle & slider under the map to filter the patches']]
-  :[['Hover over an area to view its details, or click to explore even further.','Scroll or use on screen controls to zoom','Drag with mouse to pan'],['Hover over an area to read its change, or click to explore even further.','Experiment with toggle & slider to filter the view'],['Hover over a shaded band to view its details, or click to explore even further.','Scroll or use on screen controls to zoom','Drag with mouse to pan'],['Hover mouse over any area to view its details, or click to explore even further.','Scroll or use on screen controls to zoom','Drag with mouse to pan','Experiment with toggle & slider under the map to filter the patches']];
+ const HINTS=TOUCH?[['Tap an area to view its details and explore even further.','Pinch or use on screen controls to zoom','Drag to pan'],['Tap an area to read its change and explore even further.','Experiment with toggle & slider to filter the view'],['Tap a shaded band to view its details and explore even further.','Pinch or use on screen controls to zoom','Drag to pan'],['Tap any area to view its details and explore even further.','Pinch or use on screen controls to zoom','Drag to pan','Filter with the toggles & slider, then zoom to the biggest change shown']]
+  :[['Hover over an area to view its details, or click to explore even further.','Scroll or use on screen controls to zoom','Drag with mouse to pan'],['Hover over an area to read its change, or click to explore even further.','Experiment with toggle & slider to filter the view'],['Hover over a shaded band to view its details, or click to explore even further.','Scroll or use on screen controls to zoom','Drag with mouse to pan'],['Hover mouse over any area to view its details, or click to explore even further.','Scroll or use on screen controls to zoom','Drag with mouse to pan','Filter with the toggles & slider, then zoom to the biggest change shown']];
  // after a hint shows, the controls it mentions glow gold for a moment
- const HL=['#pRem .zbtns button','#chgSeg,#pChg .rng','#chartCard .czb button','#pMap .zbtns button,#p4Seg,#p4ctl .rng'];let hlT=null,hlSeen=false;
+ const HL=['#pRem .zbtns button','#chgSeg,#pChg .rng','#chartCard .czb button','#pMap .zbtns button,#p4Seg,#p4ctl .rng,#p4Riv,#p4Go'];let hlT=null,hlSeen=false;
  function glow(){clearTimeout(hlT);document.querySelectorAll('.hl-glow').forEach(e=>e.classList.remove('hl-glow'));if(!hlSeen)return;
   hlT=setTimeout(()=>{const els=[...document.querySelectorAll(HL[cur])];els.forEach(e=>{void e.offsetWidth;e.classList.add('hl-glow');});hlT=setTimeout(()=>els.forEach(e=>e.classList.remove('hl-glow')),3000);},800);}
  const vh=document.getElementById('vhint'),vhT=document.getElementById('vhintT'),vhead=document.getElementById('vhead');let hintShown=-1,hintT=null;
